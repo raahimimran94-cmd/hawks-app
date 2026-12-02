@@ -33,8 +33,10 @@ create table if not exists public.hawks_contacts (
   name text not null,
   phone text not null default '',
   email text not null,
+  status text not null default 'new',
   created_at timestamptz not null default now()
 );
+alter table public.hawks_contacts add column if not exists status text not null default 'new';
 create index if not exists hawks_contacts_created on public.hawks_contacts(created_at desc);
 
 -- 3. Admin accounts (which logged-in users can open /admin)

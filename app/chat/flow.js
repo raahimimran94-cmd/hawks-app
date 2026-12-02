@@ -184,8 +184,8 @@ export default function ChatFlow({ seed }) {
       <button className="hc-primary" disabled={!input.trim()}>Continue</button></form>;
     if (s.step === 'email') card = <form className="hc-card" onSubmit={e => { e.preventDefault(); const v = input.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return setError('Enter a valid email address.'); advance({ email: v }); }}>
       <p className="hc-tag">Question 2 of 4</p><div className="hc-q"><p>Your app is taking shape — time to save the project.</p><p>We&apos;ve already made some important decisions, so let&apos;s make sure your progress stays with you.</p></div>
-      <p className="hc-list-h">I&apos;ll email you:</p>
-      <ul className="hc-checks">{['Your project', 'Our conversation', 'Your app link', 'Your installation link'].map(x => <li key={x}><Icon name="check" size={16}/>{x}</li>)}</ul>
+      <p className="hc-list-h">Your email keeps everything together:</p>
+      <ul className="hc-checks">{['Your project', 'Our conversation', 'Your app link', 'Your design choices'].map(x => <li key={x}><Icon name="check" size={16}/>{x}</li>)}</ul>
       <div className="hc-input big"><input autoFocus type="email" value={input} onChange={e => { setInput(e.target.value); setError(''); }} placeholder="you@business.com" autoComplete="email"/></div>
       <button className="hc-primary wide" disabled={!input.trim()}>Continue with email <Icon name="arrowRight" size={15}/></button></form>;
     if (s.step === 'features') card = <div className="hc-card hc-split">
@@ -208,16 +208,16 @@ export default function ChatFlow({ seed }) {
         <div className="hc-build-top"><span className="hc-spin" style={{ '--p': build }}><b>{build}%</b></span><div><b>{build < 100 ? 'Designing ' + a.business : a.business + ' is ready'}</b><small>{build < 100 ? 'Hang tight, this only takes a moment' : 'Opening your app…'}</small></div></div>
         <ul>{tasks.map((x, i) => { const at = (i + 1) * (100 / tasks.length); const st = build >= at ? 'done' : build >= at - 100 / tasks.length ? 'doing' : ''; return <li key={x} className={st}><i>{st === 'done' ? <Icon name="check" size={12} stroke={3}/> : st === 'doing' ? <span/> : null}</i>{x}</li>; })}</ul></div>;
     }
-    if (s.step === 'phone') card = <form className="hc-card hc-split hc-phone" onSubmit={e => { e.preventDefault(); const digits = input.replace(/[^0-9]/g, ''); if (digits.length < 7 || digits.length > 14) return setError('Enter a valid mobile number.'); const phone = dial + ' ' + input.trim(); const a2 = { ...a, phone }; save('built', { ...a2, code: s.code }).then(r => r?.emailed && setS(st => ({ ...st, emailed: true }))); setInput(''); setError(''); setS({ ...s, a: a2, step: 'done' }); }}>
+    if (s.step === 'phone') card = <form className="hc-card hc-split hc-phone" onSubmit={e => { e.preventDefault(); const digits = input.replace(/[^0-9]/g, ''); if (digits.length < 7 || digits.length > 14) return setError('Enter a valid mobile number.'); const phone = dial + ' ' + input.trim(); const a2 = { ...a, phone }; save('built', { ...a2, code: s.code }); setInput(''); setError(''); setS({ ...s, a: a2, step: 'done' }); }}>
       <div><p className="hc-tag green">Your app is ready</p><h2>🎉 {a.business} is built</h2>
-        <div className="hc-q"><p>Last step: what&apos;s the best mobile number for you?</p><p className="hc-muted">We&apos;ll use it to send your install link and so our team can help you take the app live. No spam, ever.</p></div>
+        <div className="hc-q"><p>Last step: what&apos;s the best mobile number for you?</p><p className="hc-muted">Our team will use it to help you take your app live. No spam, ever.</p></div>
         <div className="hc-input big hc-tel"><select value={dial} onChange={e => setDial(e.target.value)} aria-label="Country code">{DIAL.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select><input autoFocus type="tel" inputMode="tel" value={input} onChange={e => { setInput(e.target.value); setError(''); }} placeholder="Mobile number" autoComplete="tel-national" maxLength={20}/></div>
         <button className="hc-primary wide" disabled={!input.trim()}>Show my app <Icon name="arrowRight" size={15}/></button>
         <p className="hc-lock">🔒 Your number stays private and is only used about your app.</p></div>
       <MiniPhone cfg={normalizeApp({ i: a.industry, n: a.business, f: a.features, c: a.color, s: a.style })}/></form>;
     if (s.step === 'done' && code) card = <div className="hc-card hc-split hc-done">
       <div><p className="hc-tag green">Your app is ready</p><h2>{a.business} is live</h2>
-        <p className="hc-muted">Your interactive app is built{a.first ? ', ' + a.first : ''}. Open it, tap through every screen, then install it on your phone.{s.emailed ? <> We&apos;ve also sent the links to <b>{a.email}</b>.</> : <> Bookmark your app link so you can come back to it.</>}</p>
+        <p className="hc-muted">Your interactive app is built{a.first ? ', ' + a.first : ''}. Open it, tap through every screen, then install it on your phone. Bookmark your app link so you can come back to it anytime.</p>
         <div className="hc-done-btns"><Link className="hc-primary wide" href={'/app/' + code}>Open my app <Icon name="arrowRight" size={15}/></Link><Link className="hc-ghost" href={'/app/' + code + '#install'}><Icon name="phone" size={16}/> Install on my phone</Link></div>
         <div className="hc-next"><b>Love it? Take it live.</b><p>Our development team can turn this into the complete product your customers use: backend, payments and App Store launch.</p><a href="/#contact">Speak to an App Engineer →</a></div></div>
       <MiniPhone cfg={normalizeApp({ i: a.industry, n: a.business, f: a.features, c: a.color, s: a.style })}/></div>;
