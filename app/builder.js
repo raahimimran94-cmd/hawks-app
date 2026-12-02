@@ -79,8 +79,8 @@ export default function Builder({ seed, signedIn }) {
   }
   const featureOptions = q?.choices || [];
   const colorNames = ['Violet','Forest green','Terracotta','Navy','Berry'];
-  return <><Header signedIn={signedIn}/><main className="workspace">
-    <aside className="intro"><h1>Build your<br/><em>app preview.</em></h1><p>Tell Hawks what you do and what your customers need. Each answer is saved here as you go.</p><ol className="builder-roadmap"><li>Share what your business does</li><li>Choose the customer experience</li><li>Open your preview on any device</li></ol>
+  return <><Header signedIn={signedIn}/><main className="workspace hawks-chat">
+    <aside className="intro"><h1>Build your <em>app preview.</em></h1><p>Tell Hawks what you do and what your customers need. Each answer is saved here as you go.</p><ol className="builder-roadmap"><li>Share what your business does</li><li>Choose the customer experience</li><li>Open your preview on any device</li></ol>
       <div className="mini-phone" aria-hidden="true"><div className="notch"/><div className="mini-top">◢ <span>•••</span></div><div className="mini-hero"><strong>{values[2]?.value || 'Your business'}</strong><span>{values[0]?.value.category || 'Made for your customers'}</span></div><div className="mini-lines"><i/><i/><i/></div><div className="mini-cta" style={{ background: values[6]?.value || '#214e43' }}/></div>
     </aside>
     <section className="chat" aria-label="Hawks guided builder">

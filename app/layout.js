@@ -11,3 +11,5 @@ export default function Layout({ children }) {
 import './hawks.css';
 
 import './reference.css';
+
+import './landing.css';
