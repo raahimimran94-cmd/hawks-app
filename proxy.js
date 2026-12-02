@@ -1,11 +1,12 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
+import { secureCookies } from './lib/site-url';
 
 export async function proxy(request) {
   let response = NextResponse.next({ request });
   if (!process.env.SUPABASE_URL) return response;
   const client = createServerClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
-    cookieOptions: { httpOnly: true, sameSite: 'lax', secure: process.env.HAWKS_URL?.startsWith('https:') || false },
+    cookieOptions: { httpOnly: true, sameSite: 'lax', secure: secureCookies() },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (changes, headers) => {

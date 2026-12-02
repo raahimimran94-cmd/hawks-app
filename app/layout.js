@@ -1,8 +1,9 @@
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/space-grotesk';
 import './style.css';
+import { siteOrigin } from '../lib/site-url';
 export const metadata = {
-  metadataBase: new URL(process.env.HAWKS_URL || 'http://localhost:3000'),
+  metadataBase: new URL(siteOrigin()),
   title: 'Hawks | Build an interactive app preview',
   description: 'Describe your business and explore a free, interactive mobile app preview.',
 };
