@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Header from './header';
+import LandingMotion from './landing-motion';
 import { categories } from '../lib/model';
 
 const examples = [
@@ -22,7 +23,7 @@ const modules = [
   ['Quote requests','Walk through the information you need to estimate a job.'],
 ];
 export default function Home() {
-  return <><Header landing/><main className="landing">
+  return <><Header landing/><main className="landing"><LandingMotion/>
     <section className="landing-hero">
       <h1>Give your business idea<br/><em>an app to try.</em></h1>
       <p>Describe your business. Hawks builds a free, interactive preview around what your customers need.</p>
