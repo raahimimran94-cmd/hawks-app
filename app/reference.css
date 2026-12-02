@@ -1,0 +1,24 @@
+.landing{max-width:none;padding:0}
+.landing-hero{position:relative;isolation:isolate;grid-template-columns:minmax(0,1.35fr) minmax(290px,.65fr);gap:45px;padding:90px max(6vw,24px);min-height:610px;color:#f2f9ff;background:radial-gradient(ellipse at 100% 110%,#165abb 0%,transparent 58%),radial-gradient(ellipse at 16% -20%,#174b65 0%,transparent 52%),#101d31;overflow:hidden}
+.landing-hero::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.23;background-image:linear-gradient(#7fb8d729 1px,transparent 1px),linear-gradient(90deg,#7fb8d729 1px,transparent 1px);background-size:58px 58px;mask-image:linear-gradient(120deg,#000,transparent)}
+.landing-hero h1 em{color:#9ce5dd}
+.landing-hero p{color:#c4d5e8}
+.landing-hero .primary{background:#16589a}
+.landing-hero .industry-links a{color:#d9eafd;background:#ffffff10;border-color:#ffffff35;padding:7px 12px}
+.landing-hero .industry-links a:hover{background:#ffffff22}
+.hero-visual{height:370px;background:radial-gradient(ellipse,#92e0d3 0%,#357483 68%,#284d62);box-shadow:0 22px 60px #050d233d}
+.landing-section,.landing-end{padding:clamp(45px,7vw,90px) max(6vw,24px)}
+.landing-section h2{margin-bottom:28px}
+.landing-section#examples{background:#152337;color:#f3f8ff}
+#examples .example-card{background:#213349;border-color:#41536c;color:#f3f8ff}
+#examples .example-card p{color:#c8d8e8}
+.landing-section.faq{max-width:850px;margin:auto;border:0}
+.landing-end{border-radius:0;background:#d9edf3;margin:0}
+.workspace{background:linear-gradient(145deg,#e6f3f9,#f6f9fb 52%,#e5edf9);border-radius:24px;margin-top:22px}
+.workspace .intro em,.chat .plain{color:#245e9d}
+.chat .answer,.chat .avatar{background:#dceefb}
+.chat .bubble{background:#eef2f8}
+.chat .primary{background:#245e9d}
+progress::-webkit-progress-value{background:#3273ae}
+progress::-moz-progress-bar{background:#3273ae}
+@media(max-width:760px){.landing-hero{grid-template-columns:1fr;gap:24px;min-height:0;padding:55px max(5vw,20px)}.hero-visual{height:310px}.workspace{margin-top:0;border-radius:0}}
