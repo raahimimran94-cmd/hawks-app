@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers';
-import { auth, endpoint, origin } from '../../../lib/hawks';
+import { auth, endpoint } from '../../../lib/hawks';
 import { DEMO_COOKIE } from '../../../lib/demo';
 export const POST = endpoint(async () => {
   (await cookies()).delete(DEMO_COOKIE);
@@ -7,5 +7,5 @@ export const POST = endpoint(async () => {
     const client = await auth(true);
     await client.auth.signOut({ scope: 'local' });
   }
-  return Response.redirect(origin() + '/login', 303);
+  return new Response(null, { status: 303, headers: { Location: '/login' } });
 });

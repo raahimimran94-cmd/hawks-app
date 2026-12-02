@@ -31,7 +31,7 @@ export default async function AdminLayout({ children }) {
       </div>
     </aside>
     <div className="ad-main">
-      {demoMode() && <div className="ad-demo"><b>Demo mode</b> · You&apos;re seeing sample data. Connect Supabase to see real leads (this demo login then switches off).</div>}
+      {await demoMode() && <div className="ad-demo"><b>Demo mode</b> · You&apos;re seeing sample data. Connect Supabase to see real leads (this demo login then switches off).</div>}
       {children}
     </div>
   </div>;

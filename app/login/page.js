@@ -26,7 +26,7 @@ export default async function Login() {
         <p className="lg-kicker">Admin</p>
         <h2>Welcome back</h2>
         <p className="lg-sub">Log in to manage leads and apps.</p>
-        {demoMode() && <p className="lg-demo">Demo mode is on until Supabase is connected.</p>}
+        {await demoMode() && <p className="lg-demo">Demo mode is on until Supabase is connected.</p>}
         <LoginForm/>
         <a href="/" className="lg-back">← Back to website</a>
       </div>
