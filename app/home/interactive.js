@@ -1,0 +1,226 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import Icon from './icons';
+import { Phone } from './phones';
+import { brand, heroExamples, heroPlaceholders } from './content';
+
+export function Logo({ className = '', light = false }) {
+  return <img className={'hx-logo ' + className} src={light ? '/brand/logo-light.png' : '/brand/logo-dark.png'} alt={brand.name} width="640" height="152"/>;
+}
+
+/* Letter-by-letter blur reveal used for every large heading. */
+export function Reveal({ as: Tag = 'h2', lines, className, delay = 0, step = 18, fade }) {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const io = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setShown(true); io.disconnect(); } }, { threshold: 0.2 });
+    io.observe(node);
+    return () => io.disconnect();
+  }, []);
+  let count = 0;
+  return <Tag ref={ref} className={'hx-reveal ' + (shown ? 'in ' : '') + (className || '')} aria-label={lines.map(l => typeof l === 'string' ? l : l.map(p => p[0]).join('')).join(' ')}>
+    {lines.map((line, li) => {
+      const parts = typeof line === 'string' ? [[line, '']] : line;
+      const total = parts.reduce((n, [t]) => n + t.length, 0);
+      let pos = 0;
+      const tint = () => {
+        if (!fade) return undefined;
+        const [start, from, to] = fade[li] || fade[fade.length - 1];
+        const f = Math.max(0, Math.min(1, (pos++ / Math.max(1, total - 1) - start) / Math.max(0.01, 1 - start)));
+        return 'color-mix(in srgb,' + to + ' ' + Math.round(f * 100) + '%,' + from + ')';
+      };
+      return <span className="hx-line" key={li} aria-hidden="true">{parts.map(([text, cls], pi) => text.split(' ').map((word, wi, arr) => word && <span className={'hx-word ' + cls} key={pi + '-' + wi}>
+        {[...word].map((ch, ci) => <span className="hx-ch" key={ci} style={{ transitionDelay: delay + (count++) * step + 'ms', color: tint() }}>{ch}</span>)}
+        {(wi < arr.length - 1 || pi < parts.length - 1) && <span className="hx-sp" data-t={tint() ? 1 : undefined}> </span>}
+      </span>))}</span>;
+    })}
+  </Tag>;
+}
+
+export function FadeIn({ children, className = '', as: Tag = 'div', delay = 0, ...rest }) {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setShown(true); io.disconnect(); } }, { threshold: 0.12 });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  return <Tag ref={ref} className={'hx-fade ' + (shown ? 'in ' : '') + className} style={{ transitionDelay: delay + 'ms' }} {...rest}>{children}</Tag>;
+}
+
+export function SiteHeader() {
+  const [dark, setDark] = useState(true);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const check = () => {
+      const probe = 30;
+      setDark([...document.querySelectorAll('[data-header="dark"]')].some(el => { const r = el.getBoundingClientRect(); return r.top <= probe && r.bottom > probe; }));
+    };
+    check();
+    addEventListener('scroll', check, { passive: true });
+    addEventListener('resize', check);
+    return () => { removeEventListener('scroll', check); removeEventListener('resize', check); };
+  }, []);
+  return <header className={'hx-header' + (dark ? ' dark' : '') + (open ? ' open' : '')}>
+    <div className="hx-hrow">
+      <div className="hx-hleft">
+        <a className="hx-pill hx-brand" href="#top" aria-label={brand.name + ' home'}><Logo light={dark}/></a>
+        <nav className="hx-pill hx-nav" aria-label="Main navigation"><a href="#showcase">How it works</a><a href="#examples">Examples</a><a href="#faq">FAQ</a></nav>
+      </div>
+      <div className="hx-hright">
+        <a className="hx-pill hx-call" href={brand.phoneHref}><Icon name="headset" size={24}/><span><small>{brand.phoneLabel}</small><b>{brand.phone}</b></span></a>
+        <Link className="hx-cta" href="/chat">Build my app</Link>
+        <button className="hx-pill hx-burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name={open ? 'x' : 'menu'} size={16}/></button>
+      </div>
+    </div>
+    {open && <div className="hx-mobile" onClick={() => setOpen(false)}><a href="#showcase">How it works</a><a href="#examples">Examples</a><a href="#faq">FAQ</a><a href={brand.phoneHref}>{brand.phoneLabel}: {brand.phone}</a><Link href="/chat">Build my app</Link></div>}
+  </header>;
+}
+
+/* Thin flowing light lines over the hero, drawn on canvas. */
+export function HeroLines() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    const ctx = canvas.getContext('2d');
+    let w = 0, h = 0, raf = 0;
+    const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
+    const lines = Array.from({ length: 64 }, () => ({ a: rnd() * Math.PI * 2, len: 0.55 + rnd() * 0.9, bend: (rnd() - 0.5) * 1.6, phase: rnd() * 6.28, alpha: 0.08 + rnd() * 0.22 }));
+    const stars = Array.from({ length: 70 }, () => ({ x: rnd(), y: rnd(), r: rnd() * 1.1 + 0.2, a: rnd() * 0.5 + 0.1 }));
+    const size = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      w = canvas.clientWidth; h = canvas.clientHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const draw = t => {
+      ctx.clearRect(0, 0, w, h);
+      const cx = w * 0.5, cy = h * 0.47, R = Math.max(w, h);
+      for (const s of stars) { ctx.fillStyle = `rgba(190,205,255,${s.a})`; ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r, 0, 7); ctx.fill(); }
+      ctx.lineWidth = 0.7;
+      for (const l of lines) {
+        const wob = Math.sin(t / 4200 + l.phase) * 0.12;
+        const a = l.a + wob * 0.3, r = R * l.len;
+        const ex = cx + Math.cos(a) * r, ey = cy + Math.sin(a) * r;
+        const ca = a + l.bend + wob, cr = r * 0.5;
+        const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        grad.addColorStop(0, `rgba(255,255,255,${l.alpha * 1.6})`);
+        grad.addColorStop(0.35, `rgba(220,228,255,${l.alpha})`);
+        grad.addColorStop(1, 'rgba(220,228,255,0)');
+        ctx.strokeStyle = grad;
+        ctx.beginPath(); ctx.moveTo(cx, cy);
+        ctx.bezierCurveTo(cx + Math.cos(ca) * cr * 0.6, cy + Math.sin(ca) * cr * 0.6, cx + Math.cos(ca - l.bend * 0.6) * cr * 1.4, cy + Math.sin(ca - l.bend * 0.6) * cr * 1.4, ex, ey);
+        ctx.stroke();
+      }
+      if (!reduce) raf = requestAnimationFrame(draw);
+    };
+    size(); addEventListener('resize', size);
+    raf = requestAnimationFrame(draw);
+    return () => { cancelAnimationFrame(raf); removeEventListener('resize', size); };
+  }, []);
+  return <canvas ref={ref} className="hx-lines" aria-hidden="true"/>;
+}
+
+export function HeroForm() {
+  const [idea, setIdea] = useState('');
+  const [ph, setPh] = useState(heroPlaceholders[0]);
+  useEffect(() => {
+    let i = 0, c = 0, del = false, wait = 0;
+    const id = setInterval(() => {
+      if (wait) { wait--; return; }
+      const full = heroPlaceholders[i];
+      c += del ? -2 : 1;
+      if (!del && c >= full.length) { del = true; wait = 40; }
+      if (del && c <= 0) { del = false; i = (i + 1) % heroPlaceholders.length; c = 0; }
+      setPh(full.slice(0, Math.max(0, c)));
+    }, 45);
+    return () => clearInterval(id);
+  }, []);
+  return <>
+    <form className="hx-ask" action="/chat">
+      <div className="hx-askbox">
+        <input name="idea" value={idea} onChange={e => setIdea(e.target.value)} placeholder={ph} aria-label="Describe your app idea" maxLength={300} required/>
+        <button className={idea.trim() ? 'ready' : ''}>Build My App <Icon name="arrowRight" size={15}/></button>
+      </div>
+    </form>
+    <div className="hx-tryrow"><p>Just explain your idea, try an example</p>
+      <div>{heroExamples.map(([label, text]) => <button key={label} type="button" onClick={() => setIdea(text)}>{label}</button>)}</div>
+    </div>
+  </>;
+}
+
+/* Sticky 3D phone carousel driven by scroll position. */
+export function Showcase({ apps }) {
+  const ref = useRef(null);
+  const [pos, setPos] = useState(0);
+  useEffect(() => {
+    const on = () => {
+      const r = ref.current.getBoundingClientRect();
+      const total = r.height - innerHeight;
+      const p = Math.min(1, Math.max(0, -r.top / total));
+      setPos(p * (apps.length - 1));
+    };
+    on();
+    addEventListener('scroll', on, { passive: true });
+    addEventListener('resize', on);
+    return () => { removeEventListener('scroll', on); removeEventListener('resize', on); };
+  }, [apps.length]);
+  const active = Math.round(pos);
+  return <section className="hx-show" id="examples" ref={ref} style={{ height: apps.length * 600 + 'px' }}>
+    <div className="hx-show-stick">
+      <div className="hx-show-head">
+        <Reveal lines={['MORE THAN A MOCKUP.', 'YOUR IDEA BECOMES INTERACTIVE.']} step={12}/>
+        <p>See How Your App Would Actually Feel.</p>
+      </div>
+      <div className="hx-stage">
+        {apps.map(([name, screen], i) => {
+          const d = i - pos, ad = Math.abs(d);
+          const style = {
+            transform: `translate(-50%,-50%) translateX(${d * 46}vw) translateZ(${-ad * 140}px) rotateY(${-d * 28}deg) rotateZ(${d * 3}deg) scale(${1 - Math.min(ad, 2) * 0.04})`,
+            opacity: ad > 1.6 ? 0 : 1 - Math.max(0, ad - 0.8) * 0.9,
+            zIndex: 10 - Math.round(ad * 2),
+          };
+          return <div className="hx-slot" key={name} style={style} aria-hidden={i !== active}><Phone>{screen}</Phone></div>;
+        })}
+        <div className="hx-show-label" key={active}>{apps[active][0]}</div>
+      </div>
+      <div className="hx-show-foot"><span>{String(active + 1).padStart(2, '0')} / {String(apps.length).padStart(2, '0')}</span><Link href="/chat">Build yours</Link></div>
+    </div>
+  </section>;
+}
+
+export function Faq({ items }) {
+  const [open, setOpen] = useState(0);
+  return <div className="hx-faqlist">{items.map(([q, a], i) => <div className={'hx-faqitem' + (open === i ? ' open' : '')} key={q}>
+    <button aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}><span>{q}</span><Icon name="chevronDown" size={20} stroke={1.75}/></button>
+    <div className="hx-faqbody"><div><p>{a}</p></div></div>
+  </div>)}</div>;
+}
+
+export function ContactForm() {
+  const [state, setState] = useState('');
+  async function submit(event) {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(event.currentTarget));
+    setState('sending');
+    try {
+      const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      const out = await res.json();
+      if (!res.ok) throw new Error(out.message);
+      setState('Thanks. We will be in touch shortly.');
+      event.target.reset();
+    } catch (e) { setState(e.message || 'Something went wrong. Please try again.'); }
+  }
+  return <form className="hx-cform" onSubmit={submit}>
+    <div className="hx-crow">
+      <label className="hx-field"><span className="sr">Name</span><input name="name" placeholder="YOUR NAME" required maxLength={120}/><i/></label>
+      <label className="hx-field"><span className="sr">Phone number</span><input name="phone" type="tel" placeholder="PHONE NUMBER" maxLength={40}/><i/></label>
+    </div>
+    <label className="hx-field"><span className="sr">Email</span><input name="email" type="email" placeholder="EMAIL ADDRESS" required maxLength={200}/><i/></label>
+    <div className="hx-csend"><button disabled={state === 'sending'}>Send</button><p role="status">{state === 'sending' ? '' : state}</p></div>
+  </form>;
+}
