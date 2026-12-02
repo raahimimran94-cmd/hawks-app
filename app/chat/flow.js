@@ -6,11 +6,12 @@ import GeneratedApp from '../app/generated';
 import { COLORS, FEATURES, INDUSTRIES, INTENTS, MAIN_INDUSTRIES, MORE_INDUSTRIES, STYLES, encodeApp, inferIndustry, normalizeApp } from '../../lib/templates';
 
 const KEY = 'hh-chat-v1';
-const ORDER = ['industry', 'intent', 'first', 'business', 'email', 'features', 'style', 'building', 'done'];
+const ORDER = ['industry', 'intent', 'first', 'business', 'email', 'features', 'style', 'building', 'phone', 'done'];
+const DIAL = [['+1', '🇺🇸 +1'], ['+44', '🇬🇧 +44'], ['+92', '🇵🇰 +92'], ['+971', '🇦🇪 +971'], ['+966', '🇸🇦 +966'], ['+91', '🇮🇳 +91'], ['+61', '🇦🇺 +61'], ['+49', '🇩🇪 +49'], ['+33', '🇫🇷 +33'], ['+353', '🇮🇪 +353']];
 const PROGRESS = {
   industry: [5, 'Identifying your workflow'], intent: [8, 'Identifying your workflow'], first: [12, 'Getting to know you'],
   business: [18, 'Saving your details'], email: [24, 'Saving your details'], features: [40, 'Mapping your app'],
-  style: [60, 'Designing your brand'], building: [70, 'Building your app'], done: [100, 'Your app is ready'],
+  style: [60, 'Designing your brand'], building: [70, 'Building your app'], phone: [96, 'Almost there'], done: [100, 'Your app is ready'],
 };
 const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
 const fresh = () => ({ id: crypto.randomUUID(), token: hex(24), step: 'industry', a: {}, at: Date.now() });
@@ -59,6 +60,12 @@ function transcript(s) {
     me((COLORS.find(([c]) => c === a.color) || COLORS[0])[1] + ' · ' + (STYLES.find(([k]) => k === a.style) || STYLES[0])[1]);
     bot('Beautiful. Building **' + a.business + '** now. This takes a few seconds.');
   }
+  if (past('phone')) {
+    bot('🎉 **' + a.business + '** is built and ready.');
+    q('Last step: what\'s the best mobile number for you?');
+    me(a.phone);
+    bot('Perfect. Here\'s your app 👇');
+  }
   return m;
 }
 
@@ -75,6 +82,7 @@ export default function ChatFlow({ seed }) {
   const [picked, setPicked] = useState([]);
   const [look, setLook] = useState({ color: COLORS[0][0], style: 'modern' });
   const [build, setBuild] = useState(0);
+  const [dial, setDial] = useState('+1');
   const [error, setError] = useState('');
   const end = useRef(null);
 
@@ -117,9 +125,8 @@ export default function ChatFlow({ seed }) {
       if (v >= 100) {
         clearInterval(id);
         const code = encodeApp(normalizeApp({ i: s.a.industry, n: s.a.business, f: s.a.features, c: s.a.color, s: s.a.style, d: '', o: s.a.intent }));
-        const sent = save('built', { ...s.a, code });
-        setTimeout(() => setS(st => ({ ...st, step: 'done', code })), 500);
-        sent.then(r => r?.emailed && setS(st => ({ ...st, emailed: true })));
+        save('style', { ...s.a, code });
+        setTimeout(() => setS(st => ({ ...st, step: 'phone', code })), 500);
       }
     }, 70);
     return () => clearInterval(id);
@@ -201,8 +208,15 @@ export default function ChatFlow({ seed }) {
         <div className="hc-build-top"><span className="hc-spin" style={{ '--p': build }}><b>{build}%</b></span><div><b>{build < 100 ? 'Designing ' + a.business : a.business + ' is ready'}</b><small>{build < 100 ? 'Hang tight, this only takes a moment' : 'Opening your app…'}</small></div></div>
         <ul>{tasks.map((x, i) => { const at = (i + 1) * (100 / tasks.length); const st = build >= at ? 'done' : build >= at - 100 / tasks.length ? 'doing' : ''; return <li key={x} className={st}><i>{st === 'done' ? <Icon name="check" size={12} stroke={3}/> : st === 'doing' ? <span/> : null}</i>{x}</li>; })}</ul></div>;
     }
+    if (s.step === 'phone') card = <form className="hc-card hc-split hc-phone" onSubmit={e => { e.preventDefault(); const digits = input.replace(/[^0-9]/g, ''); if (digits.length < 7 || digits.length > 14) return setError('Enter a valid mobile number.'); const phone = dial + ' ' + input.trim(); const a2 = { ...a, phone }; save('built', { ...a2, code: s.code }).then(r => r?.emailed && setS(st => ({ ...st, emailed: true }))); setInput(''); setError(''); setS({ ...s, a: a2, step: 'done' }); }}>
+      <div><p className="hc-tag green">Your app is ready</p><h2>🎉 {a.business} is built</h2>
+        <div className="hc-q"><p>Last step: what&apos;s the best mobile number for you?</p><p className="hc-muted">We&apos;ll use it to send your install link and so our team can help you take the app live. No spam, ever.</p></div>
+        <div className="hc-input big hc-tel"><select value={dial} onChange={e => setDial(e.target.value)} aria-label="Country code">{DIAL.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select><input autoFocus type="tel" inputMode="tel" value={input} onChange={e => { setInput(e.target.value); setError(''); }} placeholder="Mobile number" autoComplete="tel-national" maxLength={20}/></div>
+        <button className="hc-primary wide" disabled={!input.trim()}>Show my app <Icon name="arrowRight" size={15}/></button>
+        <p className="hc-lock">🔒 Your number stays private and is only used about your app.</p></div>
+      <MiniPhone cfg={normalizeApp({ i: a.industry, n: a.business, f: a.features, c: a.color, s: a.style })}/></form>;
     if (s.step === 'done' && code) card = <div className="hc-card hc-split hc-done">
-      <div><p className="hc-tag green">Your app is ready</p><h2>🎉 {a.business} is live</h2>
+      <div><p className="hc-tag green">Your app is ready</p><h2>{a.business} is live</h2>
         <p className="hc-muted">Your interactive app is built{a.first ? ', ' + a.first : ''}. Open it, tap through every screen, then install it on your phone.{s.emailed ? <> We&apos;ve also sent the links to <b>{a.email}</b>.</> : <> Bookmark your app link so you can come back to it.</>}</p>
         <div className="hc-done-btns"><Link className="hc-primary wide" href={'/app/' + code}>Open my app <Icon name="arrowRight" size={15}/></Link><Link className="hc-ghost" href={'/app/' + code + '#install'}><Icon name="phone" size={16}/> Install on my phone</Link></div>
         <div className="hc-next"><b>Love it? Take it live.</b><p>Our development team can turn this into the complete product your customers use: backend, payments and App Store launch.</p><a href="/#contact">Speak to an App Engineer →</a></div></div>

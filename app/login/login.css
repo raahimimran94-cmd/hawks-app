@@ -1,0 +1,36 @@
+body:has(.lg){margin:0;font-family:Poppins,system-ui,sans-serif;color:#0f172a;background:#fff}
+.lg *{box-sizing:border-box}
+.lg{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}
+.lg-art{position:relative;overflow:hidden;color:#fff;padding:40px 48px;display:flex;flex-direction:column;background:#04070f}
+.lg-glow{position:absolute;inset:0;z-index:0;background:radial-gradient(60% 55% at 100% 110%,#0e7fd0 0%,rgba(14,127,208,.6) 35%,transparent 70%),radial-gradient(45% 60% at -5% 40%,#0b6fb8 0%,rgba(11,111,184,.5) 40%,transparent 75%),radial-gradient(35% 30% at 0% 100%,rgba(240,246,255,.9),rgba(150,200,240,.5) 35%,transparent 70%);animation:lgGlow 12s ease-in-out infinite alternate}
+@keyframes lgGlow{to{filter:hue-rotate(-10deg) brightness(1.1)}}
+.lg-art>*:not(.lg-glow){position:relative;z-index:1}
+.lg-logo{height:36px;width:auto}
+.lg-copy{margin:auto 0}
+.lg-copy h1{margin:0;font-size:52px;line-height:1.02;font-weight:300;letter-spacing:-1.5px;max-width:520px}
+.lg-copy h1 span{color:#a9b3c6}
+.lg-copy p{margin:20px 0 0;font-size:17px;line-height:1.6;color:rgba(255,255,255,.75);max-width:440px}
+.lg-stats{display:flex;gap:12px}
+.lg-stats div{padding:14px 18px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px)}
+.lg-stats b{display:block;font-size:15px;font-weight:500}.lg-stats span{font-size:12px;color:rgba(255,255,255,.6)}
+.lg-form-wrap{display:flex;align-items:center;justify-content:center;padding:40px 24px;background:#f7f7f5}
+.lg-form{width:100%;max-width:400px;background:#fff;border:1px solid #e9e9e7;border-radius:28px;padding:36px;box-shadow:0 30px 60px -30px rgba(15,23,42,.25)}
+.lg-mobile-logo{display:none}
+.lg-mobile-logo img{height:28px}
+.lg-kicker{margin:0;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#0b73b9}
+.lg-form h2{margin:6px 0 4px;font-size:30px;font-weight:300;letter-spacing:-.8px}
+.lg-sub{margin:0;font-size:14px;color:#64748b}
+.lg-demo{margin:16px 0 0;font-size:12.5px;padding:9px 12px;border-radius:10px;background:#fff7ed;color:#9a3412}
+.lg-fields{margin-top:24px;display:flex;flex-direction:column;gap:16px}
+.lg-fields label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:500;color:#334155}
+.lg-fields input{width:100%;font:inherit;font-size:14px;padding:13px 16px;border-radius:14px;border:1px solid #e2e8f0;outline:none;background:#fff;color:#0f172a;transition:border-color .2s,box-shadow .2s}
+.lg-fields input:focus{border-color:#0b73b9;box-shadow:0 0 0 4px rgba(11,115,185,.12)}
+.lg-pw{position:relative;display:block}
+.lg-pw input{padding-right:64px}
+.lg-pw button{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:none;font:inherit;font-size:12px;font-weight:500;color:#0b73b9;cursor:pointer}
+.lg-error{margin:0;font-size:13px;color:#dc2626;background:#fef2f2;padding:9px 12px;border-radius:10px}
+.lg-submit{margin-top:6px;height:50px;border:0;border-radius:999px;background:#0f172a;color:#fff;font:inherit;font-size:15px;font-weight:500;cursor:pointer;transition:background .2s,transform .15s}
+.lg-submit:hover:not(:disabled){background:#0b73b9;transform:translateY(-1px)}
+.lg-submit:disabled{opacity:.6}
+.lg-back{display:block;margin-top:20px;text-align:center;font-size:13px;color:#64748b;text-decoration:none}
+@media (max-width:900px){.lg{grid-template-columns:1fr}.lg-art{display:none}.lg-mobile-logo{display:block;margin-bottom:24px}.lg-form{padding:28px}}

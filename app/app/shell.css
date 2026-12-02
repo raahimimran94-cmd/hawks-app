@@ -40,3 +40,36 @@ body:has(.sh){margin:0;background:#f7f7f5;font-family:Poppins,system-ui,sans-ser
   .sh-mobile .ga-head{padding-top:calc(12px + env(safe-area-inset-top))}
   .sh-mobile .ga-tabs{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 }
+.sh-top>div{display:flex;gap:8px;align-items:center}
+.sh-ghost{font-size:13px;font-weight:500;padding:9px 16px;border-radius:999px;border:1px solid #e4e4e7;color:#0f172a;text-decoration:none;background:#fff}
+.sh-tabs{margin-top:28px;display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:#ececea}
+.sh-tabs button{font:inherit;font-size:13px;font-weight:500;color:#52525b;padding:8px 16px;border-radius:999px;border:0;background:none;cursor:pointer}
+.sh-tabs .on{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.sh-panel{margin-top:14px;max-width:540px;animation:gaIn .3s ease}
+.sh-panel .sh-qr{margin-top:0}
+.sh-custom{background:#fff;border:1px solid #e4e4e7;border-radius:24px;padding:20px;display:flex;flex-direction:column}
+.sh-custom label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#52525b}
+.sh-custom input{font:inherit;font-size:14px;font-weight:400;padding:11px 14px;border:1px solid #e4e4e7;border-radius:12px;outline:none;color:#0f172a}
+.sh-custom input:focus{border-color:#0b73b9;box-shadow:0 0 0 3px rgba(11,115,185,.12)}
+.sh-custom>p{margin:16px 0 8px;font-size:12px;font-weight:600;color:#52525b}
+.sh-custom>p small{font-weight:400;color:#a1a1aa}
+.sh-colors{display:flex;gap:8px;flex-wrap:wrap}
+.sh-colors button{width:30px;height:30px;border-radius:50%;border:0;cursor:pointer}
+.sh-colors .on{box-shadow:0 0 0 2px #fff,0 0 0 4px #0f172a}
+.sh-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sh-chips button{font:inherit;font-size:12.5px;padding:7px 13px;border-radius:999px;border:1px solid #e4e4e7;background:#fff;color:#3f3f46;cursor:pointer;transition:all .15s}
+.sh-chips button:hover{border-color:#0b73b9;color:#0b73b9}
+.sh-chips .on,.sh-chips .on:hover{background:#0b73b9;border-color:#0b73b9;color:#fff}
+.sh-note{margin-top:14px;color:#a1a1aa;font-size:12px}
+.sh-p{margin:0 0 10px;font-size:13px;color:#52525b}
+.sh-phone-wrap{flex-direction:column;align-items:center;gap:14px}
+.sh-device{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:#ececea}
+.sh-device button{font:inherit;font-size:12px;font-weight:500;padding:6px 14px;border-radius:999px;border:0;background:none;color:#52525b;cursor:pointer}
+.sh-device .on{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.sh-phone.android{border-radius:36px}
+.sh-phone.android .sh-screen{border-radius:28px}
+.sh-phone.android .sh-notch{width:14px;height:14px;top:12px}
+.sh-phone.android .sh-b1,.sh-phone.android .sh-b2{display:none}
+.sh-phone.android .sh-b3{height:90px}
+.sh-hint{font-size:12px;color:#a1a1aa}
+.sh-phone{transition:border-radius .3s}
