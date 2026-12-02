@@ -1,0 +1,98 @@
+-- =====================================================================
+-- Hawk Horizon Digital: complete database setup
+-- Run this whole file ONCE in Supabase → SQL Editor → New query → Run.
+-- It is safe to run again: it only creates what is missing.
+-- =====================================================================
+
+-- 1. Chat leads (every person who uses the app builder)
+create table if not exists public.hawks_leads (
+  id uuid primary key,
+  token_hash text not null,
+  first_name text not null default '',
+  email text not null default '',
+  phone text not null default '',
+  business_name text not null default '',
+  industry text not null default '',
+  idea text not null default '',
+  intent text not null default '',
+  features text[] not null default '{}',
+  color text not null default '',
+  style text not null default '',
+  step text not null default '',
+  app_code text not null default '',
+  completed_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.hawks_leads add column if not exists phone text not null default '';
+create index if not exists hawks_leads_updated on public.hawks_leads(updated_at desc);
+
+-- 2. Contact form messages (home page "You already have the idea" form)
+create table if not exists public.hawks_contacts (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  phone text not null default '',
+  email text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists hawks_contacts_created on public.hawks_contacts(created_at desc);
+
+-- 3. Admin accounts (which logged-in users can open /admin)
+create table if not exists public.hawks_admins (
+  user_id uuid primary key references auth.users(id) on delete cascade
+);
+
+-- 4. Rate limiting (stops spam on forms and logins)
+create table if not exists public.hawks_limits (
+  key text primary key,
+  hits integer not null,
+  expires timestamptz not null
+);
+create or replace function public.hawks_limit(bucket text, ceiling integer)
+returns boolean language sql set search_path = '' as $$
+ insert into public.hawks_limits as limits values (bucket, 1, now() + interval '10 minutes')
+ on conflict (key) do update set
+ hits = case when limits.expires <= now() then 1 else limits.hits + 1 end,
+ expires = case when limits.expires <= now() then excluded.expires else limits.expires end
+ returning hits <= ceiling;
+$$;
+
+-- 5. Legacy previews (used by the older /preview and /generate pages)
+create table if not exists public.hawks_drafts (
+ id uuid primary key default gen_random_uuid(),
+ token_hash text unique,
+ owner uuid references auth.users(id) on delete cascade,
+ pending_owner uuid references auth.users(id) on delete set null,
+ name text, email text,
+ answers jsonb not null default '[]' check (jsonb_typeof(answers) = 'array'),
+ history jsonb not null default '[]' check (jsonb_typeof(history) = 'array'),
+ config jsonb check (config is null or jsonb_typeof(config) = 'object'),
+ last_completed_step text generated always as (answers -> -1 ->> 'id') stored,
+ original_idea text generated always as (history -> 0 -> 'value' ->> 'idea') stored,
+ business_name text generated always as (coalesce(answers -> 2 ->> 'value', config ->> 'name')) stored,
+ industry text generated always as (coalesce(answers -> 0 -> 'value' ->> 'category', config ->> 'category')) stored,
+ version integer not null default 0 check (version >= 0),
+ started_at timestamptz not null default now(),
+ updated_at timestamptz not null default now(),
+ progress_at timestamptz, signup_at timestamptz, generated_at timestamptz, opened_at timestamptz
+);
+create index if not exists hawks_owner on public.hawks_drafts(owner, updated_at desc);
+create index if not exists hawks_activity on public.hawks_drafts(updated_at desc, id);
+
+-- 6. Security: only the website's server (service role) can read or write.
+alter table public.hawks_leads enable row level security;
+alter table public.hawks_contacts enable row level security;
+alter table public.hawks_admins enable row level security;
+alter table public.hawks_limits enable row level security;
+alter table public.hawks_drafts enable row level security;
+revoke all on public.hawks_leads, public.hawks_contacts, public.hawks_admins, public.hawks_limits, public.hawks_drafts from anon, authenticated;
+grant all on public.hawks_leads, public.hawks_contacts, public.hawks_admins, public.hawks_limits, public.hawks_drafts to service_role;
+revoke all on function public.hawks_limit(text, integer) from public, anon, authenticated;
+grant execute on function public.hawks_limit(text, integer) to service_role;
+
+-- =====================================================================
+-- AFTER creating your admin user in Authentication → Users,
+-- run this line (change the email to yours) to give it admin access:
+--
+-- insert into public.hawks_admins (user_id) select id from auth.users where email = 'you@yourcompany.com' on conflict do nothing;
+-- =====================================================================

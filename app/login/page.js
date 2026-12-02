@@ -6,7 +6,6 @@ import '@fontsource/poppins/600.css';
 import './login.css';
 import LoginForm from './form';
 import { user, isAdmin } from '../../lib/hawks';
-import { demoMode } from '../../lib/demo';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Log in | Hawk Horizon Digital', robots: { index: false } };
@@ -26,7 +25,6 @@ export default async function Login() {
         <p className="lg-kicker">Admin</p>
         <h2>Welcome back</h2>
         <p className="lg-sub">Log in to manage leads and apps.</p>
-        {await demoMode() && <p className="lg-demo">Demo mode is on until Supabase is connected.</p>}
         <LoginForm/>
         <a href="/" className="lg-back">← Back to website</a>
       </div>

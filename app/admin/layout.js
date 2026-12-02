@@ -10,7 +10,6 @@ import '../app/generated.css';
 import AdminNav from './nav';
 import Icon from '../home/icons';
 import { user, isAdmin } from '../../lib/hawks';
-import { demoMode } from '../../lib/demo';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Admin | Hawk Horizon Digital', robots: { index: false } };
@@ -31,7 +30,6 @@ export default async function AdminLayout({ children }) {
       </div>
     </aside>
     <div className="ad-main">
-      {await demoMode() && <div className="ad-demo"><b>Demo mode</b> · You&apos;re seeing sample data. Connect Supabase to see real leads (this demo login then switches off).</div>}
       {children}
     </div>
   </div>;

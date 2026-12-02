@@ -20,7 +20,6 @@ body:has(.ad){margin:0;background:#f5f7fb;font-family:Poppins,system-ui,sans-ser
 .ad-side-foot form button{margin-top:6px;width:100%;font:inherit;font-size:13px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:none;color:rgba(255,255,255,.8);cursor:pointer}
 .ad-side-foot form button:hover{background:rgba(255,255,255,.08)}
 .ad-main{padding:28px 36px 60px;min-width:0;display:flex;flex-direction:column;gap:20px}
-.ad-demo{padding:10px 16px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:13px}
 .ad-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
 .ad-kicker{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#0b73b9;margin-bottom:4px!important}
 .ad-head h1{font-size:32px;line-height:1.15;font-weight:300;letter-spacing:-.8px}
