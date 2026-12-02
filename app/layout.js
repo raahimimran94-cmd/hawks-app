@@ -4,8 +4,8 @@ import './style.css';
 import { siteOrigin } from '../lib/site-url';
 export const metadata = {
   metadataBase: new URL(siteOrigin()),
-  title: 'Hawks | Build an interactive app preview',
-  description: 'Describe your business and explore a free, interactive mobile app preview.',
+  title: 'Hawk Horizon Digital | Build your app',
+  description: 'Describe your business and get a free, interactive mobile app you can install.',
 };
 export default function Layout({ children }) {
   return <html lang="en"><body>{children}</body></html>;

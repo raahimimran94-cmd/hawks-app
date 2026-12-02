@@ -12,13 +12,13 @@ import { SiteHeader, HeroLines, HeroForm, Reveal, FadeIn, Showcase, Faq, Contact
 import { brand, marquee, stats, steps, productCards, services, faqs, footerColumns } from './home/content';
 
 export const metadata = {
-  title: 'Hawks: Turn one sentence into a working app.',
-  description: 'Tell us your idea, and Hawks will turn it into an interactive mobile app for free.',
+  title: 'Hawk Horizon Digital: Turn one sentence into a working app.',
+  description: 'Tell us your idea, and Hawk Horizon will turn it into an interactive mobile app for free.',
 };
 export const viewport = { themeColor: '#04070f' };
 
 function MiniScreens({ small }) {
-  return <div className={'hx-minis' + (small ? ' sm' : '')}>{['#2563eb', '#e2e8f0', '#e2e8f0', '#e2e8f0', '#10b981'].map((c, i) => <div key={i}><span style={{ background: c }}/><div><i/><i/><i/>{i > 0 && <em/>}</div></div>)}</div>;
+  return <div className={'hx-minis' + (small ? ' sm' : '')}>{['#0b73b9', '#e2e8f0', '#e2e8f0', '#e2e8f0', '#10b981'].map((c, i) => <div key={i}><span style={{ background: c }}/><div><i/><i/><i/>{i > 0 && <em/>}</div></div>)}</div>;
 }
 
 function StepVisual({ index }) {
@@ -28,7 +28,7 @@ function StepVisual({ index }) {
   if (index === 1) return <div className="hx-vcard"><p className="hx-vlabel">Your app, built</p><MiniScreens/><p className="hx-vnote">A complete, connected app, not a single page. Everything appears together, in minutes.</p></div>;
   if (index === 2) return <div className="hx-vcard"><p className="hx-vlabel">Brand kit</p>
     <div className="hx-kit"><span className="hx-kitlogo"><Icon name="sparkles" size={20}/></span><div><b>Aurora</b><small>Logo · generated</small></div></div>
-    <p className="hx-vsmall">Accent</p><div className="hx-swatches">{['#2563eb', '#7c3aed', '#0f766e', '#b45309', '#db2777'].map((c, i) => <span key={c} className={i === 0 ? 'on' : ''} style={{ background: c }}/>)}</div>
+    <p className="hx-vsmall">Accent</p><div className="hx-swatches">{['#0b73b9', '#7c3aed', '#0f766e', '#b45309', '#db2777'].map((c, i) => <span key={c} className={i === 0 ? 'on' : ''} style={{ background: c }}/>)}</div>
     <div className="hx-kitbtn"><b>Book your visit</b><small>Applied across your whole app</small></div></div>;
   return <div className="hx-vcard hx-install"><div className="hx-homescreen">{Array.from({ length: 8 }, (_, i) => <span key={i} className={i === 5 ? 'app' : ''}>{i === 5 && <Icon name="calendar" size={16}/>}<i/></span>)}</div>
     <div className="hx-add"><span><Icon name="plus" size={16}/></span><div><b>Add to Home Screen</b><small>No app store, no review queue</small></div></div>
@@ -36,7 +36,7 @@ function StepVisual({ index }) {
 }
 
 export default function Home() {
-  const grads = ['linear-gradient(160deg,#eaf1ff 0%,#c9dbff 100%)', 'linear-gradient(160deg,#f1f5f9 0%,#d8dfe9 100%)', 'linear-gradient(160deg,#f3efff 0%,#dcd2ff 100%)', 'linear-gradient(160deg,#e8fbf3 0%,#c4ecdd 100%)'];
+  const grads = ['linear-gradient(160deg,#e9f4fb 0%,#c3e0f3 100%)', 'linear-gradient(160deg,#f1f5f9 0%,#d8dfe9 100%)', 'linear-gradient(160deg,#f3efff 0%,#dcd2ff 100%)', 'linear-gradient(160deg,#e8fbf3 0%,#c4ecdd 100%)'];
   const showcase = [0, 1, 4, 3, 2, 5].map(i => { const [name, Screen] = showcaseApps[i]; return [name, <Screen key={name}/>]; });
   return <div className="hx">
     <SiteHeader/>
@@ -63,8 +63,8 @@ export default function Home() {
       <section className="hx-stats">
         <div className="hx-bento">
           <FadeIn as="article" className="hx-st photo">
-            <img src="/media/coach.jpg" alt="Business owner smiling"/><div className="hx-st-shade"/>
-            <span className="hx-st-brand">{brand.name.toUpperCase()}</span><span className="hx-st-icon"><Icon name="chart" size={20}/></span>
+            <img className="hx-st-photo" src="/media/coach.jpg" alt="Business owner smiling"/><div className="hx-st-shade"/>
+            <img className="hx-st-brand" src="/brand/logo-light.png" alt=""/><span className="hx-st-icon"><Icon name="chart" size={20}/></span>
             <div className="hx-st-card"><p className="hx-big dark">{stats.speed[0]}</p><p>{stats.speed[1]}</p></div>
           </FadeIn>
           <FadeIn as="article" className="hx-st grey" delay={100}>
@@ -140,7 +140,7 @@ export default function Home() {
                 <div><p>Follow us</p><ul>{brand.socials.map(([t, href]) => <li key={t}><a href={href} target="_blank" rel="noreferrer">{t}</a></li>)}</ul></div>
               </div>
             </div>
-            <p className="hx-copy">© {new Date().getFullYear()} {brand.name}. Describe your business, install your app. · <Link href="/login">Log in</Link></p>
+            <p className="hx-copy">© {new Date().getFullYear()} {brand.legal}. Describe your business, install your app. · <Link href="/login">Log in</Link></p>
           </div>
         </footer>
       </div>

@@ -32,12 +32,12 @@ export function PropertyApp() {
     <div className="ps-row ps-pad"><div className="ps-user"><img src="/media/av1.jpg" alt=""/><div><small className="ps-mute">Good morning</small><b className="ps-b">Emma Clarke</b></div></div><span className="ps-iconbtn light"><Icon name="bell" size={12}/></span></div>
     <h4 className="ps-h ps-pad">Find a place that<br/>feels like home</h4>
     <div className="ps-seg ps-pad"><span className="on">Buy</span><span>Rent</span><span>Sold</span></div>
-    <div className="ps-search ps-pad"><div><Icon name="pin" size={11}/> Riverside, 3+ beds</div><span style={{ background: '#2563eb' }}><Icon name="sliders" size={11}/></span></div>
+    <div className="ps-search ps-pad"><div><Icon name="pin" size={11}/> Riverside, 3+ beds</div><span style={{ background: '#0b73b9' }}><Icon name="sliders" size={11}/></span></div>
     <div className="ps-listing ps-pad"><img src="/media/house1.jpg" alt=""/><em>New listing</em><span className="ps-heart"><Icon name="heart" size={10}/></span>
-      <div className="ps-listcard"><div className="ps-row"><b>Willow House</b><b style={{ color: '#2563eb' }}>$485,000</b></div><small>12 Willow Lane, Riverside</small><small className="ps-feat"><Icon name="bed" size={9}/> 3 beds · <Icon name="bath" size={9}/> 2 baths · 1,420 sq ft</small></div></div>
-    <div className="ps-row ps-pad ps-sec"><b>Nearby homes</b><small style={{ color: '#2563eb' }}>Map view</small></div>
-    <div className="ps-mini ps-pad">{[['house2','Cedar View','$392k'],['house3','Oak Terrace','$615k']].map(([img,t,p]) => <div key={t}><img src={'/media/'+img+'.jpg'} alt=""/><div><b>{t}</b><small>4 beds</small><b style={{ color: '#2563eb' }}>{p}</b></div></div>)}</div>
-    <Tabs accent="#2563eb" icons={['home','heart','calendar','user']} labels={['Explore','Saved','Tours','Profile']}/>
+      <div className="ps-listcard"><div className="ps-row"><b>Willow House</b><b style={{ color: '#0b73b9' }}>$485,000</b></div><small>12 Willow Lane, Riverside</small><small className="ps-feat"><Icon name="bed" size={9}/> 3 beds · <Icon name="bath" size={9}/> 2 baths · 1,420 sq ft</small></div></div>
+    <div className="ps-row ps-pad ps-sec"><b>Nearby homes</b><small style={{ color: '#0b73b9' }}>Map view</small></div>
+    <div className="ps-mini ps-pad">{[['house2','Cedar View','$392k'],['house3','Oak Terrace','$615k']].map(([img,t,p]) => <div key={t}><img src={'/media/'+img+'.jpg'} alt=""/><div><b>{t}</b><small>4 beds</small><b style={{ color: '#0b73b9' }}>{p}</b></div></div>)}</div>
+    <Tabs accent="#0b73b9" icons={['home','heart','calendar','user']} labels={['Explore','Saved','Tours','Profile']}/>
   </div>;
 }
 

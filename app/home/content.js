@@ -1,6 +1,7 @@
 // All editable landing-page copy and business details live here.
 export const brand = {
-  name: 'Hawks',
+  name: 'Hawk Horizon',
+  legal: 'Hawk Horizon Digital',
   phoneLabel: 'Talk to an App Expert',
   phone: '000-0000-000', // TODO: replace with your real support number
   phoneHref: 'tel:+10000000000',
@@ -38,9 +39,9 @@ export const stats = {
 
 export const steps = [
   ['01', 'Tell Us Your Idea', 'Write one simple sentence explaining your business or app idea. No app terminology required. Talk to us exactly as you would explain the idea to another person.'],
-  ['02', 'Let AI Build Around It', 'Hawks interprets your idea, understands what the business needs and creates the screens, layout and customer journey for you. You don\'t have to tell AI how to build an app. That\'s our job.'],
+  ['02', 'Let AI Build Around It', 'Hawk Horizon interprets your idea, understands what the business needs and creates the screens, layout and customer journey for you. You don\'t have to tell AI how to build an app. That\'s our job.'],
   ['03', 'Explore Your App', 'See your idea come alive as an interactive app experience. Move through the screens. Explore the customer journey. See how your business could work as an app.'],
-  ['04', 'Love It? Take It Live.', 'Once you\'re happy with what you\'ve created, Hawks\'s development team can turn your generated app into the complete product your customers can actually use.'],
+  ['04', 'Love It? Take It Live.', 'Once you\'re happy with what you\'ve created, Hawk Horizon\'s development team can turn your generated app into the complete product your customers can actually use.'],
 ];
 
 export const productCards = [
@@ -60,17 +61,17 @@ export const services = [
 ];
 
 export const faqs = [
-  ['Is Hawks\'s AI app builder really free?', 'Yes. You can use Hawks to generate your app concept and interactive front-end experience for free. If you later want Hawks\'s development team to complete the application and prepare it for commercial launch, development is a separate service based on what your app requires.'],
-  ['Do I need to know how to code?', 'No. You describe your business in plain language and answer a few quick questions. Hawks works out the screens, layout and customer journey for you.'],
-  ['How much information do I need to provide?', 'One sentence is enough to start. Hawks asks a few short follow-up questions about your customers and what they should be able to do, then builds around your answers.'],
+  ['Is Hawk Horizon\'s AI app builder really free?', 'Yes. You can use Hawk Horizon to generate your app concept and interactive front-end experience for free. If you later want Hawk Horizon\'s development team to complete the application and prepare it for commercial launch, development is a separate service based on what your app requires.'],
+  ['Do I need to know how to code?', 'No. You describe your business in plain language and answer a few quick questions. Hawk Horizon works out the screens, layout and customer journey for you.'],
+  ['How much information do I need to provide?', 'One sentence is enough to start. Hawk Horizon asks a few short follow-up questions about your customers and what they should be able to do, then builds around your answers.'],
   ['What does the free AI app generator create?', 'An interactive mobile app experience with connected screens, navigation, your branding and the key customer actions for your business, such as booking, ordering or enquiring.'],
   ['Is the generated app ready for the App Store or Google Play?', 'The generated app is an interactive front-end you can explore and install to your home screen. Publishing to the App Store or Google Play needs a production build, which our development team can prepare for you.'],
-  ['Can Hawks develop the finished app for me?', 'Yes. Our product, UI/UX, engineering and DevOps team can take your generated app and build the complete production application, including backend, payments, integrations and store launch.'],
-  ['Can I create an app without knowing exactly what features I need?', 'Yes. Tell Hawks what your business does and who your customers are. It suggests the features that matter most, and you can change them as you go.'],
+  ['Can Hawk Horizon develop the finished app for me?', 'Yes. Our product, UI/UX, engineering and DevOps team can take your generated app and build the complete production application, including backend, payments, integrations and store launch.'],
+  ['Can I create an app without knowing exactly what features I need?', 'Yes. Tell Hawk Horizon what your business does and who your customers are. It suggests the features that matter most, and you can change them as you go.'],
 ];
 
 export const footerColumns = [
   ['Product', [['How it works', '#product'], ['Examples', '#showcase'], ['Pricing', '#faq'], ['FAQ', '#faq']]],
-  ['Popular with', [['Clinics & salons', '/chat?category=Salon'], ['Cafés & takeaways', '/chat?category=Coffee+shop'], ['Studios & gyms', '/chat'], ['Trades & services', '/chat?category=Roofing']]],
+  ['Popular with', [['Clinics & salons', '/chat?category=salon'], ['Cafés & takeaways', '/chat?category=coffee'], ['Studios & gyms', '/chat?category=fitness'], ['Trades & services', '/chat?category=plumbing']]],
   ['Resources', [['Guides', '#faq'], ['Help centre', '#contact'], ['Changelog', '#top'], ['Status', '#top']]],
 ];

@@ -5,15 +5,8 @@ import Icon from './icons';
 import { Phone } from './phones';
 import { brand, heroExamples, heroPlaceholders } from './content';
 
-export function Logo({ className = '' }) {
-  return <svg className={'hx-logo ' + className} viewBox="0 0 132 22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="square" aria-label={brand.name} role="img">
-    <path d="M2 2v18M2 11h14M16 2v18"/>
-    <path d="M24 20 33 2l9 18"/>
-    <path d="M48 2l5 18 6-14 6 14 5-18"/>
-    <path d="M78 2v18M78 13 92 2M83 9l10 11"/>
-    <path d="M114 4.5c-2-2-11-2.6-12 1.8-1.4 6 13 3.6 12 9.8-.8 4.6-10.6 4.4-12.8 1.6"/>
-    <path d="M122 20l4-4" strokeWidth="2.2"/>
-  </svg>;
+export function Logo({ className = '', light = false }) {
+  return <img className={'hx-logo ' + className} src={light ? '/brand/logo-light.png' : '/brand/logo-dark.png'} alt={brand.name} width="640" height="152"/>;
 }
 
 /* Letter-by-letter blur reveal used for every large heading. */
@@ -74,7 +67,7 @@ export function SiteHeader() {
   return <header className={'hx-header' + (dark ? ' dark' : '') + (open ? ' open' : '')}>
     <div className="hx-hrow">
       <div className="hx-hleft">
-        <a className="hx-pill hx-brand" href="#top" aria-label={brand.name + ' home'}><Logo/></a>
+        <a className="hx-pill hx-brand" href="#top" aria-label={brand.name + ' home'}><Logo light={dark}/></a>
         <nav className="hx-pill hx-nav" aria-label="Main navigation"><a href="#showcase">How it works</a><a href="#examples">Examples</a><a href="#faq">FAQ</a></nav>
       </div>
       <div className="hx-hright">

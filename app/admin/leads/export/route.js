@@ -11,13 +11,13 @@ export async function GET(request) {
   const encoder = new TextEncoder();
   let offset = 0;
   const output = new ReadableStream({
-    start(controller) { controller.enqueue(encoder.encode('Name,Email,Business,Industry,Status,Last step,Last activity\r\n')); },
+    start(controller) { controller.enqueue(encoder.encode('Name,Email,Business,Industry,Status,Last step,Last activity,App link\r\n')); },
     async pull(controller) {
       const { rows } = await list(filter,offset,500);
-      for (const row of rows) controller.enqueue(encoder.encode([row.owner ? row.name : 'Anonymous Draft',row.email,business(row),industry(row),status(row),step(row),row.updated_at].map(cell).join(',') + '\r\n'));
+      for (const row of rows) controller.enqueue(encoder.encode([row.first_name,row.email,business(row),industry(row),status(row),step(row),row.updated_at,row.app_code ? new URL(request.url).origin + '/app/' + row.app_code : ''].map(cell).join(',') + '\r\n'));
       offset += rows.length;
       if (rows.length < 500) controller.close();
     },
   });
-  return new Response(output, { headers: { 'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="hawks-leads.csv"','Cache-Control':'no-store' } });
+  return new Response(output, { headers: { 'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="leads.csv"','Cache-Control':'no-store' } });
 }
