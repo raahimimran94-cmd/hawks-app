@@ -16,7 +16,7 @@ export const POST = endpoint(async request => {
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'Enter a valid email address.');
   await limit(['lead-ip:' + (request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'local'), 240], ['lead:' + id, 60]);
   const row = {
-    first_name: s(d.first, 60), email, business_name: s(d.business, 80),
+    first_name: s(d.first, 60), email, phone: s(d.phone, 24).replace(/[^0-9+ ()-]/g, ''), business_name: s(d.business, 80),
     industry: Object.hasOwn(INDUSTRIES, d.industry) ? INDUSTRIES[d.industry].label : '', idea: s(d.idea, 300), intent: s(d.intent, 20),
     features: Array.isArray(d.features) ? d.features.filter(k => Object.hasOwn(FEATURES, k)).slice(0, 10) : [],
     color: s(d.color, 9), style: s(d.style, 12), step: STEPS.includes(body?.step) ? body.step : '', app_code: s(d.code, 4000),

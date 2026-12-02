@@ -3,31 +3,48 @@ import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import GeneratedApp from './generated';
 import Icon from '../home/icons';
-import { INDUSTRIES } from '../../lib/templates';
+import { COLORS, FEATURES, INDUSTRIES, STYLES, encodeApp, normalizeApp } from '../../lib/templates';
 
-export default function Shell({ cfg, code }) {
+export default function Shell({ cfg: initial, code: initialCode }) {
+  const [cfg, setCfg] = useState(initial);
+  const [code, setCode] = useState(initialCode);
   const [url, setUrl] = useState('');
   const [qr, setQr] = useState('');
   const [copied, setCopied] = useState(false);
   const [prompt, setPrompt] = useState(null);
   const [banner, setBanner] = useState(false);
   const [ios, setIos] = useState(false);
+  const [tab, setTab] = useState('install');
+  const [device, setDevice] = useState('iphone');
+  const [goto, setGoto] = useState(null);
+  const [rev, setRev] = useState(0);
+  useEffect(() => {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    setIos(/iphone|ipad|ipod/i.test(navigator.userAgent));
+    if (!standalone && !sessionStorage.getItem('hh-banner')) setBanner(true);
+    if (location.hash === '#customize') setTab('customize');
+    const onPrompt = e => { e.preventDefault(); setPrompt(e); };
+    addEventListener('beforeinstallprompt', onPrompt);
+    return () => removeEventListener('beforeinstallprompt', onPrompt);
+  }, []);
   useEffect(() => {
     const link = location.origin + '/app/' + code;
     setUrl(link);
     QRCode.toDataURL(link, { margin: 1, width: 360, color: { dark: '#0f172a', light: '#ffffff' } }).then(setQr);
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
-    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-    setIos(/iphone|ipad|ipod/i.test(navigator.userAgent));
-    if (!standalone && !sessionStorage.getItem('hh-banner-' + code)) setBanner(true);
-    const onPrompt = e => { e.preventDefault(); setPrompt(e); };
-    addEventListener('beforeinstallprompt', onPrompt);
-    return () => removeEventListener('beforeinstallprompt', onPrompt);
   }, [code]);
+  const update = patch => {
+    const next = normalizeApp({ ...cfg, ...patch });
+    const c = encodeApp(next);
+    setCfg(next); setCode(c);
+    history.replaceState(null, '', '/app/' + c + location.hash);
+  };
   const copy = async () => { try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch {} };
   const install = async () => { if (prompt) { prompt.prompt(); await prompt.userChoice; setPrompt(null); } };
   const share = () => navigator.share ? navigator.share({ title: cfg.n, url }).catch(() => {}) : copy();
   const t = INDUSTRIES[cfg.i];
+  const screens = ['home', ...cfg.f, ...(cfg.f.some(k => k === 'menu' || k === 'shop') ? ['cart'] : []), 'profile'];
+  const screenName = k => k === 'home' ? 'Home' : k === 'cart' ? 'Basket' : k === 'profile' ? 'Account' : FEATURES[k].tab;
   return <div className="sh">
     <div className="sh-mobile">
       <GeneratedApp cfg={cfg}/>
@@ -35,25 +52,36 @@ export default function Shell({ cfg, code }) {
         <span className="sh-ico" style={{ background: cfg.c }}>{cfg.n[0]?.toUpperCase()}</span>
         <div><b>Install {cfg.n}</b><small>{prompt ? 'Add it to your home screen in one tap' : ios ? <>Tap <Icon name="download" size={11}/> Share, then “Add to Home Screen”</> : 'Open your browser menu, then “Install app”'}</small></div>
         {prompt && <button style={{ background: cfg.c }} onClick={install}>Install</button>}
-        <button className="x" aria-label="Dismiss" onClick={() => { setBanner(false); sessionStorage.setItem('hh-banner-' + code, '1'); }}><Icon name="x" size={14}/></button>
+        <button className="x" aria-label="Dismiss" onClick={() => { setBanner(false); sessionStorage.setItem('hh-banner', '1'); }}><Icon name="x" size={14}/></button>
       </div>}
     </div>
     <div className="sh-desk">
-      <header className="sh-top"><a href="/"><img src="/brand/logo-dark.png" alt="Hawk Horizon Digital"/></a><a className="sh-new" href="/chat">Build another app</a></header>
+      <header className="sh-top"><a href="/"><img src="/brand/logo-dark.png" alt="Hawk Horizon Digital"/></a><div><a className="sh-ghost" href="/#contact">Talk to an expert</a><a className="sh-new" href="/chat">Build another app</a></div></header>
       <main className="sh-main">
         <section className="sh-info">
           <p className="sh-kicker"><Icon name="sparkles" size={14}/> YOUR APP IS READY</p>
           <h1>{cfg.n}</h1>
-          <p className="sh-lead">A {t.noun} app with {cfg.f.length} connected features. Tap around the phone. Everything works.</p>
-          <div className="sh-qr">
-            {qr ? <img src={qr} alt="QR code to open this app on your phone"/> : <span/>}
-            <div><b>Install it on your phone</b><ol><li>Scan this code with your phone camera</li><li>iPhone: tap <b>Share</b> → <b>Add to Home Screen</b></li><li>Android: tap <b>⋮</b> → <b>Install app</b></li></ol></div>
-          </div>
-          <div className="sh-link"><input readOnly value={url} onFocus={e => e.target.select()} aria-label="App link"/><button onClick={copy}>{copied ? 'Copied!' : 'Copy link'}</button><button className="ghost" onClick={share} aria-label="Share"><Icon name="arrowRight" size={16}/></button></div>
+          <p className="sh-lead">A {t.noun} app with {screens.length} connected screens. Click around the phone. Everything works: try booking, ordering or messaging.</p>
+          <div className="sh-tabs" role="tablist">{[['install', 'Install & share'], ['customize', 'Customize'], ['screens', 'Screens']].map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
+          {tab === 'install' && <div className="sh-panel">
+            <div className="sh-qr">{qr ? <img src={qr} alt="QR code to open this app on your phone"/> : <span/>}
+              <div><b>Install it on your phone</b><ol><li>Scan this code with your phone camera</li><li>iPhone: tap <b>Share</b> → <b>Add to Home Screen</b></li><li>Android: tap <b>⋮</b> → <b>Install app</b></li></ol></div></div>
+            <div className="sh-link"><input readOnly value={url} onFocus={e => e.target.select()} aria-label="App link"/><button onClick={copy}>{copied ? 'Copied!' : 'Copy link'}</button><button className="ghost" onClick={share} aria-label="Share"><Icon name="arrowRight" size={16}/></button></div>
+          </div>}
+          {tab === 'customize' && <div className="sh-panel sh-custom">
+            <label>App name<input value={cfg.n} maxLength={60} onChange={e => update({ n: e.target.value })}/></label>
+            <p>Brand colour</p><div className="sh-colors">{COLORS.map(([c, n]) => <button key={c} aria-label={n} title={n} style={{ background: c }} className={cfg.c === c ? 'on' : ''} onClick={() => update({ c })}/>)}</div>
+            <p>Style</p><div className="sh-chips">{STYLES.map(([k, n]) => <button key={k} className={cfg.s === k ? 'on' : ''} onClick={() => update({ s: k })}>{n}</button>)}</div>
+            <p>Features <small>(up to 6)</small></p><div className="sh-chips">{Object.keys(FEATURES).map(k => { const on = cfg.f.includes(k); return <button key={k} className={on ? 'on' : ''} onClick={() => { const f = on ? cfg.f.filter(x => x !== k) : cfg.f.length < 6 ? [...cfg.f, k] : cfg.f; if (f.length) { update({ f }); setRev(r => r + 1); } }}>{on ? '✓ ' : '+ '}{FEATURES[k].label}</button>; })}</div>
+            <small className="sh-note">Changes apply instantly. Your link and QR code update too.</small>
+          </div>}
+          {tab === 'screens' && <div className="sh-panel"><p className="sh-p">Jump straight to any screen in the phone:</p><div className="sh-chips">{screens.map(k => <button key={k} onClick={() => setGoto({ view: k, at: Date.now() })}>{screenName(k)}</button>)}</div></div>}
           <div className="sh-cta"><div><b>Love it? Take it live.</b><p>Our team can turn this into the full production app: backend, payments and App Store launch.</p></div><a href="/#contact">Speak to an App Engineer</a></div>
         </section>
         <section className="sh-phone-wrap">
-          <div className="sh-phone"><span className="sh-b1"/><span className="sh-b2"/><span className="sh-b3"/><div className="sh-screen"><div className="sh-notch"/><GeneratedApp cfg={cfg}/></div></div>
+          <div className="sh-device">{[['iphone', 'iPhone'], ['android', 'Android']].map(([k, l]) => <button key={k} className={device === k ? 'on' : ''} onClick={() => setDevice(k)}>{l}</button>)}</div>
+          <div className={'sh-phone ' + device}><span className="sh-b1"/><span className="sh-b2"/><span className="sh-b3"/><div className="sh-screen"><div className="sh-notch"/><GeneratedApp key={rev + device} cfg={cfg} goto={goto} splash={rev === 0 && device === 'iphone'}/></div></div>
+          <small className="sh-hint">↑ This is your real app. Click anything.</small>
         </section>
       </main>
     </div>

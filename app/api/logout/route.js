@@ -1,6 +1,11 @@
+import { cookies } from 'next/headers';
 import { auth, endpoint, origin } from '../../../lib/hawks';
+import { DEMO_COOKIE } from '../../../lib/demo';
 export const POST = endpoint(async () => {
-  const client = await auth(true);
-  await client.auth.signOut({ scope: 'local' });
-  return Response.redirect(origin(), 303);
+  (await cookies()).delete(DEMO_COOKIE);
+  if (process.env.SUPABASE_URL) {
+    const client = await auth(true);
+    await client.auth.signOut({ scope: 'local' });
+  }
+  return Response.redirect(origin() + '/login', 303);
 });

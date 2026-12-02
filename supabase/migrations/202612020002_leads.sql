@@ -3,6 +3,7 @@ create table public.hawks_leads (
   token_hash text not null,
   first_name text not null default '',
   email text not null default '',
+  phone text not null default '',
   business_name text not null default '',
   industry text not null default '',
   idea text not null default '',
