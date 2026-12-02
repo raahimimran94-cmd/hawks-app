@@ -84,7 +84,7 @@ export default function Builder({ seed, signedIn }) {
       <div className="mini-phone" aria-hidden="true"><div className="notch"/><div className="mini-top">◢ <span>•••</span></div><div className="mini-hero"><strong>{values[2]?.value || 'Your business'}</strong><span>{values[0]?.value.category || 'Made for your customers'}</span></div><div className="mini-lines"><i/><i/><i/></div><div className="mini-cta" style={{ background: values[6]?.value || '#214e43' }}/></div>
     </aside>
     <section className="chat" aria-label="Hawks guided builder">
-      <div className="chat-header"><div className="avatar" aria-hidden="true">◢</div><div><strong>Hawks builder</strong><small>{q ? 'Step ' + (index + 1) + ' of ' + stages.length + ' · ' + Math.round(index / stages.length * 100) + '%' : 'Account'}</small></div>
+      <div className="chat-header"><div className="avatar" aria-hidden="true">✦</div><div><strong>Hawks builder</strong><small>{q ? 'Step ' + (index + 1) + ' of ' + stages.length + ' · ' + Math.round(index / stages.length * 100) + '%' : 'Account'}</small></div>
       {values.length > 0 && !state.pending && <button className="plain back" disabled={busy || index === 0} onClick={() => editStep(index - 1)}>← Back</button>}</div>
       <progress max={stages.length} value={index} aria-label="Builder progress"/>
       <div className="transcript">
@@ -93,7 +93,7 @@ export default function Builder({ seed, signedIn }) {
         {state && <fieldset disabled={busy} className="chat-controls">
           <div className="current" aria-live="polite"><h2>{q?.text || (state.pending ? 'Confirm your email' : 'Your preview is next.')}</h2></div>
           {edit !== null && <button className="plain" onClick={() => { setEdit(null); setInput(''); setCustom(false); setSelected([]); }}>Cancel edit</button>}
-          {index === 0 && !custom && <div className="choices categories">{Object.keys(categories).map(category => <button key={category} onClick={() => category === 'Other business' ? setCustom(true) : save(index, { category })}>{category}</button>)}</div>}
+          {index === 0 && !custom && <div className="choices categories">{Object.keys(categories).map(category => <button key={category} data-emoji={({'Coffee shop':'☕','Roofing':'🏠','Restaurant':'🍽️','Salon':'💇','Other business':'💡'})[category]} onClick={() => category === 'Other business' ? setCustom(true) : save(index, { category })}>{category}</button>)}</div>}
           {[0,2,5].includes(index) && <form className="composer" onSubmit={event => { event.preventDefault(); save(index, index === 0 ? { idea: input, category: custom ? 'Other business' : '' } : input); }}>
             <input aria-label={q.text} value={input} onChange={event => setInput(event.target.value)} maxLength={[300,0,80,0,0,450][index]} required={index !== 5} placeholder={index === 0 ? 'Describe your business idea' : index === 2 ? 'Business name' : 'Comma-separated items, or leave blank'}/>
             <button className="primary">Continue</button>
