@@ -1,7 +1,5 @@
 import { check, db, digest, endpoint, HttpError, json, limit } from '../../../lib/hawks';
-import { FEATURES, INDUSTRIES, decodeApp } from '../../../lib/templates';
-import { sendAppEmail } from '../../../lib/mail';
-import { siteOrigin } from '../../../lib/site-url';
+import { FEATURES, INDUSTRIES } from '../../../lib/templates';
 
 const s = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
 const STEPS = ['industry', 'intent', 'first', 'business', 'email', 'features', 'style', 'built'];
@@ -28,10 +26,5 @@ export const POST = endpoint(async request => {
   if (existing && existing.token_hash !== hash) throw new HttpError(403, 'Invalid session.');
   if (existing) check(await db().from('hawks_leads').update(row).eq('id', id));
   else check(await db().from('hawks_leads').insert({ id, token_hash: hash, ...row }));
-  let emailed = false;
-  if (row.step === 'built' && row.email && decodeApp(row.app_code)) {
-    await limit(['lead-mail:' + row.email, 5]);
-    emailed = await sendAppEmail({ to: row.email, first: row.first_name, business: row.business_name, link: siteOrigin() + '/app/' + row.app_code }).catch(() => false);
-  }
-  return Response.json({ saved: true, emailed });
+  return Response.json({ saved: true });
 });
