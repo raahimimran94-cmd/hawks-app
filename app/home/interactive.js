@@ -69,7 +69,7 @@ export function SiteHeader() {
     <div className="hx-hrow">
       <div className="hx-hleft">
         <a className="hx-pill hx-brand" href="#top" aria-label={brand.name + ' home'}><Logo light={dark}/></a>
-        <nav className="hx-pill hx-nav" aria-label="Main navigation"><a href="#showcase">How it works</a><a href="#industries">Industries</a><a href="#examples">Examples</a><a href="#faq">FAQ</a></nav>
+        <nav className="hx-pill hx-nav" aria-label="Main navigation"><a href="#how">How it works</a><a href="#industries">Industries</a><a href="#examples">Examples</a><a href="#faq">FAQ</a></nav>
       </div>
       <div className="hx-hright">
         <a className="hx-pill hx-call" href={brand.phoneHref}><Icon name="headset" size={24}/><span><small>{brand.phoneLabel}</small><b>{brand.phone}</b></span></a>
@@ -77,7 +77,7 @@ export function SiteHeader() {
         <button className="hx-pill hx-burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name={open ? 'x' : 'menu'} size={16}/></button>
       </div>
     </div>
-    {open && <div className="hx-mobile" onClick={() => setOpen(false)}><a href="#showcase">How it works</a><a href="#industries">Industries</a><a href="#examples">Examples</a><a href="#faq">FAQ</a><a href={brand.phoneHref}>{brand.phoneLabel}: {brand.phone}</a><Link href="/build">Build my app</Link></div>}
+    {open && <div className="hx-mobile" onClick={() => setOpen(false)}><a href="#how">How it works</a><a href="#industries">Industries</a><a href="#examples">Examples</a><a href="#faq">FAQ</a><a href={brand.phoneHref}>{brand.phoneLabel}: {brand.phone}</a><Link href="/build">Build my app</Link></div>}
   </header>;
 }
 
@@ -244,5 +244,107 @@ export function Explorer() {
       </div>
     </div>
     <div className="hx-ex-right"><AppPhone industry={key}/><small>This is the real app. Tap around.</small></div>
+  </div>;
+}
+
+/* Hero phone: cycles through real industry apps, with glass cards that describe the build. */
+const HERO_APPS = [
+  ['gym', 'I run a gym. Members should book classes.'],
+  ['restaurant', 'We\'re a burger place with delivery.'],
+  ['salon', 'Hair salon, clients book by phone today.'],
+  ['realestate', 'Estate agency, buyers want to book viewings.'],
+  ['petshop', 'Pet shop with grooming appointments.'],
+];
+export function HeroPhone() {
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setInterval(() => setI(v => (v + 1) % HERO_APPS.length), 5200);
+    return () => clearInterval(id);
+  }, [paused]);
+  const [key, said] = HERO_APPS[i];
+  const t = INDUSTRIES[key];
+  return <div className="hx-hp" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <div className="hx-hp-phone" key={key}><AppPhone industry={key} eager/></div>
+    <div className="hx-glass hx-hp-chat" key={'c' + key}><small>You</small><p>{said}</p></div>
+    <div className="hx-glass hx-hp-log" key={'l' + key}><small>{t.label} · building</small>
+      {t.f.slice(0, 3).map((f, n) => <span key={f} style={{ animationDelay: 0.35 + n * 0.35 + 's' }}><Icon name="check" size={13}/>{featureLabel(key, f)}</span>)}</div>
+    <div className="hx-glass hx-hp-color" key={'b' + key}><i style={{ background: t.color }}/><span><small>Brand colour</small><b>{t.color.toUpperCase()}</b></span></div>
+    <div className="hx-hp-dots">{HERO_APPS.map(([k], n) => <button key={k} aria-label={INDUSTRIES[k].label} className={n === i ? 'on' : ''} onClick={() => setI(n)}/>)}</div>
+  </div>;
+}
+
+/* How it works: a small browser window replaying the /build experience. */
+const HOW = [
+  ['01', 'Tell us what you do', 'Pick your industry or describe the business in a sentence. A couple of quick questions, no jargon.'],
+  ['02', 'Watch it build, live', 'The screen splits. You keep chatting on the left while your app puts itself together on the right.'],
+  ['03', 'Install it in one tap', 'Scan the code, add it to your home screen, share the link. When you want the real thing, we build it with you.'],
+];
+export function HowItWorks() {
+  const [step, setStep] = useState(0);
+  const [tick, setTick] = useState(0);
+  const ref = useRef(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { threshold: 0.3 });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!on) return;
+    const id = setInterval(() => setTick(v => v + 1), 60);
+    return () => clearInterval(id);
+  }, [on]);
+  useEffect(() => { if (tick >= 100) { setTick(0); setStep(s => (s + 1) % 3); } }, [tick]);
+  const pick = n => { setStep(n); setTick(0); };
+  return <div className="hx-how" ref={ref}>
+    <ol className="hx-how-steps">{HOW.map(([n, h, p], k) => <li key={n} className={k === step ? 'on' : ''}><button onClick={() => pick(k)}>
+      <span className="hx-num">{n}</span><b>{h}</b><p>{p}</p><i><em style={{ width: (k === step ? tick : k < step ? 100 : 0) + '%' }}/></i></button></li>)}</ol>
+    <div className="hx-win">
+      <div className="hx-win-bar"><span/><span/><span/><p>hawkhorizon.app/build</p></div>
+      <div className={'hx-win-body s' + step}>
+        <div className="hx-win-chat">
+          <p className="bot">What kind of business is it?</p>
+          <p className="me">💪 Gym &amp; Fitness</p>
+          {step >= 1 && <><p className="bot">What should customers be able to do?</p><p className="me">Classes, memberships, workouts</p></>}
+          {step >= 2 && <p className="bot">🎉 Iron &amp; Oak Fitness is ready.</p>}
+          <div className="hx-win-input">Type a message…</div>
+        </div>
+        <div className="hx-win-app">
+          {step === 0 ? <div className="hx-win-empty"><Icon name="phone" size={22}/><b>Your app appears here</b><small>as soon as you answer</small></div>
+            : <div className="hx-win-phone"><AppPhone industry="gym"/>{step === 1 && <div className="hx-win-scan" style={{ '--p': tick }}><i/></div>}</div>}
+          {step === 2 && <div className="hx-win-qr"><div className="hx-win-qrbox">{Array.from({ length: 49 }, (_, n) => <i key={n} className={(n * 7 + (n % 5)) % 3 ? 'f' : ''}/>)}</div><b>Scan to install</b><small>Add to Home Screen</small></div>}
+        </div>
+      </div>
+    </div>
+  </div>;
+}
+
+/* Feature tiles */
+export function BookingTile() {
+  const days = [['Mon', 12], ['Tue', 13], ['Wed', 14], ['Thu', 15]];
+  const times = ['9:00', '10:30', '13:00', '15:30'];
+  const [d, setD] = useState(1);
+  const [t, setT] = useState(2);
+  return <div className="hx-tile-demo">
+    <div className="hx-days">{days.map(([w, n], k) => <button key={n} className={k === d ? 'on' : ''} onClick={() => setD(k)}><small>{w}</small><b>{n}</b></button>)}</div>
+    <div className="hx-times">{times.map((x, k) => <button key={x} className={k === t ? 'on' : ''} onClick={() => setT(k)}>{x}</button>)}</div>
+    <p className="hx-booked"><Icon name="check" size={14}/>Booked · {days[d][0]} {days[d][1]}, {times[t]}</p>
+  </div>;
+}
+const LEADS = [['S', 'Sarah · Dental clinic', 'Email captured'], ['M', 'Marco · Restaurant', 'App built'], ['A', 'Aisha · Gym', 'Phone number'], ['T', 'Tom · Plumbing', 'Just arrived']];
+export function LeadsTile() {
+  const [n, setN] = useState(0);
+  useEffect(() => { const id = setInterval(() => setN(v => (v + 1) % LEADS.length), 2600); return () => clearInterval(id); }, []);
+  const rows = [0, 1, 2].map(k => LEADS[(n + k) % LEADS.length]);
+  return <div className="hx-tile-demo hx-leads">{rows.map(([a, who, what], k) => <div key={who} className={k === 0 ? 'new' : ''}><span>{a}</span><p><b>{who}</b><small>{what}</small></p>{k === 0 && <em>NEW</em>}</div>)}</div>;
+}
+export function BrandTile() {
+  const colors = ['#0b73b9', '#ef4723', '#16a34a', '#7c3aed', '#111827', '#db2777'];
+  const [c, setC] = useState(colors[0]);
+  return <div className="hx-tile-demo">
+    <div className="hx-swatch-row">{colors.map(x => <button key={x} aria-label={x} className={x === c ? 'on' : ''} style={{ background: x }} onClick={() => setC(x)}/>)}</div>
+    <div className="hx-mini-app" style={{ '--c': c }}><div><span>B</span><i/><i/></div><button>Book now</button><nav><i/><i/><i/><i/></nav></div>
   </div>;
 }

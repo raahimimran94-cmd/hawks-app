@@ -8,10 +8,10 @@ import '@fontsource/poppins/800.css';
 import './home/home.css';
 import './app/generated.css';
 import Icon from './home/icons';
-import { AppPhone, showcaseApps } from './home/phones';
+import { showcaseApps } from './home/phones';
 import { GROUPS, INDUSTRIES } from '../lib/templates';
-import { SiteHeader, HeroLines, HeroForm, Reveal, FadeIn, Showcase, Faq, ContactForm, Explorer } from './home/interactive';
-import { brand, stats, steps, productCards, services, faqs, footerColumns } from './home/content';
+import { SiteHeader, HeroLines, HeroForm, Reveal, FadeIn, Showcase, Faq, ContactForm, Explorer, HeroPhone, HowItWorks, BookingTile, LeadsTile, BrandTile } from './home/interactive';
+import { brand, stats, services, faqs, footerColumns } from './home/content';
 
 export const metadata = {
   title: 'Hawk Horizon Digital | Your business, built into an app',
@@ -19,50 +19,53 @@ export const metadata = {
 };
 export const viewport = { themeColor: '#04070f' };
 
-function MiniScreens({ small }) {
-  return <div className={'hx-minis' + (small ? ' sm' : '')}>{['#0b73b9', '#e2e8f0', '#e2e8f0', '#e2e8f0', '#10b981'].map((c, i) => <div key={i}><span style={{ background: c }}/><div><i/><i/><i/>{i > 0 && <em/>}</div></div>)}</div>;
-}
-
-function StepVisual({ index }) {
-  if (index === 0) return <div className="hx-vcard"><p className="hx-vlabel">Tell us about your business</p>
-    <div className="hx-bubbles"><div className="me">I run a hair salon and want clients to book in</div><div>Got it. Do people book online today?</div><div className="me">No, just by phone</div></div>
-    <div className="hx-done"><Icon name="check" size={16}/><span>That&apos;s everything we need</span></div></div>;
-  if (index === 1) return <div className="hx-vcard"><p className="hx-vlabel">Your app, built</p><MiniScreens/><p className="hx-vnote">A complete, connected app, not a single page. Everything appears together, in minutes.</p></div>;
-  if (index === 2) return <div className="hx-vcard"><p className="hx-vlabel">Brand kit</p>
-    <div className="hx-kit"><span className="hx-kitlogo"><Icon name="sparkles" size={20}/></span><div><b>Aurora</b><small>Logo · generated</small></div></div>
-    <p className="hx-vsmall">Accent</p><div className="hx-swatches">{['#0b73b9', '#7c3aed', '#0f766e', '#b45309', '#db2777'].map((c, i) => <span key={c} className={i === 0 ? 'on' : ''} style={{ background: c }}/>)}</div>
-    <div className="hx-kitbtn"><b>Book your visit</b><small>Applied across your whole app</small></div></div>;
-  return <div className="hx-vcard hx-install"><div className="hx-homescreen">{Array.from({ length: 8 }, (_, i) => <span key={i} className={i === 5 ? 'app' : ''}>{i === 5 && <Icon name="calendar" size={16}/>}<i/></span>)}</div>
-    <div className="hx-add"><span><Icon name="plus" size={16}/></span><div><b>Add to Home Screen</b><small>No app store, no review queue</small></div></div>
-    <div className="hx-installbtn">Install</div></div>;
-}
+const JOURNEY = [
+  ['Free', 'Your interactive app', 'Built in minutes from your answers. Tap every screen, share the link, install it.'],
+  ['Week 1', 'Product workshop', 'Our product and UI/UX team refine the flows around your real customers.'],
+  ['Weeks 2–6', 'Engineering', 'Backend, admin panel, payments, notifications and the integrations you need.'],
+  ['Launch', 'App Store & Google Play', 'Store listings, review and release. Then ongoing support as you grow.'],
+];
 
 export default function Home() {
-  const grads = ['linear-gradient(160deg,#e9f4fb 0%,#c3e0f3 100%)', 'linear-gradient(160deg,#f1f5f9 0%,#d8dfe9 100%)', 'linear-gradient(160deg,#f3efff 0%,#dcd2ff 100%)', 'linear-gradient(160deg,#e8fbf3 0%,#c4ecdd 100%)'];
-  const showcase = showcaseApps;
   const ticker = GROUPS.flatMap(([, keys]) => keys);
   return <div className="hx">
     <SiteHeader/>
     <main id="top">
-      <section className="hx-hero" data-header="dark">
+      {/* HERO: cinematic dark background, split composition with a live app */}
+      <section className="hx-hero split" data-header="dark">
         <div className="hx-hero-bg"><HeroLines/><div className="hx-hero-veil"/></div>
-        <div className="hx-hero-in">
-          <Reveal as="h1" lines={['Your Business,', 'Built Into an App.']} delay={150} step={28} fade={[[0.45, '#ffffff', '#aeb5c4'], [0, '#e3e6ee', '#c4c9d4']]}/>
-          <FadeIn className="hx-hero-copy" delay={500}>
-            <p className="hx-lead">Describe what you do in one sentence. We&apos;ll design and build a real mobile app around your customers while you watch. Free.</p>
-            <HeroForm/>
-            <ul className="hx-nos">{['technical brief', 'wireframes', 'development knowledge'].map(t => <li key={t}><Icon name="check" size={15}/><span><b>No</b> {t}</span></li>)}</ul>
-          </FadeIn>
+        <div className="hx-hero-grid">
+          <div className="hx-hero-text">
+            <FadeIn as="p" className="hx-hero-kicker"><span>New</span>50 industries · 12 design families</FadeIn>
+            <Reveal as="h1" lines={['Your business,', 'built into', 'an app.']} delay={150} step={26} fade={[[0.2, '#ffffff', '#ffffff'], [0, '#ffffff', '#c9d4e6'], [0, '#9fc6e6', '#5aa9e0']]}/>
+            <FadeIn className="hx-hero-copy" delay={450}>
+              <p className="hx-lead">Describe what you do in one sentence. We design and build a real mobile app around your customers while you watch. Free, no code.</p>
+              <HeroForm/>
+              <ul className="hx-nos">{['technical brief', 'wireframes', 'development knowledge'].map(t => <li key={t}><Icon name="check" size={15}/><span><b>No</b> {t}</span></li>)}</ul>
+            </FadeIn>
+          </div>
+          <FadeIn className="hx-hero-visual" delay={300}><HeroPhone/></FadeIn>
         </div>
       </section>
 
+      {/* INDUSTRY TICKER */}
       <section className="hx-marquee" aria-label="Industries we build for"><div className="hx-track">{[0, 1].flatMap(k => ticker.map((key, i) => <a href={'/build?category=' + key} key={k + key} aria-hidden={k > 0} tabIndex={k > 0 ? -1 : undefined}><i className={'shape s' + (i % 3)}/>{INDUSTRIES[key].label}</a>))}</div></section>
 
-      <section className="hx-free">
+      {/* HOW IT WORKS: live split-screen replay */}
+      <section className="hx-howsec" id="how">
+        <div className="hx-sec-head">
+          <p className="hx-eyebrow"><span/>How it works</p>
+          <Reveal lines={['Chat on the left.', 'Your app builds on the right.']} step={12}/>
+          <FadeIn as="p">No forms, no templates to wrestle with. A short conversation and a live preview that updates with every answer.</FadeIn>
+        </div>
+        <FadeIn><HowItWorks/></FadeIn>
+      </section>
+
+      {/* STATS + FEATURES */}
+      <section className="hx-free" id="features">
         <Reveal lines={['FREE TO BUILD.', 'YOURS TO KEEP.']} step={14}/>
         <FadeIn as="p" delay={300}>Build it first. Decide what to do with it later.</FadeIn>
       </section>
-
       <section className="hx-stats">
         <div className="hx-bento">
           <FadeIn as="article" className="hx-st photo">
@@ -79,38 +82,17 @@ export default function Home() {
             <FadeIn as="article" className="hx-st black" delay={300}><p>{stats.tap[0]}</p><p className="hx-big">{stats.tap[1]}</p></FadeIn>
           </div>
         </div>
+        <div className="hx-tiles">
+          <FadeIn as="article" className="hx-tile"><p className="hx-tile-k">Bookings, orders & payments</p><h3>Real flows customers can try.</h3><BookingTile/></FadeIn>
+          <FadeIn as="article" className="hx-tile" delay={100}><p className="hx-tile-k">Every lead, live</p><h3>Know who&apos;s building, the moment they start.</h3><LeadsTile/></FadeIn>
+          <FadeIn as="article" className="hx-tile" delay={200}><p className="hx-tile-k">Your brand</p><h3>Pick a colour. Every screen follows.</h3><BrandTile/></FadeIn>
+        </div>
       </section>
 
-      <section className="hx-steps" id="showcase">
-        {steps.map(([n, title, copy], i) => <article key={n} className="hx-step">
-          <div className="hx-step-vis" style={{ background: grads[i] }}><StepVisual index={i}/></div>
-          <div className="hx-step-txt"><span className="hx-num">{n}</span><h3>{title}</h3><p>{copy}</p></div>
-        </article>)}
-      </section>
+      {/* SHOWCASE: sticky 3D phones */}
+      <Showcase apps={showcaseApps}/>
 
-      <Showcase apps={showcase}/>
-
-      <div className="hx-product" id="product">
-        <section className="hx-tell">
-          <div className="hx-tell-bg"/>
-          <div className="hx-tell-in">
-            <Reveal lines={['Tell it what your', 'business does']} step={22} fade={[[0.3, '#ffffff', '#8d94a5'], [0.25, '#ffffff', '#7d8496']]}/>
-            <div className="hx-tell-copy">
-              <p>It works out the screens, the flow and the features for your kind of business. No prompts to write, no design decisions you don&apos;t want to make.</p>
-              <div><p className="hx-tell-h">WHEN YOU&apos;RE READY, OUR TEAM BUILDS THE REAL THING.</p><p className="hx-tell-s">From a free prototype to the App Store.</p></div>
-            </div>
-            <div className="hx-tell-phone"><AppPhone industry="propertymgmt"/></div>
-          </div>
-        </section>
-        <section className="hx-think">
-          <div className="hx-think-head">
-            <Reveal lines={['You know your customers.', 'We know how good apps work.']} step={10}/>
-            <Link className="hx-btn-dark" href="/build">Build My App</Link>
-          </div>
-          <div className="hx-think-grid">{productCards.map(([t, c], i) => <FadeIn as="article" key={t} delay={i * 90} className={i === 0 ? 'first' : ''}><h3>{t}</h3>{i === 1 && <MiniScreens small/>}<p>{c}</p></FadeIn>)}</div>
-        </section>
-      </div>
-
+      {/* INDUSTRY EXPLORER */}
       <section className="hx-industries" id="industries">
         <p className="hx-eyebrow"><span/>50 industries · 12 design families</p>
         <div className="hx-ind-head">
@@ -120,22 +102,43 @@ export default function Home() {
         <Explorer/>
       </section>
 
-      <section className="hx-eng" id="engineering">
-        <p className="hx-eyebrow"><span/>From AI app to real business</p>
-        <div className="hx-eng-head">
-          <Reveal lines={['Start with a free app.', 'Launch with', 'a real team.']} step={14}/>
-          <FadeIn as="p">{brand.name} is an AI-powered app builder backed by a real product, UI/UX, engineering and DevOps team. When you&apos;re ready to turn your app into a production application, {brand.name} can take it forward.</FadeIn>
+      {/* PRODUCTION: from free app to App Store */}
+      <section className="hx-prod" id="engineering">
+        <div className="hx-prod-bg"/>
+        <div className="hx-prod-in">
+          <p className="hx-eyebrow light"><span/>From prototype to production</p>
+          <div className="hx-prod-head">
+            <Reveal lines={['Start with a free app.', 'Launch with a real team.']} step={14}/>
+            <FadeIn as="p">{brand.name} is backed by product designers and engineers. When your app is ready for real customers, we build the production version with you.</FadeIn>
+          </div>
+          <FadeIn as="ol" className="hx-journey">{JOURNEY.map(([when, title, copy]) => <li key={title}><i/><small>{when}</small><b>{title}</b><p>{copy}</p></li>)}</FadeIn>
+          <div className="hx-prod-grid">
+            <FadeIn className="hx-prod-services">{services.map(([icon, t, c]) => <div key={t}><span><Icon name={icon} size={18}/></span><div><b>{t}</b><p>{c}</p></div></div>)}</FadeIn>
+            <FadeIn className="hx-prod-cta" delay={120}><p>You don&apos;t start development with an idea. You start with an app you&apos;ve already seen, used and validated.</p><a href="#contact">Speak to an App Engineer <Icon name="arrowRight" size={15}/></a></FadeIn>
+          </div>
         </div>
-        <div className="hx-eng-grid">{services.map(([icon, t, c], i) => <FadeIn as="article" key={t} delay={(i % 3) * 90}><span><Icon name={icon} size={20}/></span><h3>{t}</h3><p>{c}</p></FadeIn>)}</div>
-        <FadeIn className="hx-eng-cta"><p>You don&apos;t start development with an idea. You start with an app you&apos;ve already seen, used and validated.</p><a href="#contact">Speak to an App Engineer</a></FadeIn>
       </section>
 
-      <section className="hx-faq" id="faq">
-        <p className="hx-eyebrow center">FAQ</p>
-        <Reveal lines={['Questions, answered']} step={16}/>
+      {/* FAQ */}
+      <section className="hx-faq two" id="faq">
+        <div className="hx-faq-side">
+          <p className="hx-eyebrow"><span/>FAQ</p>
+          <Reveal lines={['Questions,', 'answered.']} step={16}/>
+          <FadeIn as="p">Can&apos;t find what you need? Our team replies within one business day.</FadeIn>
+          <a className="hx-ghost" href="#contact">Ask a question</a>
+        </div>
         <Faq items={faqs}/>
       </section>
 
+      {/* CTA BAND */}
+      <section className="hx-band" data-header="dark">
+        <div className="hx-band-bg"/>
+        <Reveal lines={['Your app is one', 'sentence away.']} step={16}/>
+        <FadeIn as="p">Describe your business and watch it come to life. It takes about three minutes.</FadeIn>
+        <FadeIn className="hx-band-form"><HeroForm/></FadeIn>
+      </section>
+
+      {/* CONTACT + FOOTER */}
       <div className="hx-end">
         <section className="hx-contact" id="contact">
           <h2>You already have the idea.<br/>Now see it as an app.</h2>

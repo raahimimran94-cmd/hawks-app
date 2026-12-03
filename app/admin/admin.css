@@ -142,3 +142,9 @@ body:has(.ad){margin:0;background:#f5f7fb;font-family:Poppins,system-ui,sans-ser
 .ad-online-item em{font-style:normal;font-size:11px;font-weight:600;color:#16a34a}
 .ad-pill.visitor{background:#f1f5f9;color:#475569}
 @media (max-width:760px){.ad-live{display:none}}
+.ad-live button.arm{border-color:rgba(245,158,11,.6);color:#fde68a;animation:adArm 1.4s ease-in-out infinite}
+@keyframes adArm{50%{background:rgba(245,158,11,.18)}}
+.ad-stop{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:101;display:flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;border:0;background:#dc2626;color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 16px 40px -10px rgba(220,38,38,.7);animation:adStop 1s ease-in-out infinite}
+.ad-stop span{width:10px;height:10px;border-radius:50%;background:#fff;animation:adPulse 1s infinite}
+@keyframes adStop{50%{box-shadow:0 16px 50px -6px rgba(220,38,38,.95)}}
+.ad-toast.live{border-color:#fecaca;box-shadow:0 0 0 3px rgba(220,38,38,.15),0 20px 40px -12px rgba(15,23,42,.35)}
