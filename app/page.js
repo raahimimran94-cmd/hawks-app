@@ -45,7 +45,7 @@ export default function Home() {
     <main id="top">
       {/* HERO */}
       <section className="hx-hero split" data-header="dark">
-        <div className="hx-hz" aria-hidden="true"><div className="hx-hz-grid"/><div className="hx-hz-beam"/><div className="hx-hz-arc"/><div className="hx-hz-halo"/></div>
+        <div className="hx-wave" aria-hidden="true"><div className="hx-wave-img"/><div className="hx-wave-shade"/><div className="hx-wave-sheen"/></div>
         <div className="hx-hero-grid">
           <div className="hx-hero-text">
             <FadeIn as="p" className="hx-hero-kicker"><span>New</span>50 industries · 12 design families</FadeIn>

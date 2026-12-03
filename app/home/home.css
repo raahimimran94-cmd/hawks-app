@@ -914,3 +914,18 @@ body:has(.hx){background:#05050b;margin:0}
 .hx-gallery .hx-gallery-head{padding-bottom:0}
 .hx-rail-wrap.swipe{padding-bottom:80px}
 @media (max-width:1100px){.hx-rail-wrap.pin .hx-rail{padding-left:40px;padding-right:40px}.hx-rail-progress{width:calc(100vw - 80px)}}
+
+/* ===================== v6: brand wave hero background ===================== */
+.hx-hero.split{background:#050a18}
+.hx-wave{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hx-wave-img{position:absolute;inset:-4%;background:#050a18 url(/media/home/hero-bg.jpg) center/cover no-repeat;background-image:image-set(url(/media/home/hero-bg.webp) type("image/webp"),url(/media/home/hero-bg.jpg) type("image/jpeg"));animation:hxWave 26s ease-in-out infinite alternate;will-change:transform}
+@keyframes hxWave{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.08) translate3d(-1.5%,1%,0)}}
+/* keeps the headline side calm and readable */
+.hx-wave-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,8,20,.5) 0%,rgba(4,8,20,.3) 40%,rgba(4,8,20,.05) 70%,rgba(4,8,20,0) 100%),linear-gradient(180deg,rgba(4,8,20,.35) 0%,rgba(4,8,20,0) 22%,rgba(4,8,20,0) 78%,rgba(4,8,20,.55) 100%)}
+.hx-wave-sheen{position:absolute;left:-30%;top:40%;width:60%;height:30%;background:radial-gradient(closest-side,rgba(56,140,255,.35),transparent);filter:blur(40px);animation:hxSheen 14s ease-in-out infinite alternate}
+@keyframes hxSheen{to{transform:translateX(110%) translateY(-20%)}}
+@media (max-width:820px){
+  .hx-wave-img{background-image:image-set(url(/media/home/hero-bg-sm.webp) type("image/webp"),url(/media/home/hero-bg.jpg) type("image/jpeg"));background-position:30% center}
+  .hx-wave-shade{background:linear-gradient(180deg,rgba(4,8,20,.45) 0%,rgba(4,8,20,.35) 55%,rgba(4,8,20,.6) 100%)}
+}
+@media (prefers-reduced-motion:reduce){.hx-wave-img,.hx-wave-sheen{animation:none}}
