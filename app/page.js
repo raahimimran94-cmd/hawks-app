@@ -9,7 +9,7 @@ import './home/home.css';
 import './app/generated.css';
 import Icon from './home/icons';
 import { GROUPS, INDUSTRIES } from '../lib/templates';
-import { SiteHeader, HeroLines, HeroForm, Reveal, FadeIn, Faq, ContactForm, Explorer, AppRail, HeroPhone, HowItWorks, BookingTile, LeadsTile, BrandTile } from './home/interactive';
+import { SiteHeader, HeroForm, Reveal, FadeIn, Faq, ContactForm, Explorer, AppRail, HeroPhone, HowItWorks, BookingTile, LeadsTile, BrandTile } from './home/interactive';
 import { brand, stats, services, faqs, footerColumns } from './home/content';
 
 export const metadata = {
@@ -45,7 +45,7 @@ export default function Home() {
     <main id="top">
       {/* HERO */}
       <section className="hx-hero split" data-header="dark">
-        <div className="hx-hero-bg"><HeroLines/><div className="hx-hero-veil"/></div>
+        <div className="hx-hz" aria-hidden="true"><div className="hx-hz-grid"/><div className="hx-hz-beam"/><div className="hx-hz-arc"/><div className="hx-hz-halo"/></div>
         <div className="hx-hero-grid">
           <div className="hx-hero-text">
             <FadeIn as="p" className="hx-hero-kicker"><span>New</span>50 industries · 12 design families</FadeIn>
@@ -174,7 +174,7 @@ export default function Home() {
       <div className="hx-foot2-in">
         <div className="hx-foot2-top">
           <div className="hx-foot2-brand">
-            <img src="/brand/logo-light.png" alt={brand.legal}/>
+            <img src="/brand/logo-white.png" alt={brand.legal}/>
             <p>Your business, as an app. Describe it in one sentence, watch it build, install it in one tap.</p>
             <Link className="hx-foot2-btn" href="/build">Build my app <Icon name="arrowRight" size={14}/></Link>
           </div>

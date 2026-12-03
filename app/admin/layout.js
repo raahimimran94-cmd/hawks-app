@@ -22,7 +22,7 @@ export default async function AdminLayout({ children }) {
   const name = account.user_metadata?.name || account.email;
   return <div className="ad">
     <aside className="ad-side">
-      <Link href="/admin" className="ad-logo"><img src="/brand/logo-light.png" alt="Hawk Horizon Apps"/></Link>
+      <Link href="/admin" className="ad-logo"><img src="/brand/logo-white.png" alt="Hawk Horizon Apps"/></Link>
       <AdminNav badge={await newEnquiries()}/>
       <AdminLive/>
       <div className="ad-side-foot">
