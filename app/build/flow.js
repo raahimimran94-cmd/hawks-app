@@ -206,9 +206,10 @@ export default function BuildFlow({ seed }) {
   }
 
   // Live preview config for the studio.
+  const ind = resolveIndustry(a.industry);
   const previewCfg = normalizeApp({
-    i: a.industry, n: a.business || t.name || 'Your Business',
-    f: s.step === 'features' ? picked : a.features?.length ? a.features : recommended(a.industry),
+    i: ind, n: a.business || t.name || 'Your Business',
+    f: s.step === 'features' ? picked : a.features?.length ? a.features : recommended(ind),
     c: s.step === 'style' ? look.color : a.color || t.color,
     s: s.step === 'style' ? look.style : a.style,
   });
