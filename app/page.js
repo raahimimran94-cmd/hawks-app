@@ -1,152 +1,161 @@
+import Link from 'next/link';
 import '@fontsource/poppins/300.css';
 import '@fontsource/poppins/400.css';
 import '@fontsource/poppins/500.css';
 import '@fontsource/poppins/600.css';
 import '@fontsource/poppins/700.css';
 import '@fontsource/poppins/800.css';
-import './app/generated.css';
 import './home/home.css';
+import './app/generated.css';
 import Icon from './home/icons';
-import { Logo } from './home/interactive';
-import { SiteHeader, IdeaPrompt, HeroPhone, Ticker, Explorer, HowItWorks, BrandTile, LeadsTile, UseCases, Faq, ContactForm, Reveal } from './home/ui';
-import { brand, bento, journey, services, footerColumns } from './home/content';
+import { AppPhone, showcaseApps } from './home/phones';
 import { GROUPS, INDUSTRIES } from '../lib/templates';
+import { SiteHeader, HeroLines, HeroForm, Reveal, FadeIn, Showcase, Faq, ContactForm, Explorer } from './home/interactive';
+import { brand, stats, steps, productCards, services, faqs, footerColumns } from './home/content';
 
 export const metadata = {
-  title: 'Hawk Horizon Digital: your business as an app, built while you chat',
-  description: 'Describe your business and watch a real, installable mobile app build itself. Free to try, designed for 50+ industries.',
+  title: 'Hawk Horizon Digital | Your business, built into an app',
+  description: 'Describe your business in one sentence and watch a real, installable mobile app being built for it. Free, no code, 50 industries.',
 };
-export const viewport = { themeColor: '#ffffff' };
+export const viewport = { themeColor: '#04070f' };
 
-const count = GROUPS.reduce((n, g) => n + g[1].length, 0);
+function MiniScreens({ small }) {
+  return <div className={'hx-minis' + (small ? ' sm' : '')}>{['#0b73b9', '#e2e8f0', '#e2e8f0', '#e2e8f0', '#10b981'].map((c, i) => <div key={i}><span style={{ background: c }}/><div><i/><i/><i/>{i > 0 && <em/>}</div></div>)}</div>;
+}
+
+function StepVisual({ index }) {
+  if (index === 0) return <div className="hx-vcard"><p className="hx-vlabel">Tell us about your business</p>
+    <div className="hx-bubbles"><div className="me">I run a hair salon and want clients to book in</div><div>Got it. Do people book online today?</div><div className="me">No, just by phone</div></div>
+    <div className="hx-done"><Icon name="check" size={16}/><span>That&apos;s everything we need</span></div></div>;
+  if (index === 1) return <div className="hx-vcard"><p className="hx-vlabel">Your app, built</p><MiniScreens/><p className="hx-vnote">A complete, connected app, not a single page. Everything appears together, in minutes.</p></div>;
+  if (index === 2) return <div className="hx-vcard"><p className="hx-vlabel">Brand kit</p>
+    <div className="hx-kit"><span className="hx-kitlogo"><Icon name="sparkles" size={20}/></span><div><b>Aurora</b><small>Logo · generated</small></div></div>
+    <p className="hx-vsmall">Accent</p><div className="hx-swatches">{['#0b73b9', '#7c3aed', '#0f766e', '#b45309', '#db2777'].map((c, i) => <span key={c} className={i === 0 ? 'on' : ''} style={{ background: c }}/>)}</div>
+    <div className="hx-kitbtn"><b>Book your visit</b><small>Applied across your whole app</small></div></div>;
+  return <div className="hx-vcard hx-install"><div className="hx-homescreen">{Array.from({ length: 8 }, (_, i) => <span key={i} className={i === 5 ? 'app' : ''}>{i === 5 && <Icon name="calendar" size={16}/>}<i/></span>)}</div>
+    <div className="hx-add"><span><Icon name="plus" size={16}/></span><div><b>Add to Home Screen</b><small>No app store, no review queue</small></div></div>
+    <div className="hx-installbtn">Install</div></div>;
+}
 
 export default function Home() {
-  return <div className="hh" id="top">
+  const grads = ['linear-gradient(160deg,#e9f4fb 0%,#c3e0f3 100%)', 'linear-gradient(160deg,#f1f5f9 0%,#d8dfe9 100%)', 'linear-gradient(160deg,#f3efff 0%,#dcd2ff 100%)', 'linear-gradient(160deg,#e8fbf3 0%,#c4ecdd 100%)'];
+  const showcase = showcaseApps;
+  const ticker = GROUPS.flatMap(([, keys]) => keys);
+  return <div className="hx">
     <SiteHeader/>
-    <main>
-      {/* HERO */}
-      <section className="hh-hero">
-        <div className="hh-hero-bg" aria-hidden="true"><i className="a"/><i className="b"/><i className="grid"/></div>
-        <div className="hh-wrap hh-hero-in">
-          <div className="hh-hero-copy">
-            <a className="hh-badge" href="#industries"><span>New</span>{count} industries, 12 design styles <Icon name="arrowRight" size={13}/></a>
-            <h1>Your business,<br/><span className="hh-grad">as an app.</span><br/>Built while you chat.</h1>
-            <p className="hh-lead">Tell us what you do in one sentence. Watch a real mobile app design itself around your customers, then install it on your phone. Free, no code.</p>
-            <IdeaPrompt/>
-            <ul className="hh-trust"><li><Icon name="check" size={14} stroke={3}/>Free to try</li><li><Icon name="check" size={14} stroke={3}/>No code or design skills</li><li><Icon name="check" size={14} stroke={3}/>Installs in one tap</li></ul>
-          </div>
-          <HeroPhone/>
+    <main id="top">
+      <section className="hx-hero" data-header="dark">
+        <div className="hx-hero-bg"><HeroLines/><div className="hx-hero-veil"/></div>
+        <div className="hx-hero-in">
+          <Reveal as="h1" lines={['Your Business,', 'Built Into an App.']} delay={150} step={28} fade={[[0.45, '#ffffff', '#aeb5c4'], [0, '#e3e6ee', '#c4c9d4']]}/>
+          <FadeIn className="hx-hero-copy" delay={500}>
+            <p className="hx-lead">Describe what you do in one sentence. We&apos;ll design and build a real mobile app around your customers while you watch. Free.</p>
+            <HeroForm/>
+            <ul className="hx-nos">{['technical brief', 'wireframes', 'development knowledge'].map(t => <li key={t}><Icon name="check" size={15}/><span><b>No</b> {t}</span></li>)}</ul>
+          </FadeIn>
         </div>
       </section>
 
-      {/* INDUSTRIES TICKER */}
-      <section className="hh-strip">
-        <p className="hh-strip-label">Designed for <b>{count}+ industries</b>, from cafés to colleges</p>
-        <Ticker/>
+      <section className="hx-marquee" aria-label="Industries we build for"><div className="hx-track">{[0, 1].flatMap(k => ticker.map((key, i) => <a href={'/build?category=' + key} key={k + key} aria-hidden={k > 0} tabIndex={k > 0 ? -1 : undefined}><i className={'shape s' + (i % 3)}/>{INDUSTRIES[key].label}</a>))}</div></section>
+
+      <section className="hx-free">
+        <Reveal lines={['FREE TO BUILD.', 'YOURS TO KEEP.']} step={14}/>
+        <FadeIn as="p" delay={300}>Build it first. Decide what to do with it later.</FadeIn>
       </section>
 
-      {/* HOW IT WORKS */}
-      <section className="hh-sec" id="how">
-        <div className="hh-wrap">
-          <Reveal className="hh-head"><p className="hh-kicker">How it works</p><h2>Chat on the left.<br/>Your app builds on the right.</h2><p>No forms, no templates to wrestle with. A short conversation and a live preview that updates with every answer.</p></Reveal>
-          <Reveal><HowItWorks/></Reveal>
-        </div>
-      </section>
-
-      {/* INDUSTRY EXPLORER */}
-      <section className="hh-sec tint" id="industries">
-        <div className="hh-wrap">
-          <Reveal className="hh-head"><p className="hh-kicker">Explore industries</p><h2>Every business gets<br/>its own design.</h2><p>A restaurant gets menus and table bookings. A property manager gets rent and repairs. Pick an industry and try its real app.</p></Reveal>
-          <Reveal><Explorer/></Reveal>
-        </div>
-      </section>
-
-      {/* BENTO */}
-      <section className="hh-sec" id="features">
-        <div className="hh-wrap">
-          <Reveal className="hh-head"><p className="hh-kicker">What you get</p><h2>Everything a real app has.<br/>Ready in minutes.</h2></Reveal>
-          <div className="hh-bento">
-            <Reveal className="hh-tile t-install">
-              <div className="hh-tile-copy"><Icon name="download" size={20}/><h3>{bento.install[0]}</h3><p>{bento.install[1]}</p></div>
-              <div className="hh-install-demo" aria-hidden="true"><div className="hh-homegrid">{['📷', '🗺️', '🎵', '💬', '📅', '⚙️', '🛒'].map(e => <span key={e}>{e}</span>)}<span className="mine"><img src="/brand/mark-light.png" alt=""/></span></div><div className="hh-sheet"><b>Add to Home Screen</b><small>{brand.domain}</small><em>Add</em></div></div>
-            </Reveal>
-            <Reveal className="hh-tile t-ind" delay={80}>
-              <div className="hh-tile-copy"><Icon name="layers" size={20}/><h3>{bento.industries[0]}</h3><p>{bento.industries[1]}</p></div>
-              <div className="hh-emoji-wall" aria-hidden="true">{GROUPS.flatMap(g => g[1]).slice(0, 30).map(k => <span key={k}>{INDUSTRIES[k].emoji}</span>)}</div>
-            </Reveal>
-            <Reveal className="hh-tile t-book" delay={120}>
-              <div className="hh-tile-copy"><Icon name="calendar" size={20}/><h3>{bento.booking[0]}</h3><p>{bento.booking[1]}</p></div>
-              <div className="hh-book-demo" aria-hidden="true"><div className="hh-days">{['Mon 12', 'Tue 13', 'Wed 14', 'Thu 15'].map((d, i) => <span key={d} className={i === 1 ? 'on' : ''}>{d.split(' ')[0]}<b>{d.split(' ')[1]}</b></span>)}</div><div className="hh-slots">{['9:00', '10:30', '13:00', '15:30'].map((s, i) => <span key={s} className={i === 2 ? 'on' : ''}>{s}</span>)}</div><div className="hh-paid"><Icon name="check" size={14} stroke={3}/>Booked · Tue 13, 1:00 PM</div></div>
-            </Reveal>
-            <Reveal className="hh-tile t-leads" delay={60}>
-              <div className="hh-tile-copy"><Icon name="chart" size={20}/><h3>{bento.leads[0]}</h3><p>{bento.leads[1]}</p></div>
-              <LeadsTile/>
-            </Reveal>
-            <Reveal className="hh-tile t-brand" delay={100}>
-              <div className="hh-tile-copy"><Icon name="palette" size={20}/><h3>{bento.brand[0]}</h3><p>{bento.brand[1]}</p></div>
-              <BrandTile/>
-            </Reveal>
-            <Reveal className="hh-tile t-share" delay={140}>
-              <div className="hh-tile-copy"><Icon name="sparkles" size={20}/><h3>{bento.share[0]}</h3><p>{bento.share[1]}</p></div>
-              <div className="hh-share-demo" aria-hidden="true"><div className="hh-qr sm">{Array.from({ length: 49 }, (_, i) => <i key={i} className={(i * 29 + (i % 5) * 7) % 5 < 2 || [0, 1, 2, 7, 9, 14, 15, 16, 4, 5, 6, 11, 13, 18, 19, 20, 28, 29, 30, 35, 37, 42, 43, 44].includes(i) ? 'b' : ''}/>)}</div><span className="hh-link-chip">{brand.domain}/app/…<em>Copy</em></span></div>
-            </Reveal>
+      <section className="hx-stats">
+        <div className="hx-bento">
+          <FadeIn as="article" className="hx-st photo">
+            <img className="hx-st-photo" src="/media/coach.jpg" alt="Business owner smiling"/><div className="hx-st-shade"/>
+            <img className="hx-st-brand" src="/brand/logo-light.png" alt=""/><span className="hx-st-icon"><Icon name="chart" size={20}/></span>
+            <div className="hx-st-card"><p className="hx-big dark">{stats.speed[0]}</p><p>{stats.speed[1]}</p></div>
+          </FadeIn>
+          <FadeIn as="article" className="hx-st grey" delay={100}>
+            <p className="hx-st-k">{stats.install[0]}</p><p className="hx-big dark">{stats.install[1]}</p>
+            <div className="hx-st-q"><div className="hx-avs">{['av3', 'av1', 'av5', 'av2'].map(a => <img key={a} src={'/media/' + a + '.jpg'} alt=""/>)}</div><blockquote>{stats.quote}</blockquote></div>
+          </FadeIn>
+          <div className="hx-st-col">
+            <FadeIn as="article" className="hx-st blue" delay={200}><p className="hx-st-k">{stats.created[0]}</p><p className="hx-big">{stats.created[1]}</p><p className="hx-st-b">{stats.created[2]}</p></FadeIn>
+            <FadeIn as="article" className="hx-st black" delay={300}><p>{stats.tap[0]}</p><p className="hx-big">{stats.tap[1]}</p></FadeIn>
           </div>
         </div>
       </section>
 
-      {/* USE CASES */}
-      <section className="hh-sec tint" id="examples">
-        <div className="hh-wrap">
-          <Reveal className="hh-head row"><div><p className="hh-kicker">Examples</p><h2>See what yours could do.</h2></div><p>Six businesses, six very different apps. Tap any card to start building that app.</p></Reveal>
-          <Reveal><UseCases/></Reveal>
-        </div>
+      <section className="hx-steps" id="showcase">
+        {steps.map(([n, title, copy], i) => <article key={n} className="hx-step">
+          <div className="hx-step-vis" style={{ background: grads[i] }}><StepVisual index={i}/></div>
+          <div className="hx-step-txt"><span className="hx-num">{n}</span><h3>{title}</h3><p>{copy}</p></div>
+        </article>)}
       </section>
 
-      {/* PRODUCTION */}
-      <section className="hh-sec dark" id="production">
-        <div className="hh-dark-bg" aria-hidden="true"/>
-        <div className="hh-wrap">
-          <Reveal className="hh-head light"><p className="hh-kicker">From prototype to production</p><h2>Love your app?<br/>Our team takes it live.</h2><p>Hawk Horizon is backed by real product designers and engineers. Start with the free app, then we build the production version with you.</p></Reveal>
-          <div className="hh-journey">{journey.map(([when, title, copy], i) => <Reveal key={title} className="hh-jstep" delay={i * 90}><span className="hh-jdot"/><small>{when}</small><b>{title}</b><p>{copy}</p></Reveal>)}</div>
-          <div className="hh-prod">
-            <Reveal className="hh-prod-list">{services.map(([t, c]) => <div key={t}><Icon name="check" size={16} stroke={3}/><div><b>{t}</b><small>{c}</small></div></div>)}</Reveal>
-            <Reveal className="hh-prod-cta" delay={120}><p>You don&apos;t start development with an idea. You start with an app you&apos;ve already seen, used and validated.</p><a className="hh-btn light" href="#contact">Speak to an app engineer <Icon name="arrowRight" size={15}/></a></Reveal>
+      <Showcase apps={showcase}/>
+
+      <div className="hx-product" id="product">
+        <section className="hx-tell">
+          <div className="hx-tell-bg"/>
+          <div className="hx-tell-in">
+            <Reveal lines={['Tell it what your', 'business does']} step={22} fade={[[0.3, '#ffffff', '#8d94a5'], [0.25, '#ffffff', '#7d8496']]}/>
+            <div className="hx-tell-copy">
+              <p>It works out the screens, the flow and the features for your kind of business. No prompts to write, no design decisions you don&apos;t want to make.</p>
+              <div><p className="hx-tell-h">WHEN YOU&apos;RE READY, OUR TEAM BUILDS THE REAL THING.</p><p className="hx-tell-s">From a free prototype to the App Store.</p></div>
+            </div>
+            <div className="hx-tell-phone"><AppPhone industry="propertymgmt"/></div>
           </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="hh-sec" id="faq">
-        <div className="hh-wrap hh-faq">
-          <Reveal className="hh-faq-side"><p className="hh-kicker">FAQ</p><h2>Questions,<br/>answered.</h2><p>Can&apos;t find what you need? Our team replies within one business day.</p><a className="hh-btn ghost" href="#contact">Ask a question</a></Reveal>
-          <Reveal delay={80}><Faq/></Reveal>
-        </div>
-      </section>
-
-      {/* FINAL CTA */}
-      <section className="hh-band">
-        <div className="hh-wrap"><Reveal className="hh-band-in"><h2>Your app is one sentence away.</h2><p>Describe your business and watch it come to life. It takes about three minutes.</p><IdeaPrompt variant="band"/></Reveal></div>
-      </section>
-
-      {/* CONTACT */}
-      <section className="hh-sec" id="contact">
-        <div className="hh-wrap hh-contact">
-          <Reveal className="hh-contact-side"><p className="hh-kicker">Talk to us</p><h2>Already have the idea?<br/>Let&apos;s talk about it.</h2><p>Leave your details and an app specialist will get back to you. No pressure, no jargon.</p>
-            <ul><li><Icon name="phone" size={16}/><a href={brand.phoneHref}>{brand.phone}</a></li><li><Icon name="chat" size={16}/><a href={'mailto:' + brand.email}>{brand.email}</a></li><li><Icon name="pin" size={16}/><span>{brand.address}</span></li></ul></Reveal>
-          <Reveal className="hh-contact-card" delay={80}><ContactForm/></Reveal>
-        </div>
-      </section>
-    </main>
-
-    <footer className="hh-foot">
-      <div className="hh-wrap">
-        <div className="hh-foot-top">
-          <div className="hh-foot-brand"><a href="#top" aria-label={brand.legal}><Logo light/></a><p>Your business, as an app. Built while you chat.</p><a className="hh-btn brand" href="/build">Build my app <Icon name="arrowRight" size={15}/></a></div>
-          <div className="hh-foot-cols">{footerColumns.map(([h, links]) => <div key={h}><p>{h}</p><ul>{links.map(([t, href]) => <li key={t}><a href={href}>{t}</a></li>)}</ul></div>)}
-            <div><p>Follow us</p><ul>{brand.socials.map(([t, href]) => <li key={t}><a href={href} target="_blank" rel="noreferrer">{t}</a></li>)}</ul></div></div>
-        </div>
-        <div className="hh-foot-bottom"><span>© {new Date().getFullYear()} {brand.legal}. All rights reserved.</span><span>{brand.city} · {brand.email}</span></div>
+        </section>
+        <section className="hx-think">
+          <div className="hx-think-head">
+            <Reveal lines={['You know your customers.', 'We know how good apps work.']} step={10}/>
+            <Link className="hx-btn-dark" href="/build">Build My App</Link>
+          </div>
+          <div className="hx-think-grid">{productCards.map(([t, c], i) => <FadeIn as="article" key={t} delay={i * 90} className={i === 0 ? 'first' : ''}><h3>{t}</h3>{i === 1 && <MiniScreens small/>}<p>{c}</p></FadeIn>)}</div>
+        </section>
       </div>
-    </footer>
+
+      <section className="hx-industries" id="industries">
+        <p className="hx-eyebrow"><span/>50 industries · 12 design families</p>
+        <div className="hx-ind-head">
+          <Reveal lines={['A bakery shouldn’t', 'look like a law firm.']} step={14}/>
+          <FadeIn as="p">Every business gets a design family made for it, and only the features that make sense. Pick yours and try the real app.</FadeIn>
+        </div>
+        <Explorer/>
+      </section>
+
+      <section className="hx-eng" id="engineering">
+        <p className="hx-eyebrow"><span/>From AI app to real business</p>
+        <div className="hx-eng-head">
+          <Reveal lines={['Start with a free app.', 'Launch with', 'a real team.']} step={14}/>
+          <FadeIn as="p">{brand.name} is an AI-powered app builder backed by a real product, UI/UX, engineering and DevOps team. When you&apos;re ready to turn your app into a production application, {brand.name} can take it forward.</FadeIn>
+        </div>
+        <div className="hx-eng-grid">{services.map(([icon, t, c], i) => <FadeIn as="article" key={t} delay={(i % 3) * 90}><span><Icon name={icon} size={20}/></span><h3>{t}</h3><p>{c}</p></FadeIn>)}</div>
+        <FadeIn className="hx-eng-cta"><p>You don&apos;t start development with an idea. You start with an app you&apos;ve already seen, used and validated.</p><a href="#contact">Speak to an App Engineer</a></FadeIn>
+      </section>
+
+      <section className="hx-faq" id="faq">
+        <p className="hx-eyebrow center">FAQ</p>
+        <Reveal lines={['Questions, answered']} step={16}/>
+        <Faq items={faqs}/>
+      </section>
+
+      <div className="hx-end">
+        <section className="hx-contact" id="contact">
+          <h2>You already have the idea.<br/>Now see it as an app.</h2>
+          <ContactForm/>
+        </section>
+        <footer className="hx-foot">
+          <div className="hx-foot-bg"/>
+          <div className="hx-foot-in">
+            <div className="hx-foot-cta"><Reveal lines={['Got a question?', 'We’re one message away.']} step={18}/><a href="#contact">Fill in the form</a></div>
+            <div className="hx-foot-links">
+              <div className="hx-foot-cols">{footerColumns.map(([h, links]) => <div key={h}><p>{h}</p><ul>{links.map(([t, href]) => <li key={t}><a href={href}>{t}</a></li>)}</ul></div>)}</div>
+              <div className="hx-foot-cols right">
+                <div className="addr"><p>Contact</p><address><span>{brand.city}</span>{brand.address}</address><a href={'mailto:' + brand.email}>{brand.email}</a></div>
+                <div><p>Follow us</p><ul>{brand.socials.map(([t, href]) => <li key={t}><a href={href} target="_blank" rel="noreferrer">{t}</a></li>)}</ul></div>
+              </div>
+            </div>
+            <p className="hx-copy">© {new Date().getFullYear()} {brand.legal}. Describe your business, install your app. · <Link href="/login">Log in</Link></p>
+          </div>
+        </footer>
+      </div>
+    </main>
   </div>;
 }
