@@ -5,7 +5,7 @@ export const brand = {
   phoneLabel: 'Talk to an App Expert',
   phone: '000-0000-000', // TODO: replace with your real support number
   phoneHref: 'tel:+10000000000',
-  email: 'hello@hawks.app', // TODO: replace with your real email
+  email: 'hello@hawkhorizon.app', // TODO: replace with your real email
   city: 'Your City (Headquarter)', // TODO
   address: 'Street address, City, State ZIP, Country', // TODO
   socials: [['X (Twitter)', 'https://x.com'], ['LinkedIn', 'https://linkedin.com'], ['Instagram', 'https://instagram.com']],

@@ -1,3 +1,5 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
 import GeneratedApp from '../app/generated';
 import { normalizeApp } from '../../lib/templates';
 
@@ -8,11 +10,22 @@ export function Phone({ children, className = '' }) {
   </div>;
 }
 
-// A real generated app, scaled to fit the 280×566 marketing phone frame.
-export function AppPhone({ industry, className = '' }) {
-  return <Phone className={className}>
-    <div className="hx-app-fit"><GeneratedApp key={industry} cfg={normalizeApp({ i: industry })} splash={false} compact/></div>
-  </Phone>;
+// A real generated app, scaled into the 280×566 marketing phone frame.
+// It only mounts once the phone is near the viewport, to keep the page light.
+export function AppPhone({ industry, color, className = '', eager = false }) {
+  const ref = useRef(null);
+  const [show, setShow] = useState(eager);
+  useEffect(() => {
+    if (show || !ref.current) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setShow(true); io.disconnect(); } }, { rootMargin: '400px' });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [show]);
+  return <div ref={ref} className="hx-phone-wrap">
+    <Phone className={className}>
+      <div className="hx-app-fit">{show ? <GeneratedApp key={industry + (color || '')} cfg={normalizeApp({ i: industry, c: color })} splash={false} compact/> : <div className="hx-app-skel"/>}</div>
+    </Phone>
+  </div>;
 }
 
 // Six very different businesses for the scroll showcase.
