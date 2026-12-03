@@ -116,6 +116,11 @@ export default function BuildFlow({ seed }) {
   const [sheet, setSheet] = useState(false);
   const [qr, setQr] = useState('');
   const end = useRef(null);
+  const [pre, setPre] = useState(0);
+  // Show the preloader whenever the preview first appears, the industry changes or the mobile preview opens.
+  const industryKey = s?.a?.industry;
+  useEffect(() => { if (industryKey) setPre(p => p + 1); }, [industryKey]);
+  useEffect(() => { if (sheet) setPre(p => p + 1); }, [sheet]);
 
   // Restore or start a session; seed from the homepage (?idea= or ?category=).
   useEffect(() => {
@@ -304,6 +309,7 @@ export default function BuildFlow({ seed }) {
     <div className="bd-studio-body">
       <div className="bd-stage">
         <div className="bd-phone"><div className="bd-notch"/><div className="bd-screen"><GeneratedApp key={a.industry + previewCfg.s} cfg={previewCfg} splash={false}/>
+          {pre > 0 && <Preloader key={pre} color={previewCfg.c} name={previewCfg.n} label={t.label} dark={previewCfg.s === 'dark'}/>}
           {s.step === 'building' && <div className="bd-scan" style={{ '--p': build }}><i/></div>}</div></div>
       </div>
       <aside className="bd-log">
@@ -317,7 +323,7 @@ export default function BuildFlow({ seed }) {
 
   return <div className={'bd' + (split ? ' split' : '')}>
     <header className="bd-head">
-      <Link href="/" className="bd-logo"><img src="/brand/logo-dark.png" alt="Hawk Horizon Digital"/></Link>
+      <Link href="/" className="bd-logo"><img src="/brand/logo-dark.png" alt="Hawk Horizon Apps"/></Link>
       <div className="bd-tools">
         <span className="bd-pct" aria-label={pct + '% complete'}><i style={{ width: pct + '%' }}/><b>{pct}%</b></span>
         <button onClick={restart} aria-label="Start a new app" title="Start a new app"><Icon name="refresh" size={15}/></button>
@@ -344,3 +350,29 @@ export default function BuildFlow({ seed }) {
     {split && !sheet && <button className="bd-preview-fab" onClick={() => setSheet(true)}><Icon name="phone" size={16}/> Preview app {s.step === 'building' && '· ' + build + '%'}</button>}
   </div>;
 }
+
+// True when a hex colour is light enough to need dark text on top of it.
+const light = hex => { const n = parseInt((hex || '#000').slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 170; };
+
+// Preloader shown inside the phone: a branded splash, then a skeleton of the first screen.
+function Preloader({ color, name, label, dark }) {
+  const [phase, setPhase] = useState(0);
+  useEffect(() => {
+    const a = setTimeout(() => setPhase(1), 1000), b = setTimeout(() => setPhase(2), 1900), c = setTimeout(() => setPhase(3), 2300);
+    return () => { clearTimeout(a); clearTimeout(b); clearTimeout(c); };
+  }, []);
+  if (phase === 3) return null;
+  return <div className={'bd-pre' + (phase === 2 ? ' out' : '') + (dark ? ' dark' : '')} aria-hidden="true">
+    {phase === 0 ? <div className={'bd-pre-splash' + (light(color) ? ' ink' : '')} style={{ background: color }}>
+      <span>{(name || 'A').trim()[0]?.toUpperCase()}</span><b>{name}</b><small>{label}</small><i><em/></i>
+    </div> : <div className="bd-pre-skel">
+      <div className="row"><s className="c"/><div><s style={{ width: '40%' }}/><s style={{ width: '60%' }}/></div></div>
+      <s className="hero" style={{ background: 'color-mix(in srgb,' + color + ' 18%, #eef1f5)' }}/>
+      <div className="chips"><s/><s/><s/><s/></div>
+      <div className="cards"><s/><s/></div>
+      <s style={{ width: '50%' }}/><s/><s style={{ width: '80%' }}/>
+      <p>Loading {name}…</p>
+    </div>}
+  </div>;
+}
+

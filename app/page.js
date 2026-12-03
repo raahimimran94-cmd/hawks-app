@@ -8,13 +8,12 @@ import '@fontsource/poppins/800.css';
 import './home/home.css';
 import './app/generated.css';
 import Icon from './home/icons';
-import { showcaseApps } from './home/phones';
 import { GROUPS, INDUSTRIES } from '../lib/templates';
-import { SiteHeader, HeroLines, HeroForm, Reveal, FadeIn, Showcase, Faq, ContactForm, Explorer, HeroPhone, HowItWorks, BookingTile, LeadsTile, BrandTile } from './home/interactive';
+import { SiteHeader, HeroLines, HeroForm, Reveal, FadeIn, Faq, ContactForm, Explorer, AppRail, HeroPhone, HowItWorks, BookingTile, LeadsTile, BrandTile } from './home/interactive';
 import { brand, stats, services, faqs, footerColumns } from './home/content';
 
 export const metadata = {
-  title: 'Hawk Horizon Digital | Your business, built into an app',
+  title: 'Hawk Horizon Apps | Your business, built into an app',
   description: 'Describe your business in one sentence and watch a real, installable mobile app being built for it. Free, no code, 50 industries.',
 };
 export const viewport = { themeColor: '#04070f' };
@@ -25,13 +24,26 @@ const JOURNEY = [
   ['Weeks 2–6', 'Engineering', 'Backend, admin panel, payments, notifications and the integrations you need.'],
   ['Launch', 'App Store & Google Play', 'Store listings, review and release. Then ongoing support as you grow.'],
 ];
+const NUMBERS = [
+  [stats.speed[0], 'From one sentence to an app on your phone'],
+  [stats.install[1], stats.install[0]],
+  [stats.created[1], stats.created[0] + ' by businesses like yours'],
+  [stats.tap[1], stats.tap[0]],
+];
+
+function InstallTile() {
+  return <div className="hx-tile-demo hx-inst">
+    <div className="hx-inst-grid">{['#f97316', '#22c55e', '#a855f7', '#0ea5e9', '#ef4444', null, '#eab308', '#64748b'].map((c, i) => <span key={i} className={c ? '' : 'me'} style={c ? { background: c } : undefined}>{!c && <img src="/brand/mark-dark.png" alt=""/>}</span>)}</div>
+    <p><b>Add to Home Screen</b><small>No app store, no review queue</small></p>
+  </div>;
+}
 
 export default function Home() {
   const ticker = GROUPS.flatMap(([, keys]) => keys);
   return <div className="hx">
     <SiteHeader/>
     <main id="top">
-      {/* HERO: cinematic dark background, split composition with a live app */}
+      {/* HERO */}
       <section className="hx-hero split" data-header="dark">
         <div className="hx-hero-bg"><HeroLines/><div className="hx-hero-veil"/></div>
         <div className="hx-hero-grid">
@@ -51,7 +63,7 @@ export default function Home() {
       {/* INDUSTRY TICKER */}
       <section className="hx-marquee" aria-label="Industries we build for"><div className="hx-track">{[0, 1].flatMap(k => ticker.map((key, i) => <a href={'/build?category=' + key} key={k + key} aria-hidden={k > 0} tabIndex={k > 0 ? -1 : undefined}><i className={'shape s' + (i % 3)}/>{INDUSTRIES[key].label}</a>))}</div></section>
 
-      {/* HOW IT WORKS: live split-screen replay */}
+      {/* HOW IT WORKS */}
       <section className="hx-howsec" id="how">
         <div className="hx-sec-head">
           <p className="hx-eyebrow"><span/>How it works</p>
@@ -61,48 +73,51 @@ export default function Home() {
         <FadeIn><HowItWorks/></FadeIn>
       </section>
 
-      {/* STATS + FEATURES */}
-      <section className="hx-free" id="features">
-        <Reveal lines={['FREE TO BUILD.', 'YOURS TO KEEP.']} step={14}/>
-        <FadeIn as="p" delay={300}>Build it first. Decide what to do with it later.</FadeIn>
-      </section>
-      <section className="hx-stats">
-        <div className="hx-bento">
-          <FadeIn as="article" className="hx-st photo">
-            <img className="hx-st-photo" src="/media/coach.jpg" alt="Business owner smiling"/><div className="hx-st-shade"/>
-            <img className="hx-st-brand" src="/brand/logo-light.png" alt=""/><span className="hx-st-icon"><Icon name="chart" size={20}/></span>
-            <div className="hx-st-card"><p className="hx-big dark">{stats.speed[0]}</p><p>{stats.speed[1]}</p></div>
+      {/* PROOF: numbers strip, testimonial and live tiles */}
+      <section className="hx-proof" id="features">
+        <div className="hx-proof-head">
+          <div><p className="hx-eyebrow"><span/>Why it works</p><Reveal lines={['Free to build.', 'Yours to keep.']} step={14}/></div>
+          <FadeIn as="p">Build it first and decide what to do with it later. Everything below is what you get, free, the moment your app is ready.</FadeIn>
+        </div>
+        <FadeIn as="dl" className="hx-numbers">{NUMBERS.map(([n, l]) => <div key={l}><dt>{n}</dt><dd>{l}</dd></div>)}</FadeIn>
+        <div className="hx-proof-grid">
+          <FadeIn as="figure" className="hx-quote">
+            <img src="/media/coach.jpg" alt="Salon owner who built her app with Hawk Horizon"/>
+            <figcaption>
+              <div className="hx-avs">{['av3', 'av1', 'av5', 'av2'].map(a => <img key={a} src={'/media/' + a + '.jpg'} alt=""/>)}<span>+ thousands of owners</span></div>
+              <blockquote>{stats.quote}</blockquote>
+              <small>Salon owner · built in one afternoon</small>
+            </figcaption>
           </FadeIn>
-          <FadeIn as="article" className="hx-st grey" delay={100}>
-            <p className="hx-st-k">{stats.install[0]}</p><p className="hx-big dark">{stats.install[1]}</p>
-            <div className="hx-st-q"><div className="hx-avs">{['av3', 'av1', 'av5', 'av2'].map(a => <img key={a} src={'/media/' + a + '.jpg'} alt=""/>)}</div><blockquote>{stats.quote}</blockquote></div>
-          </FadeIn>
-          <div className="hx-st-col">
-            <FadeIn as="article" className="hx-st blue" delay={200}><p className="hx-st-k">{stats.created[0]}</p><p className="hx-big">{stats.created[1]}</p><p className="hx-st-b">{stats.created[2]}</p></FadeIn>
-            <FadeIn as="article" className="hx-st black" delay={300}><p>{stats.tap[0]}</p><p className="hx-big">{stats.tap[1]}</p></FadeIn>
+          <div className="hx-proof-tiles">
+            <FadeIn as="article" className="hx-tile"><p className="hx-tile-k">Bookings & orders</p><h3>Real flows customers can try.</h3><BookingTile/></FadeIn>
+            <FadeIn as="article" className="hx-tile" delay={80}><p className="hx-tile-k">Every lead, live</p><h3>Know who&apos;s building, the moment they start.</h3><LeadsTile/></FadeIn>
+            <FadeIn as="article" className="hx-tile" delay={160}><p className="hx-tile-k">Your brand</p><h3>Pick a colour. Every screen follows.</h3><BrandTile/></FadeIn>
+            <FadeIn as="article" className="hx-tile dark" delay={240}><p className="hx-tile-k">Installable</p><h3>On their home screen in one tap.</h3><InstallTile/></FadeIn>
           </div>
         </div>
-        <div className="hx-tiles">
-          <FadeIn as="article" className="hx-tile"><p className="hx-tile-k">Bookings, orders & payments</p><h3>Real flows customers can try.</h3><BookingTile/></FadeIn>
-          <FadeIn as="article" className="hx-tile" delay={100}><p className="hx-tile-k">Every lead, live</p><h3>Know who&apos;s building, the moment they start.</h3><LeadsTile/></FadeIn>
-          <FadeIn as="article" className="hx-tile" delay={200}><p className="hx-tile-k">Your brand</p><h3>Pick a colour. Every screen follows.</h3><BrandTile/></FadeIn>
-        </div>
       </section>
 
-      {/* SHOWCASE: sticky 3D phones */}
-      <Showcase apps={showcaseApps}/>
+      {/* APP GALLERY */}
+      <section className="hx-gallery" id="examples">
+        <div className="hx-gallery-head">
+          <div><p className="hx-eyebrow"><span/>App gallery</p><Reveal lines={['Not a mockup.', 'Working apps, every one.']} step={14}/></div>
+          <FadeIn as="p">Ten of the apps businesses build here. Every phone below is the real thing: tap, scroll, book, order.</FadeIn>
+        </div>
+        <AppRail/>
+      </section>
 
-      {/* INDUSTRY EXPLORER */}
+      {/* INDUSTRY CONFIGURATOR */}
       <section className="hx-industries" id="industries">
-        <p className="hx-eyebrow"><span/>50 industries · 12 design families</p>
-        <div className="hx-ind-head">
-          <Reveal lines={['A bakery shouldn’t', 'look like a law firm.']} step={14}/>
-          <FadeIn as="p">Every business gets a design family made for it, and only the features that make sense. Pick yours and try the real app.</FadeIn>
+        <div className="hx-sec-head">
+          <p className="hx-eyebrow"><span/>50 industries · 12 design families</p>
+          <Reveal lines={['Made for your kind', 'of business.']} step={14}/>
+          <FadeIn as="p">A bakery shouldn&apos;t look like a law firm. Choose your sector and business to see its design and the screens it comes with.</FadeIn>
         </div>
-        <Explorer/>
+        <FadeIn><Explorer/></FadeIn>
       </section>
 
-      {/* PRODUCTION: from free app to App Store */}
+      {/* PRODUCTION */}
       <section className="hx-prod" id="engineering">
         <div className="hx-prod-bg"/>
         <div className="hx-prod-in">
@@ -138,27 +153,42 @@ export default function Home() {
         <FadeIn className="hx-band-form"><HeroForm/></FadeIn>
       </section>
 
-      {/* CONTACT + FOOTER */}
-      <div className="hx-end">
-        <section className="hx-contact" id="contact">
+      {/* CONTACT */}
+      <section className="hx-contact2" id="contact">
+        <div className="hx-contact2-text">
+          <p className="hx-eyebrow"><span/>Talk to us</p>
           <h2>You already have the idea.<br/>Now see it as an app.</h2>
-          <ContactForm/>
-        </section>
-        <footer className="hx-foot">
-          <div className="hx-foot-bg"/>
-          <div className="hx-foot-in">
-            <div className="hx-foot-cta"><Reveal lines={['Got a question?', 'We’re one message away.']} step={18}/><a href="#contact">Fill in the form</a></div>
-            <div className="hx-foot-links">
-              <div className="hx-foot-cols">{footerColumns.map(([h, links]) => <div key={h}><p>{h}</p><ul>{links.map(([t, href]) => <li key={t}><a href={href}>{t}</a></li>)}</ul></div>)}</div>
-              <div className="hx-foot-cols right">
-                <div className="addr"><p>Contact</p><address><span>{brand.city}</span>{brand.address}</address><a href={'mailto:' + brand.email}>{brand.email}</a></div>
-                <div><p>Follow us</p><ul>{brand.socials.map(([t, href]) => <li key={t}><a href={href} target="_blank" rel="noreferrer">{t}</a></li>)}</ul></div>
-              </div>
-            </div>
-            <p className="hx-copy">© {new Date().getFullYear()} {brand.legal}. Describe your business, install your app. · <Link href="/login">Log in</Link></p>
-          </div>
-        </footer>
-      </div>
+          <p>Leave your details and an app specialist will get back to you. No pressure, no jargon.</p>
+          <ul>
+            <li><span><Icon name="phone" size={16}/></span><a href={brand.phoneHref}>{brand.phone}</a></li>
+            <li><span><Icon name="chat" size={16}/></span><a href={'mailto:' + brand.email}>{brand.email}</a></li>
+            <li><span><Icon name="pin" size={16}/></span>{brand.address}</li>
+          </ul>
+        </div>
+        <div className="hx-contact2-card"><ContactForm/></div>
+      </section>
     </main>
+
+    {/* FOOTER */}
+    <footer className="hx-foot2">
+      <div className="hx-foot2-in">
+        <div className="hx-foot2-top">
+          <div className="hx-foot2-brand">
+            <img src="/brand/logo-light.png" alt={brand.legal}/>
+            <p>Your business, as an app. Describe it in one sentence, watch it build, install it in one tap.</p>
+            <Link className="hx-foot2-btn" href="/build">Build my app <Icon name="arrowRight" size={14}/></Link>
+          </div>
+          <div className="hx-foot2-cols">
+            {footerColumns.map(([h, links]) => <div key={h}><p>{h}</p><ul>{links.map(([t, href]) => <li key={t}><a href={href}>{t}</a></li>)}</ul></div>)}
+            <div><p>Contact</p><ul><li><a href={brand.phoneHref}>{brand.phone}</a></li><li><a href={'mailto:' + brand.email}>{brand.email}</a></li><li className="muted">{brand.city}</li></ul></div>
+          </div>
+        </div>
+        <div className="hx-foot2-bottom">
+          <p>© {new Date().getFullYear()} {brand.legal}. All rights reserved.</p>
+          <nav>{brand.socials.map(([t, href]) => <a key={t} href={href} target="_blank" rel="noreferrer">{t}</a>)}<Link href="/login">Admin login</Link></nav>
+        </div>
+      </div>
+      <div className="hx-foot2-word" aria-hidden="true">HAWK HORIZON</div>
+    </footer>
   </div>;
 }

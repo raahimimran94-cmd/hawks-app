@@ -226,24 +226,51 @@ export function ContactForm() {
   </form>;
 }
 
-/* Industry explorer: pick a sector, pick a business, see its real app. */
+/* Industry configurator: sector tabs, then three columns (businesses · live app · what's inside). */
 export function Explorer() {
   const [group, setGroup] = useState(0);
   const [key, setKey] = useState(GROUPS[0][1][0]);
   const t = INDUSTRIES[key];
   const pickGroup = i => { setGroup(i); setKey(GROUPS[i][1][0]); };
-  return <div className="hx-ex">
-    <div className="hx-ex-left">
-      <div className="hx-ex-groups" role="tablist" aria-label="Sectors">{GROUPS.map(([g], i) => <button key={g} role="tab" aria-selected={group === i} className={group === i ? 'on' : ''} onClick={() => pickGroup(i)}>{g}<small>{GROUPS[i][1].length}</small></button>)}</div>
-      <div className="hx-ex-detail" key={key}>
-        <div className="hx-ex-chips">{GROUPS[group][1].map(k => <button key={k} className={k === key ? 'on' : ''} onClick={() => setKey(k)}>{INDUSTRIES[k].label}</button>)}</div>
+  return <div className="hx-cfg">
+    <div className="hx-cfg-tabs" role="tablist" aria-label="Sectors">{GROUPS.map(([g], i) => <button key={g} role="tab" aria-selected={group === i} className={group === i ? 'on' : ''} onClick={() => pickGroup(i)}>{g}</button>)}</div>
+    <div className="hx-cfg-grid">
+      <div className="hx-cfg-list" role="listbox" aria-label="Businesses">
+        <p className="hx-cfg-h">Businesses</p>
+        {GROUPS[group][1].map(k => <button key={k} role="option" aria-selected={k === key} className={k === key ? 'on' : ''} onClick={() => setKey(k)}>
+          <span className="hx-cfg-ico" style={{ '--c': INDUSTRIES[k].color }}>{INDUSTRIES[k].label[0]}</span>
+          <span><b>{INDUSTRIES[k].label}</b><small>{INDUSTRIES[k].f.length} screens</small></span><Icon name="chevronRight" size={16}/>
+        </button>)}
+      </div>
+      <div className="hx-cfg-stage"><div className="hx-cfg-glow" style={{ background: t.color }}/><AppPhone industry={key}/></div>
+      <div className="hx-cfg-info" key={key}>
+        <p className="hx-cfg-h">What&apos;s inside</p>
         <h3>{t.name}</h3>
-        <p className="hx-ex-tag">{t.tagline}. A {t.noun} app with the screens that fit, and nothing you don&apos;t need.</p>
-        <ul>{t.f.map(f => <li key={f}><Icon name="check" size={15}/><span><b>{featureLabel(key, f)}</b>{FEATURES[f].hint}</span></li>)}</ul>
-        <Link className="hx-btn-dark" href={'/build?category=' + key}>Build my {t.label.toLowerCase()} app</Link>
+        <p className="hx-cfg-tag">{t.tagline}.</p>
+        <ul>{t.f.map(f => <li key={f}><span><Icon name={FEATURES[f].icon} size={15}/></span>{featureLabel(key, f)}</li>)}</ul>
+        <Link className="hx-btn-dark" href={'/build?category=' + key}>Build this app <Icon name="arrowRight" size={15}/></Link>
       </div>
     </div>
-    <div className="hx-ex-right"><AppPhone industry={key}/><small>This is the real app. Tap around.</small></div>
+  </div>;
+}
+
+/* App gallery: a calm horizontal rail of real apps with captions (replaces the 3D carousel). */
+const RAIL = ['restaurant', 'salon', 'gym', 'realestate', 'healthcare', 'petshop', 'finance', 'college', 'hotel', 'coffee'];
+export function AppRail() {
+  const ref = useRef(null);
+  const [at, setAt] = useState({ start: true, end: false });
+  const update = () => { const el = ref.current; if (!el) return; setAt({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 }); };
+  useEffect(() => { update(); }, []);
+  const go = dir => ref.current?.scrollBy({ left: dir * (ref.current.clientWidth * 0.8), behavior: 'smooth' });
+  return <div className="hx-rail-wrap">
+    <div className="hx-rail-nav"><button aria-label="Previous apps" disabled={at.start} onClick={() => go(-1)}><Icon name="chevronRight" size={18} style={{ transform: 'rotate(180deg)' }}/></button><button aria-label="Next apps" disabled={at.end} onClick={() => go(1)}><Icon name="chevronRight" size={18}/></button></div>
+    <div className="hx-rail" ref={ref} onScroll={update}>
+      {RAIL.map(k => { const t = INDUSTRIES[k]; return <article key={k} className="hx-rail-card">
+        <div className="hx-rail-stage" style={{ '--c': t.color }}><AppPhone industry={k}/></div>
+        <div className="hx-rail-cap"><small>{t.label}</small><b>{t.name}</b><p>{t.f.slice(0, 3).map(f => featureLabel(k, f)).join(' · ')}</p>
+          <Link href={'/build?category=' + k}>Build one like this <Icon name="arrowRight" size={14}/></Link></div>
+      </article>; })}
+    </div>
   </div>;
 }
 

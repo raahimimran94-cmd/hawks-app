@@ -142,10 +142,18 @@ export default function AdminLive() {
         st.since = new Date(Date.parse(data.now) - 3000).toISOString();
         st.primed = true;
       } catch { setError(true); }
-      if (!stop) timer = setTimeout(tick, POLL);
     };
-    tick();
-    return () => { stop = true; clearTimeout(timer); };
+    // A tiny worker keeps a steady 5-second beat even when the tab is in the background
+    // (browsers slow down normal timers in hidden tabs, workers are not slowed the same way).
+    let busy = false, worker = null, url = null;
+    const beat = async () => { if (busy || stop) return; busy = true; try { await tick(); } finally { busy = false; } };
+    try {
+      url = URL.createObjectURL(new Blob(['setInterval(function(){postMessage(1)},' + POLL + ')'], { type: 'text/javascript' }));
+      worker = new Worker(url);
+      worker.onmessage = beat;
+    } catch { timer = setInterval(beat, POLL); }
+    beat();
+    return () => { stop = true; clearInterval(timer); worker?.terminate(); if (url) URL.revokeObjectURL(url); };
   }, []);
 
   const toggleSound = () => {
@@ -165,6 +173,11 @@ export default function AdminLive() {
       {perm === 'default' && <button onClick={askPermission}><Icon name="sparkles" size={14}/>Enable desktop alerts</button>}
     </div>
     {ringing && <button className="ad-stop" onClick={stopAlarm}><span/>Stop alarm</button>}
+    {sound && !armed && !ringing && <div className="ad-arm" role="dialog" aria-label="Turn on live alerts"><div>
+      <span><Icon name="bell" size={22}/></span><b>Turn on live siren alerts</b>
+      <p>Your browser needs one click before it can play sound. Then a siren rings for every new visitor, email, phone number and enquiry until you come back to this tab.</p>
+      <button onClick={() => { const c = audio(); if (c) { const g = c.createGain(); g.connect(c.destination); wail(c, g, c.currentTime + 0.05); } }}>Turn on alerts</button>
+      <small onClick={() => { setSound(false); localStorage.setItem('hh-sound', 'off'); }}>Not now</small></div></div>}
     <div className="ad-toasts" aria-live="polite">{toasts.map(t => <Link key={t.id} href={t.href} className={'ad-toast ' + t.type + (t.ack ? '' : ' live')} onClick={() => { stopAlarm(); setToasts(x => x.filter(y => y.id !== t.id)); }}>
       <span><Icon name={TYPES[t.type].icon} size={16}/></span><div><b>{TYPES[t.type].title}</b><small>{t.text}</small></div>
     </Link>)}</div>
