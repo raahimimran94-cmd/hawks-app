@@ -14,7 +14,7 @@ export default async function Login() {
   if (await isAdmin(await user())) redirect('/admin');
   return <main className="lg">
     <section className="lg-art">
-      <a href="/"><img src="/brand/logo-light.png" alt="Hawk Horizon Apps" className="lg-logo"/></a>
+      <a href="/"><img src="/brand/logo-white.png" alt="Hawk Horizon Apps" className="lg-logo"/></a>
       <div className="lg-copy"><h1>Every idea that walks in, <span>in one place.</span></h1><p>See who&apos;s building apps, where they drop off and how to reach them, then turn them into clients.</p></div>
       <div className="lg-stats"><div><b>Leads</b><span>Live</span></div><div><b>Apps</b><span>Built</span></div><div><b>Phones</b><span>Captured</span></div></div>
       <div className="lg-glow"/>

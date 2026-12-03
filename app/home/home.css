@@ -872,3 +872,45 @@ body:has(.hx){background:#05050b;margin:0}
   .hx-foot2-bottom{flex-direction:column;align-items:flex-start}
   .hx-foot2-bottom nav{flex-wrap:wrap;gap:16px}
 }
+
+/* ===================== v5: horizon hero background ===================== */
+.hx-hero.split{background:#04060c}
+.hx-hz{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hx-hz-grid{position:absolute;inset:0;background-image:radial-gradient(rgba(148,178,214,.22) 1px,transparent 1.2px);background-size:28px 28px;-webkit-mask:radial-gradient(70% 60% at 62% 42%,#000 10%,transparent 75%);mask:radial-gradient(70% 60% at 62% 42%,#000 10%,transparent 75%);animation:hxGridDrift 40s linear infinite}
+@keyframes hxGridDrift{to{background-position:28px 28px}}
+.hx-hz-beam{position:absolute;left:-10%;right:-10%;top:-30%;height:80%;background:conic-gradient(from 200deg at 72% 0%,transparent 0deg,rgba(11,115,185,.16) 30deg,transparent 70deg,rgba(56,163,232,.1) 110deg,transparent 150deg);filter:blur(30px);animation:hxBeam 18s ease-in-out infinite alternate}
+@keyframes hxBeam{to{transform:translateX(6%) rotate(3deg)}}
+.hx-hz-arc{position:absolute;left:50%;bottom:-118vh;width:220vw;height:130vh;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#04060c 96%,transparent 100%);box-shadow:0 -2px 0 0 rgba(125,211,252,.55),0 -18px 60px 0 rgba(56,163,232,.45),0 -80px 160px 10px rgba(11,115,185,.35)}
+.hx-hz-arc::before{content:"";position:absolute;left:50%;top:-1px;width:38%;height:3px;transform:translateX(-50%);border-radius:50%;background:linear-gradient(90deg,transparent,#e0f2fe,transparent);filter:blur(1px);animation:hxArcPulse 6s ease-in-out infinite}
+@keyframes hxArcPulse{50%{opacity:.55;width:30%}}
+.hx-hz-halo{position:absolute;right:12%;top:18%;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(11,115,185,.38),rgba(11,115,185,0) 65%);filter:blur(10px)}
+.hx-hero.split .hx-hero-grid{z-index:2}
+/* floating cards: solid so they read cleanly over the phone */
+.hx-glass{background:rgba(12,17,28,.92);border-color:rgba(148,178,214,.18);backdrop-filter:none;-webkit-backdrop-filter:none}
+.hx-hp-chat{max-width:176px}
+.hx-hp-log{min-width:0;width:184px}
+@media (max-width:820px){.hx-hz-halo{right:-20%;top:auto;bottom:10%;width:380px;height:380px}.hx-hz-arc{bottom:-122vh}}
+@media (prefers-reduced-motion:reduce){.hx-hz-grid,.hx-hz-beam,.hx-hz-arc::before{animation:none}}
+
+/* strips that slide on hover / drag */
+.hx-strip{cursor:grab;user-select:none;-webkit-user-select:none}
+.hx-strip.dragging{cursor:grabbing}
+.hx-strip.dragging button{pointer-events:none}
+.hx-strip.fade-r{-webkit-mask:linear-gradient(90deg,#000 85%,transparent);mask:linear-gradient(90deg,#000 85%,transparent)}
+.hx-strip.fade-l{-webkit-mask:linear-gradient(90deg,transparent,#000 15%);mask:linear-gradient(90deg,transparent,#000 15%)}
+.hx-strip.fade-l.fade-r{-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.hx-cfg-tabs-wrap{padding:6px;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.04);overflow:hidden}
+.hx-cfg-tabs{padding:0;border-radius:14px;background:none;box-shadow:none;scroll-behavior:auto}
+
+/* gallery: scroll-driven sideways glide */
+.hx-rail-nav{display:none!important}
+.hx-rail-wrap{margin-top:48px}
+.hx-rail-wrap.pin{margin-top:0}
+.hx-rail-wrap.pin .hx-rail-sticky{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.hx-rail-wrap.pin .hx-rail{overflow:visible;width:max-content;scroll-snap-type:none;will-change:transform;padding:4px max(24px,calc((100vw - 1200px) / 2)) 24px}
+.hx-rail-progress{width:min(1200px,calc(100vw - 48px));height:3px;margin:8px auto 0;border-radius:9px;background:#e2e5ea;overflow:hidden}
+.hx-rail-progress i{display:block;height:100%;background:var(--ink);transform-origin:left;transition:transform .1s linear}
+.hx-gallery{padding-bottom:0}
+.hx-gallery .hx-gallery-head{padding-bottom:0}
+.hx-rail-wrap.swipe{padding-bottom:80px}
+@media (max-width:1100px){.hx-rail-wrap.pin .hx-rail{padding-left:40px;padding-right:40px}.hx-rail-progress{width:calc(100vw - 80px)}}

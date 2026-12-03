@@ -7,7 +7,7 @@ import { AppPhone } from './phones';
 import { FEATURES, GROUPS, INDUSTRIES, featureLabel } from '../../lib/templates';
 
 export function Logo({ className = '', light = false }) {
-  return <img className={'hx-logo ' + className} src={light ? '/brand/logo-light.png' : '/brand/logo-dark.png'} alt={brand.name} width="640" height="152"/>;
+  return <img className={'hx-logo ' + className} src={light ? '/brand/logo-white.png' : '/brand/logo-dark.png'} alt={brand.name} width="640" height="152"/>;
 }
 
 /* Letter-by-letter blur reveal used for every large heading. */
@@ -226,14 +226,51 @@ export function ContactForm() {
   </form>;
 }
 
+/* Horizontal strip that slides on hover near its edges and on press-and-drag, with edge fades. */
+export function useSlideStrip() {
+  const ref = useRef(null);
+  const [edge, setEdge] = useState({ start: true, end: true });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let raf = 0, speed = 0, drag = null, moved = false;
+    const update = () => setEdge({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 4 });
+    const loop = () => { if (speed) { el.scrollLeft += speed; update(); raf = requestAnimationFrame(loop); } else raf = 0; };
+    const onMove = e => {
+      if (drag) { const dx = e.clientX - drag.x; if (Math.abs(dx) > 4 && !moved) { moved = true; el.classList.add('dragging'); } if (!moved) return; el.scrollLeft = drag.left - dx; update(); return; }
+      if (e.pointerType !== 'mouse') return;
+      const r = el.getBoundingClientRect(), zone = 56, x = e.clientX - r.left;
+      const canL = el.scrollLeft > 2, canR = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+      speed = x < zone && canL ? -Math.ceil((zone - x) / 7) - 1 : x > r.width - zone && canR ? Math.ceil((x - (r.width - zone)) / 7) + 1 : 0;
+      if (speed && !raf) raf = requestAnimationFrame(loop);
+    };
+    const onLeave = () => { speed = 0; };
+    const onDown = e => { speed = 0; if (e.pointerType !== 'mouse' || e.button !== 0) return; drag = { x: e.clientX, left: el.scrollLeft }; moved = false; speed = 0; };
+    const onUp = () => { drag = null; el.classList.remove('dragging'); };
+    const onClick = e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } };
+    update();
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerleave', onLeave);
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('scroll', update, { passive: true });
+    el.addEventListener('click', onClick, true);
+    addEventListener('pointerup', onUp);
+    addEventListener('resize', update);
+    return () => { cancelAnimationFrame(raf); el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerleave', onLeave); el.removeEventListener('pointerdown', onDown); el.removeEventListener('scroll', update); el.removeEventListener('click', onClick, true); removeEventListener('pointerup', onUp); removeEventListener('resize', update); };
+  }, []);
+  const cls = 'hx-strip' + (edge.start ? '' : ' fade-l') + (edge.end ? '' : ' fade-r');
+  return [ref, cls];
+}
+
 /* Industry configurator: sector tabs, then three columns (businesses · live app · what's inside). */
 export function Explorer() {
   const [group, setGroup] = useState(0);
   const [key, setKey] = useState(GROUPS[0][1][0]);
   const t = INDUSTRIES[key];
-  const pickGroup = i => { setGroup(i); setKey(GROUPS[i][1][0]); };
+  const [tabsRef, tabsCls] = useSlideStrip();
+  const pickGroup = (i, e) => { setGroup(i); setKey(GROUPS[i][1][0]); e?.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); };
   return <div className="hx-cfg">
-    <div className="hx-cfg-tabs" role="tablist" aria-label="Sectors">{GROUPS.map(([g], i) => <button key={g} role="tab" aria-selected={group === i} className={group === i ? 'on' : ''} onClick={() => pickGroup(i)}>{g}</button>)}</div>
+    <div className="hx-cfg-tabs-wrap"><div ref={tabsRef} className={'hx-cfg-tabs ' + tabsCls} role="tablist" aria-label="Sectors">{GROUPS.map(([g], i) => <button key={g} role="tab" aria-selected={group === i} className={group === i ? 'on' : ''} onClick={e => pickGroup(i, e)}>{g}</button>)}</div></div>
     <div className="hx-cfg-grid">
       <div className="hx-cfg-list" role="listbox" aria-label="Businesses">
         <p className="hx-cfg-h">Businesses</p>
@@ -254,22 +291,43 @@ export function Explorer() {
   </div>;
 }
 
-/* App gallery: a calm horizontal rail of real apps with captions (replaces the 3D carousel). */
+/* App gallery: as the page scrolls, the row of real apps glides sideways (desktop & tablet).
+   On phones it is a native swipe row. No buttons. */
 const RAIL = ['restaurant', 'salon', 'gym', 'realestate', 'healthcare', 'petshop', 'finance', 'college', 'hotel', 'coffee'];
 export function AppRail() {
-  const ref = useRef(null);
-  const [at, setAt] = useState({ start: true, end: false });
-  const update = () => { const el = ref.current; if (!el) return; setAt({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 }); };
-  useEffect(() => { update(); }, []);
-  const go = dir => ref.current?.scrollBy({ left: dir * (ref.current.clientWidth * 0.8), behavior: 'smooth' });
-  return <div className="hx-rail-wrap">
-    <div className="hx-rail-nav"><button aria-label="Previous apps" disabled={at.start} onClick={() => go(-1)}><Icon name="chevronRight" size={18} style={{ transform: 'rotate(180deg)' }}/></button><button aria-label="Next apps" disabled={at.end} onClick={() => go(1)}><Icon name="chevronRight" size={18}/></button></div>
-    <div className="hx-rail" ref={ref} onScroll={update}>
-      {RAIL.map(k => { const t = INDUSTRIES[k]; return <article key={k} className="hx-rail-card">
-        <div className="hx-rail-stage" style={{ '--c': t.color }}><AppPhone industry={k}/></div>
-        <div className="hx-rail-cap"><small>{t.label}</small><b>{t.name}</b><p>{t.f.slice(0, 3).map(f => featureLabel(k, f)).join(' · ')}</p>
-          <Link href={'/build?category=' + k}>Build one like this <Icon name="arrowRight" size={14}/></Link></div>
-      </article>; })}
+  const wrap = useRef(null);
+  const track = useRef(null);
+  const [h, setH] = useState(null);
+  const [p, setP] = useState(0);
+  const [mode, setMode] = useState('swipe');
+  useEffect(() => {
+    const measure = () => {
+      const pinned = innerWidth > 820 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setMode(pinned ? 'pin' : 'swipe');
+      if (!pinned || !track.current) { setH(null); return; }
+      const extra = Math.max(0, track.current.scrollWidth - innerWidth);
+      setH(innerHeight + extra);
+    };
+    const onScroll = () => {
+      const el = wrap.current; if (!el) return;
+      const r = el.getBoundingClientRect(), total = el.offsetHeight - innerHeight;
+      setP(total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0);
+    };
+    measure(); onScroll();
+    addEventListener('resize', measure); addEventListener('scroll', onScroll, { passive: true });
+    return () => { removeEventListener('resize', measure); removeEventListener('scroll', onScroll); };
+  }, []);
+  const shift = mode === 'pin' && track.current ? -p * Math.max(0, track.current.scrollWidth - innerWidth) : 0;
+  return <div ref={wrap} className={'hx-rail-wrap ' + mode} style={h ? { height: h } : undefined}>
+    <div className="hx-rail-sticky">
+      <div ref={track} className="hx-rail" style={mode === 'pin' ? { transform: `translate3d(${shift}px,0,0)` } : undefined}>
+        {RAIL.map(k => { const t = INDUSTRIES[k]; return <article key={k} className="hx-rail-card">
+          <div className="hx-rail-stage" style={{ '--c': t.color }}><AppPhone industry={k}/></div>
+          <div className="hx-rail-cap"><small>{t.label}</small><b>{t.name}</b><p>{t.f.slice(0, 3).map(f => featureLabel(k, f)).join(' · ')}</p>
+            <Link href={'/build?category=' + k}>Build one like this <Icon name="arrowRight" size={14}/></Link></div>
+        </article>; })}
+      </div>
+      {mode === 'pin' && <div className="hx-rail-progress"><i style={{ transform: `scaleX(${0.08 + p * 0.92})` }}/></div>}
     </div>
   </div>;
 }
