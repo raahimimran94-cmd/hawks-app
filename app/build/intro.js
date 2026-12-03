@@ -7,7 +7,7 @@ const steps = [
   ['phone', "I'll design a real mobile app for you", 'built for your business, in minutes'],
   ['download', 'Install it on your phone', "one tap and it's on your home screen, no app store needed"],
 ];
-export default function ChatIntro() {
+export default function BuildIntro() {
   const [active, setActive] = useState(0);
   const [gone, setGone] = useState(false);
   useEffect(() => {

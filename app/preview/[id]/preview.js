@@ -40,7 +40,7 @@ export default function Preview({ draft, signedIn, example }) {
   return <>
     <Header signedIn={signedIn}/>
     <main className="preview-workspace">
-      <aside className="preview-intro"><p className="eyebrow">Interactive preview</p><h1>{draft.name}</h1><p>Explore the app as a customer. Forms and checkout use demo interactions.</p>{example && <a className="primary" href="/chat">Build my own preview</a>}</aside>
+      <aside className="preview-intro"><p className="eyebrow">Interactive preview</p><h1>{draft.name}</h1><p>Explore the app as a customer. Forms and checkout use demo interactions.</p>{example && <a className="primary" href="/build">Build my own preview</a>}</aside>
       <section className="phone" aria-label={draft.name + ' app preview'} style={{ '--accent': draft.color }}>
         <div className="notch" />
         <div className="phone-header"><button onClick={() => open('home')}>{draft.name}</button><span>Demo</span></div>

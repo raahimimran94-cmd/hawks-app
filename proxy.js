@@ -21,4 +21,4 @@ export async function proxy(request) {
   response.headers.set('Cache-Control','private, no-store');
   return response;
 }
-export const config = { matcher: ['/chat', '/preview/:path*', '/generate/:path*', '/admin/:path*', '/api/preview'] };
+export const config = { matcher: ['/preview/:path*', '/generate/:path*', '/admin/:path*', '/api/preview'] };

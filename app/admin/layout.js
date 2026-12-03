@@ -8,6 +8,7 @@ import '@fontsource/poppins/700.css';
 import './admin.css';
 import '../app/generated.css';
 import AdminNav from './nav';
+import AdminLive from './live';
 import Icon from '../home/icons';
 import { user, isAdmin } from '../../lib/hawks';
 import { newEnquiries } from '../../lib/leads';
@@ -23,9 +24,10 @@ export default async function AdminLayout({ children }) {
     <aside className="ad-side">
       <Link href="/admin" className="ad-logo"><img src="/brand/logo-light.png" alt="Hawk Horizon Digital"/></Link>
       <AdminNav badge={await newEnquiries()}/>
+      <AdminLive/>
       <div className="ad-side-foot">
         <a href="/" target="_blank"><Icon name="arrowRight" size={16}/>View website</a>
-        <a href="/chat" target="_blank"><Icon name="sparkles" size={16}/>Open app builder</a>
+        <a href="/build" target="_blank"><Icon name="sparkles" size={16}/>Open app builder</a>
         <div className="ad-user"><span>{name[0]?.toUpperCase()}</span><div><b>{name}</b><small>{account.email}</small></div></div>
         <form action="/api/logout" method="post"><button>Log out</button></form>
       </div>

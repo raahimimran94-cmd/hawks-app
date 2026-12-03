@@ -13,5 +13,5 @@ export const POST = endpoint(async request => {
   const claimed = await claim(data.user, await draft());
   if (claimed) return Response.json({ url: '/generate/' + claimed.id });
   const saved = await latest(data.user);
-  return Response.json({ url: saved ? (saved.generated_at ? '/preview/' : '/generate/') + saved.id : '/chat' });
+  return Response.json({ url: saved ? (saved.generated_at ? '/preview/' : '/generate/') + saved.id : '/build' });
 });
