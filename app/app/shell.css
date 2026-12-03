@@ -28,7 +28,7 @@ body:has(.sh){margin:0;background:#f7f7f5;font-family:Poppins,system-ui,sans-ser
 .sh-b1{left:-11px;top:110px;width:3px;height:26px}.sh-b2{left:-11px;top:150px;width:3px;height:48px}.sh-b3{right:-11px;top:130px;width:3px;height:64px}
 .sh-screen{position:absolute;inset:0;border-radius:46px;overflow:hidden;background:#fff}
 .sh-notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:96px;height:26px;border-radius:999px;background:#0a0a0a;z-index:10}
-.sh-banner{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:10px 12px;box-shadow:0 14px 40px rgba(15,23,42,.25);animation:gaIn .4s ease}
+.sh-banner{position:fixed;left:10px;right:10px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:10px 12px;box-shadow:0 14px 40px rgba(15,23,42,.25);animation:gaIn .4s ease}
 .sh-banner>div{flex:1;min-width:0}.sh-banner b{display:block;font-size:13px}.sh-banner small{font-size:11px;color:#64748b;display:block}
 .sh-ico{flex:none;width:38px;height:38px;border-radius:10px;color:#fff;display:grid;place-items:center;font-weight:700}
 .sh-banner button{border:0;font:inherit;font-size:12px;font-weight:600;color:#fff;padding:8px 14px;border-radius:999px;cursor:pointer}
@@ -36,9 +36,9 @@ body:has(.sh){margin:0;background:#f7f7f5;font-family:Poppins,system-ui,sans-ser
 @media (max-width:900px){
   .sh-desk{display:none}
   .sh-mobile{display:block;height:100dvh}
-  .sh-mobile .ga-status{display:none}
-  .sh-mobile .ga-head{padding-top:calc(12px + env(safe-area-inset-top))}
-  .sh-mobile .ga-tabs{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .sh-mobile .g-status{visibility:hidden;height:max(36px,env(safe-area-inset-top))}
+  .sh-mobile .g-tabs{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .sh-mobile .g-cartbar{bottom:calc(80px + env(safe-area-inset-bottom))}
 }
 .sh-top>div{display:flex;gap:8px;align-items:center}
 .sh-ghost{font-size:13px;font-weight:500;padding:9px 16px;border-radius:999px;border:1px solid #e4e4e7;color:#0f172a;text-decoration:none;background:#fff}

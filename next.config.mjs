@@ -1,1 +1,7 @@
-export default { agentRules: false, distDir: process.env.NODE_ENV === 'development' ? '.next-dev' : '.next' };
+export default {
+  agentRules: false,
+  distDir: process.env.NODE_ENV === 'development' ? '.next-dev' : '.next',
+  async redirects() {
+    return [{ source: '/chat', destination: '/build', permanent: true }];
+  },
+};

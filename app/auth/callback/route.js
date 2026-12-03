@@ -11,7 +11,7 @@ export async function GET(request) {
       const claimed = await claim(data.user, await draft(), true);
       if (claimed) return redirect('/generate/' + claimed.id);
       const saved = await latest(data.user);
-      return redirect(saved ? (saved.generated_at ? '/preview/' : '/generate/') + saved.id : '/chat');
+      return redirect(saved ? (saved.generated_at ? '/preview/' : '/generate/') + saved.id : '/build');
     }
   } catch (error) {
     console.error('Hawks confirmation failed', error.code || error.name);

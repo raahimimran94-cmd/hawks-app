@@ -1,0 +1,17 @@
+.hc-intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;cursor:pointer;background:
+ radial-gradient(40% 45% at 8% 10%,rgba(147,197,253,.55),transparent 70%),radial-gradient(35% 40% at 92% 8%,rgba(253,186,160,.4),transparent 70%),radial-gradient(40% 35% at 50% 55%,rgba(199,210,254,.35),transparent 70%),#fff;animation:hcIn .4s ease}
+.hc-intro::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(15,23,42,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.05) 1px,transparent 1px);background-size:56px 56px;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
+@keyframes hcIn{from{opacity:0}}
+.hc-intro-in{position:relative;text-align:center;font-family:Poppins,sans-serif}
+.hc-kicker{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(11,115,185,.1);color:#0b73b9;font-size:12px;font-weight:600;letter-spacing:.05em;margin:0}
+.hc-intro h1{margin:12px 0 40px;font-size:32px;line-height:40px;font-weight:600;letter-spacing:-.8px;color:#0f172a}
+.hc-intro ol{list-style:none;margin:0 auto;padding:0;width:404px;text-align:left;display:flex;flex-direction:column;gap:20px}
+.hc-intro li{display:flex;gap:16px;align-items:flex-start;opacity:.25;filter:blur(.6px);transition:opacity .5s,filter .5s}
+.hc-intro li.on{opacity:1;filter:none}
+.hc-ic{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#94a3b8;transition:background .5s,color .5s,box-shadow .5s,transform .5s}
+.hc-intro li.on .hc-ic{background:#0b73b9;color:#fff;box-shadow:0 12px 28px -8px rgba(11,115,185,.5);transform:scale(1.04)}
+.hc-intro small{font-size:11px;font-weight:600;letter-spacing:.05em;color:#94a3b8}
+.hc-intro li.on small{color:#0b73b9}
+.hc-intro b{display:block;font-size:17px;line-height:24px;font-weight:600;color:#0f172a}
+.hc-intro li p{margin:0;font-size:14px;line-height:18px;color:#475569}
+@media (max-width:520px){.hc-intro ol{width:86vw}.hc-intro h1{font-size:26px}}
