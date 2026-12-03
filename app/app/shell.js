@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import GeneratedApp from './generated';
 import Icon from '../home/icons';
-import { COLORS, FEATURES, INDUSTRIES, STYLES, encodeApp, normalizeApp } from '../../lib/templates';
+import { COLORS, FEATURES, INDUSTRIES, STYLES, encodeApp, featureLabel, normalizeApp } from '../../lib/templates';
 
 export default function Shell({ cfg: initial, code: initialCode }) {
   const [cfg, setCfg] = useState(initial);
@@ -44,7 +44,7 @@ export default function Shell({ cfg: initial, code: initialCode }) {
   const share = () => navigator.share ? navigator.share({ title: cfg.n, url }).catch(() => {}) : copy();
   const t = INDUSTRIES[cfg.i];
   const screens = ['home', ...cfg.f, ...(cfg.f.some(k => k === 'menu' || k === 'shop') ? ['cart'] : []), 'profile'];
-  const screenName = k => k === 'home' ? 'Home' : k === 'cart' ? 'Basket' : k === 'profile' ? 'Account' : FEATURES[k].tab;
+  const screenName = k => k === 'home' ? 'Home' : k === 'cart' ? 'Basket' : k === 'profile' ? 'Account' : featureLabel(cfg.i, k);
   return <div className="sh">
     <div className="sh-mobile">
       <GeneratedApp cfg={cfg}/>
@@ -61,7 +61,7 @@ export default function Shell({ cfg: initial, code: initialCode }) {
         <section className="sh-info">
           <p className="sh-kicker"><Icon name="sparkles" size={14}/> YOUR APP IS READY</p>
           <h1>{cfg.n}</h1>
-          <p className="sh-lead">A {t.noun} app with {screens.length} connected screens. Click around the phone. Everything works: try booking, ordering or messaging.</p>
+          <p className="sh-lead">A {t.noun} app with {screens.length} connected screens. Click around the phone. Everything works: tap any button, form or tab.</p>
           <div className="sh-tabs" role="tablist">{[['install', 'Install & share'], ['customize', 'Customize'], ['screens', 'Screens']].map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
           {tab === 'install' && <div className="sh-panel">
             <div className="sh-qr">{qr ? <img src={qr} alt="QR code to open this app on your phone"/> : <span/>}
@@ -72,7 +72,7 @@ export default function Shell({ cfg: initial, code: initialCode }) {
             <label>App name<input value={cfg.n} maxLength={60} onChange={e => update({ n: e.target.value })}/></label>
             <p>Brand colour</p><div className="sh-colors">{COLORS.map(([c, n]) => <button key={c} aria-label={n} title={n} style={{ background: c }} className={cfg.c === c ? 'on' : ''} onClick={() => update({ c })}/>)}</div>
             <p>Style</p><div className="sh-chips">{STYLES.map(([k, n]) => <button key={k} className={cfg.s === k ? 'on' : ''} onClick={() => update({ s: k })}>{n}</button>)}</div>
-            <p>Features <small>(up to 6)</small></p><div className="sh-chips">{Object.keys(FEATURES).map(k => { const on = cfg.f.includes(k); return <button key={k} className={on ? 'on' : ''} onClick={() => { const f = on ? cfg.f.filter(x => x !== k) : cfg.f.length < 6 ? [...cfg.f, k] : cfg.f; if (f.length) { update({ f }); setRev(r => r + 1); } }}>{on ? '✓ ' : '+ '}{FEATURES[k].label}</button>; })}</div>
+            <p>Features <small>(up to 6, picked for a {t.noun})</small></p><div className="sh-chips">{t.f.map(k => { const on = cfg.f.includes(k); return <button key={k} className={on ? 'on' : ''} onClick={() => { const f = on ? cfg.f.filter(x => x !== k) : cfg.f.length < 6 ? [...cfg.f, k] : cfg.f; if (f.length) { update({ f }); setRev(r => r + 1); } }}>{on ? '✓ ' : '+ '}{featureLabel(cfg.i, k)}</button>; })}</div>
             <small className="sh-note">Changes apply instantly. Your link and QR code update too.</small>
           </div>}
           {tab === 'screens' && <div className="sh-panel"><p className="sh-p">Jump straight to any screen in the phone:</p><div className="sh-chips">{screens.map(k => <button key={k} onClick={() => setGoto({ view: k, at: Date.now() })}>{screenName(k)}</button>)}</div></div>}
