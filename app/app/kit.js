@@ -32,14 +32,14 @@ export function onColor(hex) {
 }
 
 const AV = ['av1', 'av2', 'av3', 'av4', 'av5', 'coach'];
-const NAMES = ['Dr. Camilo Tauregi', 'Dr. Aisha Rahman', 'Dr. John Miller', 'Dr. Sofia Lindqvist', 'Dr. Marcus Chen'];
+const NAMES = ['Dr. Sarah Lane', 'Dr. Aisha Rahman', 'Dr. John Miller', 'Dr. Sofia Lindqvist', 'Dr. Marcus Chen'];
 const ROLES = {
-  doctors: [['Dr. Camilo Tauregi', 'Cardiologist'], ['Dr. Aisha Rahman', 'General practitioner'], ['Dr. John Miller', 'Dentist'], ['Dr. Sofia Lindqvist', 'Paediatrician']],
+  doctors: [['Dr. Sarah Lane', 'Cardiologist'], ['Dr. Aisha Rahman', 'General practitioner'], ['Dr. John Miller', 'Dentist'], ['Dr. Sofia Lindqvist', 'Paediatrician']],
   vets: [['Dr. Emma Hart', 'Senior vet'], ['Dr. Leo Park', 'Surgeon'], ['Mia Collins', 'Vet nurse'], ['Dr. Ravi Shah', 'Exotics vet']],
   stylists: [['Chloé Martin', 'Senior stylist'], ['Jordan Blake', 'Colour expert'], ['Amara Okafor', 'Nail artist'], ['Lina Costa', 'Brow & lash']],
-  coaches: [['Jamshaid Saleem', 'Head coach'], ['Haider Ali', 'Strength coach'], ['Aleesh Arif', 'HIIT coach'], ['Sara Khan', 'Mobility coach']],
+  coaches: [['Alex Morgan', 'Head coach'], ['Chris Walker', 'Strength coach'], ['Aleesh Arif', 'HIIT coach'], ['Sara Khan', 'Mobility coach']],
   lawyers: [['Eleanor Hartwell', 'Senior partner'], ['James Whitfield', 'Family law'], ['Priya Nair', 'Property law'], ['Tom Becker', 'Business law']],
-  agents: [['Daniel Brooks', 'Senior agent'], ['Hannah Ortiz', 'Lettings'], ['Omar Haddad', 'Valuations'], ['Grace Kim', 'New homes']],
+  agents: [['Daniel Brooks', 'Senior agent'], ['Emma Clarke', 'Lettings'], ['Omar Haddad', 'Valuations'], ['Grace Kim', 'New homes']],
   vendors: [['FixerHub', 'Plumbing'], ['CleanSweep', 'Cleaning'], ['TechPros', 'IT support'], ['GreenThumb', 'Landscaping']],
   advisors: [['Natalie Ross', 'Wealth advisor'], ['Victor Lang', 'Mortgage advisor'], ['Hiro Tanaka', 'Business banking'], ['Ana Silva', 'Insurance specialist']],
   default: [['Alex Morgan', 'Founder'], ['Sam Rivera', 'Lead specialist'], ['Jo Patel', 'Project manager'], ['Chris Lee', 'Customer care']],

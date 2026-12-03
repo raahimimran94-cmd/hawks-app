@@ -59,7 +59,7 @@ function HealthHome({ ctx }) {
   const book = first(ctx, 'booking');
   const specs = cfg.i === 'pharmacy' ? [['plus', 'Refills'], ['droplet', 'Vitamins'], ['shield', 'First aid'], ['heart', 'Wellness']] : [['heart', 'Cardiology'], ['stethoscope', 'General'], ['activity', 'Therapy'], ['droplet', 'Labs']];
   return <>
-    <div className="g-row g-health-top"><span className="g-av"><Img src="/media/av2.jpg"/></span><div><small>Welcome back 👋</small><b>Adrian William</b></div><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })}><Icon name="bell" size={15}/><em className="dot"/></button></div>
+    <div className="g-row g-health-top"><span className="g-av"><Img src="/media/av2.jpg"/></span><div><small>Welcome back 👋</small><b>Adam Brooks</b></div><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })}><Icon name="bell" size={15}/><em className="dot"/></button></div>
     <label className="g-search static"><Icon name="search" size={15}/><span>Search doctors, services…</span></label>
     <div className="g-specs">{specs.map(([ic, l]) => <button key={l} onClick={() => ctx.go(first(ctx, 'team', 'services', 'refill') || cfg.f[0])}><span><Icon name={ic} size={18}/></span><small>{l}</small></button>)}</div>
     {cfg.i === 'pharmacy' ? <button className="g-docard" onClick={() => ctx.go(has(ctx, 'refill'))}><div><em>⏱ Ready in 2 hours</em><small>Prescriptions</small><b>Request a refill in seconds</b><span>Collect in store or get it delivered</span></div><Img src={itemPic(cfg, 0)}/></button>
@@ -79,7 +79,7 @@ function PetsHome({ ctx }) {
   const { cfg, t } = ctx;
   const vet = cfg.i === 'vet';
   return <>
-    <div className="g-row-sb"><span className="g-row"><span className="g-av"><Img src="/media/av3.jpg"/></span><span><small>Hi, Justine</small><b className="g-h4">Good morning</b></span></span><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })}><Icon name="bell" size={15}/></button></div>
+    <div className="g-row-sb"><span className="g-row"><span className="g-av"><Img src="/media/av3.jpg"/></span><span><small>Hi, Jessica</small><b className="g-h4">Good morning</b></span></span><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })}><Icon name="bell" size={15}/></button></div>
     <div className="g-pet-hero"><div><h2>{vet ? 'Gentle care for every pet' : 'Find your furry favorite'}</h2><button onClick={() => primaryGo(ctx)}>{t.cta} <Icon name="arrowRight" size={13}/></button></div><span className="g-blob"/><Img src={heroImg(cfg)}/></div>
     <div className="g-bubbles">{[['🐶', 'Dog'], ['🐱', 'Cat'], ['🐦', 'Birds'], ['🐠', 'Fish'], ['🐰', 'Small']].map(([e, l], i) => <button key={l} className={i === 1 ? 'on' : ''} onClick={() => primaryGo(ctx)}><span>{e}</span><small>{l}</small></button>)}</div>
     {vet && <div className="g-card g-row g-appt"><span className="g-av"><Img src="/media/dog.jpg"/></span><div><small>NEXT VISIT</small><b>Annual check-up · Bailey</b><span className="g-meta">Thu, 10:30 · Dr. Emma Hart</span></div><button className="g-round ac" onClick={() => ctx.go(cfg.f[0])}><Icon name="arrowRight" size={14}/></button></div>}
@@ -109,7 +109,7 @@ function FitnessHome({ ctx }) {
   const [day, setDay] = useState(2);
   const go = first(ctx, 'workouts', 'schedule') || cfg.f[0];
   return <>
-    <div className="g-row-sb"><span className="g-row"><span className="g-av"><Img src="/media/coach.jpg"/></span><span><small>Welcome back</small><b className="g-h4">Jamshaid Saleem!</b></span></span><em className="g-pill solid">Pro member</em></div>
+    <div className="g-row-sb"><span className="g-row"><span className="g-av"><Img src="/media/coach.jpg"/></span><span><small>Welcome back</small><b className="g-h4">Alex Morgan!</b></span></span><em className="g-pill solid">Pro member</em></div>
     <div className="g-dial">{nextDays(5, -2).map((d, i) => <button key={i} className={day === i ? 'on' : ''} onClick={() => setDay(i)}>{d.getDate()}{i === 2 && <small>TODAY</small>}</button>)}</div>
     <button className="g-focus" onClick={() => ctx.go(go)}><Img src={heroImg(cfg)}/><div><small>{cfg.i === 'sports' ? 'Next session' : 'Today’s focus'}</small><b>{cfg.i === 'sports' ? t.items[0].n : 'Upper Body'}</b><em><Icon name="zap" size={12}/> {cfg.i === 'sports' ? t.items[0].m : '6 exercises · 45 min'}</em><span>Continue <i><Icon name="arrowRight" size={13}/></i></span></div></button>
     <div className="g-fitgrid"><div className="g-card tall"><div className="g-row-sb"><small>Calories</small><Icon name="flame" size={15}/></div><b className="g-big">362<small> kcal</small></b></div><div className="g-card"><div className="g-row-sb"><small>Active time</small><Icon name="clock" size={14}/></div><b>48<small> min</small></b></div><div className="g-card"><div className="g-row-sb"><small>Avg. HR</small><Icon name="activity" size={14}/></div><b>124<small> bpm</small></b></div></div>
@@ -140,7 +140,7 @@ function EducationHome({ ctx }) {
 function PropertyHome({ ctx }) {
   const { cfg, t } = ctx;
   if (cfg.i === 'propertymgmt') return <>
-    <div className="g-row-sb"><span className="g-row"><span className="g-av"><Img src="/media/av4.jpg"/></span><span><b className="g-h4">John Malik</b><small>Property manager</small></span></span><span className="g-row"><button className="g-round" onClick={() => ctx.go(has(ctx, 'request') || cfg.f[0])}><Icon name="plus" size={15}/></button><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })}><Icon name="bell" size={15}/></button></span></div>
+    <div className="g-row-sb"><span className="g-row"><span className="g-av"><Img src="/media/av4.jpg"/></span><span><b className="g-h4">Daniel Reed</b><small>Property manager</small></span></span><span className="g-row"><button className="g-round" onClick={() => ctx.go(has(ctx, 'request') || cfg.f[0])}><Icon name="plus" size={15}/></button><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })}><Icon name="bell" size={15}/></button></span></div>
     <b className="g-h3">Property summary</b>
     <div className="g-statgrid">{[['building', 'Properties', '02'], ['home', 'Occupied', '140', '/150'], ['wallet', 'Rent collected', '120', '/140'], ['wrench', 'Maint. request', '05']].map(([ic, l, v, s]) => <button key={l} className="g-card g-stat2" onClick={() => ctx.go(cfg.f[0])}><span><Icon name={ic} size={15}/></span><small>{l}</small><b>{v}<em>{s}</em></b></button>)}</div>
     <div className="g-card"><div className="g-row-sb"><b>Occupancy rates</b><small>Monthly ⌄</small></div><Bars values={[70, 85, 60, 92, 74, 88]} labels={['Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul']} color="var(--ac)"/></div>
