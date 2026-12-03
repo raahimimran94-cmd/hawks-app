@@ -1,4 +1,4 @@
-# Hawk Horizon Digital
+# Hawk Horizon Apps
 
 A website and no-code app builder for small businesses. Visitors answer a few questions on `/build` and watch an installable mobile app being built live for their business (50 industries, 12 design families). Every visitor, email and phone number is captured for the admin team.
 

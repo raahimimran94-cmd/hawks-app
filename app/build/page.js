@@ -8,7 +8,7 @@ import '../app/generated.css';
 import BuildIntro from './intro';
 import BuildFlow from './flow';
 
-export const metadata = { title: 'Build your app | Hawk Horizon Digital', description: 'Answer a few questions and watch your business app being built live. Free, no code.' };
+export const metadata = { title: 'Build your app | Hawk Horizon Apps', description: 'Answer a few questions and watch your business app being built live. Free, no code.' };
 
 export default async function Build({ searchParams }) {
   const { idea, category } = await searchParams;

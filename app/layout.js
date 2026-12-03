@@ -4,7 +4,7 @@ import './style.css';
 import { siteOrigin } from '../lib/site-url';
 export const metadata = {
   metadataBase: new URL(siteOrigin()),
-  title: 'Hawk Horizon Digital | Build your app',
+  title: 'Hawk Horizon Apps | Build your app',
   description: 'Describe your business and get a free, interactive mobile app you can install.',
 };
 export default function Layout({ children }) {

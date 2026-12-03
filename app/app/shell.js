@@ -56,7 +56,7 @@ export default function Shell({ cfg: initial, code: initialCode }) {
       </div>}
     </div>
     <div className="sh-desk">
-      <header className="sh-top"><a href="/"><img src="/brand/logo-dark.png" alt="Hawk Horizon Digital"/></a><div><a className="sh-ghost" href="/#contact">Talk to an expert</a><a className="sh-new" href="/chat">Build another app</a></div></header>
+      <header className="sh-top"><a href="/"><img src="/brand/logo-dark.png" alt="Hawk Horizon Apps"/></a><div><a className="sh-ghost" href="/#contact">Talk to an expert</a><a className="sh-new" href="/chat">Build another app</a></div></header>
       <main className="sh-main">
         <section className="sh-info">
           <p className="sh-kicker"><Icon name="sparkles" size={14}/> YOUR APP IS READY</p>

@@ -1,7 +1,7 @@
 // All editable landing-page copy and business details live here.
 export const brand = {
   name: 'Hawk Horizon',
-  legal: 'Hawk Horizon Digital',
+  legal: 'Hawk Horizon Apps',
   phoneLabel: 'Talk to an App Expert',
   phone: '000-0000-000', // TODO: replace with your real support number
   phoneHref: 'tel:+10000000000',
