@@ -12,13 +12,14 @@ export const brand = {
   socials: [['Facebook', 'facebook', 'https://www.facebook.com/HawkHorizonDigital/'], ['Instagram', 'instagram', 'https://www.instagram.com/hawkhorizon.digital/']],
 };
 
+// [label, icon, example sentence]
 export const heroExamples = [
-  ['Dental clinic', 'I want an app for my dental clinic where patients can book check-ups and get reminders'],
-  ['Coffee shop', 'I want an app for my coffee shop where customers order ahead and collect loyalty stamps'],
-  ['Yoga studio', 'I want an app for my yoga studio where members book classes and buy passes'],
-  ['Salon', 'I want an app for my hair salon where clients book appointments with their stylist'],
-  ['Tutoring', 'I want an app for my tutoring business where parents book lessons and track progress'],
-  ['Estate agency', 'I want an app for my estate agency where buyers browse listings and book viewings'],
+  ['Dental clinic', 'tooth', 'I want an app for my dental clinic where patients can book check-ups and get reminders'],
+  ['Coffee shop', 'mug', 'I want an app for my coffee shop where customers order ahead and collect loyalty stamps'],
+  ['Yoga studio', 'spa', 'I want an app for my yoga studio where members book classes and buy passes'],
+  ['Salon', 'scissors', 'I want an app for my hair salon where clients book appointments with their stylist'],
+  ['Tutoring', 'grad', 'I want an app for my tutoring business where parents book lessons and track progress'],
+  ['Estate agency', 'home', 'I want an app for my estate agency where buyers browse listings and book viewings'],
 ];
 export const heroPlaceholders = [
   'I want an app for a mobile car wash where customers choose a package and book a slot',
