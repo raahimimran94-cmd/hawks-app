@@ -25,8 +25,7 @@ export default function BuildIntro() {
       <p className="hi-hello">Hi, I’m Hawk, your app builder.</p>
       <h1>Your business app, <span>built while you watch.</span></h1>
       <div className="hi-track" style={{ '--n': Math.max(0, phase) }}>
-        <i className="hi-line"/>
-        {steps.map(([icon, title, sub], n) => <div key={title} className={'hi-step' + (phase >= n ? ' on' : '')}>
+        {steps.map(([icon, title, sub], n) => <div key={title} className={'hi-step' + (phase >= n ? ' on' : '') + (phase > n ? ' next' : '')}>
           <span><Icon name={icon} size={20}/></span><b>{title}</b><small>{sub}</small>
         </div>)}
       </div>

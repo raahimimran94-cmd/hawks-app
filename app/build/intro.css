@@ -9,8 +9,12 @@
 .hi h1 span{color:#0b73b9}
 @keyframes hiUp{from{opacity:0;transform:translateY(12px)}}
 .hi-track{--n:0;position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.hi-line{position:absolute;top:26px;left:16.6%;right:16.6%;height:2px;background:#e5e7eb;border-radius:2px}
-.hi-line::after{content:"";position:absolute;inset:0;background:#0b73b9;border-radius:2px;transform-origin:left;transform:scaleX(calc(var(--n) / 2));transition:transform .7s cubic-bezier(.22,.8,.2,1)}
+.hi-track{--gap:20px}
+/* Connector from each step's icon to the next one; the last step has none. */
+.hi-step:not(:last-child)::before,.hi-step:not(:last-child)::after{content:"";position:absolute;top:26px;left:calc(50% + 35px);width:calc(100% + var(--gap) - 70px);height:2px;border-radius:2px;background:#e5e7eb}
+.hi-step:not(:last-child)::after{background:#0b73b9;transform-origin:left;transform:scaleX(0);transition:transform .7s cubic-bezier(.22,.8,.2,1)}
+.hi-step.next::after{transform:scaleX(1)}
+.hi-step:not(:last-child)::before{opacity:1}
 .hi-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:.35;transition:opacity .5s}
 .hi-step.on{opacity:1}
 .hi-step span{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:#fff;border:1px solid #e5e7eb;color:#94a3b8;margin-bottom:8px;transition:all .5s}
@@ -24,7 +28,7 @@
 @media (max-width:640px){
   .hi h1{margin-bottom:30px}
   .hi-track{grid-template-columns:1fr;gap:14px;max-width:340px;margin:0 auto}
-  .hi-line{display:none}
+  .hi-step::before,.hi-step::after{display:none}
   .hi-step{flex-direction:row;text-align:left;align-items:center;gap:14px;flex-wrap:wrap}
   .hi-step span{margin:0;width:46px;height:46px;flex:none}
   .hi-step b{flex:1;font-size:14.5px}
