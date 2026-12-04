@@ -8,7 +8,7 @@ import '@fontsource/poppins/800.css';
 import './home/home.css';
 import './app/generated.css';
 import Icon from './home/icons';
-import { GROUPS, INDUSTRIES } from '../lib/templates';
+import { GROUPS, INDUSTRIES, INDUSTRY_META } from '../lib/templates';
 import { SiteHeader, HeroForm, Reveal, FadeIn, Faq, ContactForm, Explorer, AppRail, HeroPhone, HowItWorks, BookingTile, LeadsTile, BrandTile } from './home/interactive';
 import { brand, stats, services, faqs, footerColumns } from './home/content';
 
@@ -19,10 +19,10 @@ export const metadata = {
 export const viewport = { themeColor: '#04070f' };
 
 const JOURNEY = [
-  ['Free', 'Your interactive app', 'Built in minutes from your answers. Tap every screen, share the link, install it.'],
-  ['Week 1', 'Product workshop', 'Our product and UI/UX team refine the flows around your real customers.'],
-  ['Weeks 2–6', 'Engineering', 'Backend, admin panel, payments, notifications and the integrations you need.'],
-  ['Launch', 'App Store & Google Play', 'Store listings, review and release. Then ongoing support as you grow.'],
+  ['wand', 'Free', 'Your interactive app', 'Built in minutes from your answers. Tap every screen, share the link, install it.'],
+  ['users', 'Week 1', 'Product workshop', 'Our product and UI/UX team refine the flows around your real customers.'],
+  ['code', 'Weeks 2–6', 'Engineering', 'Backend, admin panel, payments, notifications and the integrations you need.'],
+  ['rocket', 'Launch', 'App Store & Google Play', 'Store listings, review and release. Then ongoing support as you grow.'],
 ];
 const NUMBERS = [
   [stats.speed[0], 'From one sentence to an app on your phone'],
@@ -61,7 +61,7 @@ export default function Home() {
       </section>
 
       {/* INDUSTRY TICKER */}
-      <section className="hx-marquee" aria-label="Industries we build for"><div className="hx-track">{[0, 1].flatMap(k => ticker.map((key, i) => <a href={'/build?category=' + key} key={k + key} aria-hidden={k > 0} tabIndex={k > 0 ? -1 : undefined}><i className={'shape s' + (i % 3)}/>{INDUSTRIES[key].label}</a>))}</div></section>
+      <section className="hx-marquee" aria-label="Industries we build for"><div className="hx-track">{[0, 1].flatMap(k => ticker.map(key => <a href={'/build?category=' + key} key={k + key} aria-hidden={k > 0} tabIndex={k > 0 ? -1 : undefined}><span className="hx-tk-ico"><Icon name={INDUSTRY_META[key].icon} size={20}/></span>{INDUSTRIES[key].label}</a>))}</div></section>
 
       {/* HOW IT WORKS */}
       <section className="hx-howsec" id="how">
@@ -126,11 +126,13 @@ export default function Home() {
             <Reveal lines={['Start with a free app.', 'Launch with a real team.']} step={14}/>
             <FadeIn as="p">{brand.name} is backed by product designers and engineers. When your app is ready for real customers, we build the production version with you.</FadeIn>
           </div>
-          <FadeIn as="ol" className="hx-journey">{JOURNEY.map(([when, title, copy]) => <li key={title}><i/><small>{when}</small><b>{title}</b><p>{copy}</p></li>)}</FadeIn>
-          <div className="hx-prod-grid">
-            <FadeIn className="hx-prod-services">{services.map(([icon, t, c]) => <div key={t}><span><Icon name={icon} size={18}/></span><div><b>{t}</b><p>{c}</p></div></div>)}</FadeIn>
-            <FadeIn className="hx-prod-cta" delay={120}><p>You don&apos;t start development with an idea. You start with an app you&apos;ve already seen, used and validated.</p><a href="#contact">Speak to an App Engineer <Icon name="arrowRight" size={15}/></a></FadeIn>
-          </div>
+          <FadeIn as="ol" className="hx-journey">{JOURNEY.map(([icon, when, title, copy], n) => <li key={title}>
+            <div className="hx-jr-top"><span className="hx-jr-ico"><Icon name={icon} size={18}/></span><em>0{n + 1}</em></div>
+            <small>{when}</small><b>{title}</b><p>{copy}</p>
+          </li>)}</FadeIn>
+          <div className="hx-prod-sub"><p>What our team builds</p></div>
+          <FadeIn className="hx-prod-services">{services.map(([icon, t, c]) => <div key={t}><span><Icon name={icon} size={18}/></span><b>{t}</b><p>{c}</p></div>)}</FadeIn>
+          <FadeIn className="hx-prod-cta" delay={120}><p>You don&apos;t start development with an idea. You start with an app you&apos;ve already seen, used and validated.</p><a href="#contact">Speak to an App Engineer <Icon name="arrowRight" size={15}/></a></FadeIn>
         </div>
       </section>
 
@@ -180,12 +182,12 @@ export default function Home() {
           </div>
           <div className="hx-foot2-cols">
             {footerColumns.map(([h, links]) => <div key={h}><p>{h}</p><ul>{links.map(([t, href]) => <li key={t}><a href={href}>{t}</a></li>)}</ul></div>)}
-            <div><p>Contact</p><ul><li><a href={brand.phoneHref}>{brand.phone}</a></li><li><a href={'mailto:' + brand.email}>{brand.email}</a></li><li className="muted">{brand.city}</li></ul></div>
+            <div><p>Contact</p><ul><li><a href={brand.phoneHref}>{brand.phone}</a></li><li><a href={'mailto:' + brand.email}>{brand.email}</a></li><li className="muted">{brand.address}</li></ul></div>
           </div>
         </div>
         <div className="hx-foot2-bottom">
           <p>© {new Date().getFullYear()} {brand.legal}. All rights reserved.</p>
-          <nav>{brand.socials.map(([t, href]) => <a key={t} href={href} target="_blank" rel="noreferrer">{t}</a>)}<Link href="/login">Admin login</Link></nav>
+          <nav className="hx-socials">{brand.socials.map(([t, icon, href]) => <a key={t} href={href} target="_blank" rel="noreferrer" aria-label={t}><Icon name={icon} size={16}/><span>{t}</span></a>)}</nav>
         </div>
       </div>
       <div className="hx-foot2-word" aria-hidden="true">HAWK HORIZON</div>

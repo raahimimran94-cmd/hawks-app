@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Icon from './icons';
 import { brand, heroExamples, heroPlaceholders } from './content';
 import { AppPhone } from './phones';
-import { FEATURES, GROUPS, INDUSTRIES, featureLabel } from '../../lib/templates';
+import { FEATURES, GROUPS, INDUSTRIES, INDUSTRY_META, featureLabel } from '../../lib/templates';
 
 export function Logo({ className = '', light = false }) {
   return <img className={'hx-logo ' + className} src={light ? '/brand/logo-white.png' : '/brand/logo-dark.png'} alt={brand.name} width="640" height="152"/>;
@@ -262,24 +262,89 @@ export function useSlideStrip() {
   return [ref, cls];
 }
 
-/* Industry configurator: sector tabs, then three columns (businesses · live app · what's inside). */
+/* Industry configurator: sector tabs, then three columns (businesses · live app · what's inside).
+   On desktop/laptop it is a sticky scroll section: scrolling down steps through the sectors. */
+const PHONE_H = 566;
 export function Explorer() {
   const [group, setGroup] = useState(0);
   const [key, setKey] = useState(GROUPS[0][1][0]);
+  const [sticky, setSticky] = useState(false);
+  const [dims, setDims] = useState({ step: 0, top: 96, scale: 1, h: null });
+  const outer = useRef(null);
+  const lock = useRef(0);
+  const groupRef = useRef(0);
   const t = INDUSTRIES[key];
   const [tabsRef, tabsCls] = useSlideStrip();
-  const pickGroup = (i, e) => { setGroup(i); setKey(GROUPS[i][1][0]); e?.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); };
-  return <div className="hx-cfg">
-    <div className="hx-cfg-tabs-wrap"><div ref={tabsRef} className={'hx-cfg-tabs ' + tabsCls} role="tablist" aria-label="Sectors">{GROUPS.map(([g], i) => <button key={g} role="tab" aria-selected={group === i} className={group === i ? 'on' : ''} onClick={e => pickGroup(i, e)}>{g}</button>)}</div></div>
+
+  const apply = i => {
+    if (i === groupRef.current) return;
+    groupRef.current = i;
+    setGroup(i); setKey(GROUPS[i][1][0]);
+    const el = tabsRef.current, tab = el?.children[i];
+    if (tab) el.scrollTo({ left: tab.offsetLeft - el.clientWidth / 2 + tab.offsetWidth / 2, behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    const mq = matchMedia('(min-width: 1024px) and (min-height: 700px)');
+    const measure = () => {
+      const on = mq.matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setSticky(on);
+      if (!on) { setDims(d => ({ ...d, h: null, scale: 1 })); return; }
+      const vh = innerHeight, step = Math.round(vh * 0.6);
+      const avail = vh - 96 - 40 - 120;
+      const scale = Math.max(0.72, Math.min(1, avail / PHONE_H));
+      const panel = 120 + PHONE_H * scale;
+      const top = Math.max(84, Math.round((vh - panel) / 2) + 20);
+      setDims({ step, top, scale, h: panel + step * (GROUPS.length - 1) + 40 });
+    };
+    measure();
+    addEventListener('resize', measure);
+    mq.addEventListener?.('change', measure);
+    return () => { removeEventListener('resize', measure); mq.removeEventListener?.('change', measure); };
+  }, []);
+
+  useEffect(() => {
+    if (!sticky) return;
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        if (Date.now() < lock.current || !outer.current) return;
+        const passed = dims.top - outer.current.getBoundingClientRect().top;
+        const i = Math.max(0, Math.min(GROUPS.length - 1, Math.floor((passed + dims.step * 0.5) / dims.step)));
+        apply(i);
+      });
+    };
+    onScroll();
+    addEventListener('scroll', onScroll, { passive: true });
+    return () => { removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
+  }, [sticky, dims]);
+
+  const pickGroup = (i, e) => {
+    if (sticky && outer.current) {
+      lock.current = Date.now() + 1200;
+      const y = outer.current.getBoundingClientRect().top + scrollY - dims.top + i * dims.step;
+      apply(i);
+      window.scrollTo({ top: y, behavior: 'smooth' });
+      return;
+    }
+    groupRef.current = i; setGroup(i); setKey(GROUPS[i][1][0]);
+    e?.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  };
+
+  const panel = <div className={'hx-cfg' + (sticky ? ' is-sticky' : '')} style={sticky ? { top: dims.top, '--s': dims.scale } : undefined}>
+    <div className="hx-cfg-tabs-wrap"><div ref={tabsRef} className={'hx-cfg-tabs ' + tabsCls} role="tablist" aria-label="Sectors">{GROUPS.map(([g, keys], i) => <button key={g} role="tab" aria-selected={group === i} className={group === i ? 'on' : ''} onClick={e => pickGroup(i, e)}><Icon name={INDUSTRY_META[keys[0]].icon} size={14}/>{g}</button>)}</div>
+      {sticky && <div className="hx-cfg-progress"><i style={{ width: ((group + 1) / GROUPS.length) * 100 + '%' }}/></div>}</div>
     <div className="hx-cfg-grid">
       <div className="hx-cfg-list" role="listbox" aria-label="Businesses">
         <p className="hx-cfg-h">Businesses</p>
         {GROUPS[group][1].map(k => <button key={k} role="option" aria-selected={k === key} className={k === key ? 'on' : ''} onClick={() => setKey(k)}>
-          <span className="hx-cfg-ico" style={{ '--c': INDUSTRIES[k].color }}>{INDUSTRIES[k].label[0]}</span>
+          <span className="hx-cfg-ico" style={{ '--c': INDUSTRIES[k].color }}><Icon name={INDUSTRY_META[k].icon} size={17}/></span>
           <span><b>{INDUSTRIES[k].label}</b><small>{INDUSTRIES[k].f.length} screens</small></span><Icon name="chevronRight" size={16}/>
         </button>)}
       </div>
-      <div className="hx-cfg-stage"><div className="hx-cfg-glow" style={{ background: t.color }}/><AppPhone industry={key}/></div>
+      <div className="hx-cfg-stage" style={sticky ? { height: PHONE_H * dims.scale + 6 } : undefined}><div className="hx-cfg-glow" style={{ background: t.color }}/><div className="hx-cfg-phone"><AppPhone industry={key}/></div></div>
       <div className="hx-cfg-info" key={key}>
         <p className="hx-cfg-h">What&apos;s inside</p>
         <h3>{t.name}</h3>
@@ -289,6 +354,7 @@ export function Explorer() {
       </div>
     </div>
   </div>;
+  return sticky ? <div ref={outer} className="hx-cfg-outer" style={{ height: dims.h }}>{panel}</div> : <div ref={outer}>{panel}</div>;
 }
 
 /* App gallery: as the page scrolls, the row of real apps glides sideways (desktop & tablet).
@@ -352,10 +418,10 @@ export function HeroPhone() {
   const t = INDUSTRIES[key];
   return <div className="hx-hp" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
     <div className="hx-hp-phone" key={key}><AppPhone industry={key} eager/></div>
-    <div className="hx-glass hx-hp-chat" key={'c' + key}><small>You</small><p>{said}</p></div>
-    <div className="hx-glass hx-hp-log" key={'l' + key}><small>{t.label} · building</small>
-      {t.f.slice(0, 3).map((f, n) => <span key={f} style={{ animationDelay: 0.35 + n * 0.35 + 's' }}><Icon name="check" size={13}/>{featureLabel(key, f)}</span>)}</div>
-    <div className="hx-glass hx-hp-color" key={'b' + key}><i style={{ background: t.color }}/><span><small>Brand colour</small><b>{t.color.toUpperCase()}</b></span></div>
+    <div className="hx-glass hx-hp-chat" key={'c' + key}><header><span className="hx-chip"><Icon name="chat" size={14}/></span><small>You said</small></header><p>{said}</p></div>
+    <div className="hx-glass hx-hp-log" key={'l' + key}><header><span className="hx-chip"><Icon name={INDUSTRY_META[key].icon} size={14}/></span><small>{t.label}</small></header>
+      <ul>{t.f.slice(0, 3).map((f, n) => <li key={f} style={{ animationDelay: 0.35 + n * 0.35 + 's' }}><Icon name="check" size={12}/>{featureLabel(key, f)}</li>)}</ul></div>
+    <div className="hx-glass hx-hp-color" key={'b' + key}><header><span className="hx-chip"><Icon name="palette" size={14}/></span><small>Brand colour</small></header><div className="hx-hp-sw"><i style={{ background: t.color }}/><b>{t.color.toUpperCase()}</b></div></div>
     <div className="hx-hp-dots">{HERO_APPS.map(([k], n) => <button key={k} aria-label={INDUSTRIES[k].label} className={n === i ? 'on' : ''} onClick={() => setI(n)}/>)}</div>
   </div>;
 }
@@ -366,6 +432,7 @@ const HOW = [
   ['02', 'Watch it build, live', 'The screen splits. You keep chatting on the left while your app puts itself together on the right.'],
   ['03', 'Install it in one tap', 'Scan the code, add it to your home screen, share the link. When you want the real thing, we build it with you.'],
 ];
+const HOW_ICONS = ['chat', 'wand', 'qr'];
 export function HowItWorks() {
   const [step, setStep] = useState(0);
   const [tick, setTick] = useState(0);
@@ -378,22 +445,22 @@ export function HowItWorks() {
   }, []);
   useEffect(() => {
     if (!on) return;
-    const id = setInterval(() => setTick(v => v + 1), 60);
+    const id = setInterval(() => setTick(v => v + 1), 120);
     return () => clearInterval(id);
   }, [on]);
   useEffect(() => { if (tick >= 100) { setTick(0); setStep(s => (s + 1) % 3); } }, [tick]);
   const pick = n => { setStep(n); setTick(0); };
   return <div className="hx-how" ref={ref}>
     <ol className="hx-how-steps">{HOW.map(([n, h, p], k) => <li key={n} className={k === step ? 'on' : ''}><button onClick={() => pick(k)}>
-      <span className="hx-num">{n}</span><b>{h}</b><p>{p}</p><i><em style={{ width: (k === step ? tick : k < step ? 100 : 0) + '%' }}/></i></button></li>)}</ol>
+      <span className="hx-how-top"><span className="hx-how-ico"><Icon name={HOW_ICONS[k]} size={16}/></span><span className="hx-num">{n}</span></span><b>{h}</b><p>{p}</p><i><em style={{ width: (k === step ? tick : k < step ? 100 : 0) + '%' }}/></i></button></li>)}</ol>
     <div className="hx-win">
       <div className="hx-win-bar"><span/><span/><span/><p>hawkhorizon.app/build</p></div>
       <div className={'hx-win-body s' + step}>
         <div className="hx-win-chat">
           <p className="bot">What kind of business is it?</p>
-          <p className="me">💪 Gym &amp; Fitness</p>
+          <p className="me"><Icon name={INDUSTRY_META.gym.icon} size={13}/> Gym &amp; Fitness</p>
           {step >= 1 && <><p className="bot">What should customers be able to do?</p><p className="me">Classes, memberships, workouts</p></>}
-          {step >= 2 && <p className="bot">🎉 Iron &amp; Oak Fitness is ready.</p>}
+          {step >= 2 && <p className="bot ok"><Icon name="checkCircle" size={13}/> Iron &amp; Oak Fitness is ready.</p>}
           <div className="hx-win-input">Type a message…</div>
         </div>
         <div className="hx-win-app">
