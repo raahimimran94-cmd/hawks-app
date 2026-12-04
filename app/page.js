@@ -61,7 +61,7 @@ export default function Home() {
       </section>
 
       {/* INDUSTRY TICKER */}
-      <section className="hx-marquee" aria-label="Industries we build for"><div className="hx-track">{[0, 1].flatMap(k => ticker.map(key => <a href={'/build?category=' + key} key={k + key} aria-hidden={k > 0} tabIndex={k > 0 ? -1 : undefined}><span className="hx-tk-ico"><Icon name={INDUSTRY_META[key].icon} size={20}/></span>{INDUSTRIES[key].label}</a>))}</div></section>
+      <section className="hx-marquee" aria-label="Industries we build for"><div className="hx-track" style={{ '--n': ticker.length }}>{[0, 1].flatMap(k => ticker.map(key => <a href={'/build?category=' + key} key={k + key} aria-hidden={k > 0} tabIndex={k > 0 ? -1 : undefined}><span className="hx-tk-ico"><Icon name={INDUSTRY_META[key].icon} size={20}/></span>{INDUSTRIES[key].label}</a>))}</div></section>
 
       {/* HOW IT WORKS */}
       <section className="hx-howsec" id="how">

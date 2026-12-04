@@ -149,7 +149,7 @@ export function HeroForm() {
       </div>
     </form>
     <div className="hx-tryrow"><p>Just explain your idea, try an example</p>
-      <div>{heroExamples.map(([label, text]) => <button key={label} type="button" onClick={() => setIdea(text)}>{label}</button>)}</div>
+      <div>{heroExamples.map(([label, icon, text]) => <button key={label} type="button" className={idea === text ? 'on' : ''} onClick={() => setIdea(text)}><Icon name={icon} size={13}/>{label}</button>)}</div>
     </div>
   </>;
 }
@@ -334,22 +334,23 @@ export function Explorer() {
   };
 
   const panel = <div className={'hx-cfg' + (sticky ? ' is-sticky' : '')} style={sticky ? { top: dims.top, '--s': dims.scale } : undefined}>
-    <div className="hx-cfg-tabs-wrap"><div ref={tabsRef} className={'hx-cfg-tabs ' + tabsCls} role="tablist" aria-label="Sectors">{GROUPS.map(([g, keys], i) => <button key={g} role="tab" aria-selected={group === i} className={group === i ? 'on' : ''} onClick={e => pickGroup(i, e)}><Icon name={INDUSTRY_META[keys[0]].icon} size={14}/>{g}</button>)}</div>
-      {sticky && <div className="hx-cfg-progress"><i style={{ width: ((group + 1) / GROUPS.length) * 100 + '%' }}/></div>}</div>
+    <div className="hx-cfg-tabs-wrap"><div ref={tabsRef} className={'hx-cfg-tabs ' + tabsCls} role="tablist" aria-label="Sectors">{GROUPS.map(([g, keys], i) => <button key={g} role="tab" aria-selected={group === i} className={group === i ? 'on' : ''} onClick={e => pickGroup(i, e)}>{g}</button>)}</div>
+      <div className="hx-cfg-progress"><i style={{ width: ((group + 1) / GROUPS.length) * 100 + '%' }}/></div></div>
     <div className="hx-cfg-grid">
       <div className="hx-cfg-list" role="listbox" aria-label="Businesses">
-        <p className="hx-cfg-h">Businesses</p>
-        {GROUPS[group][1].map(k => <button key={k} role="option" aria-selected={k === key} className={k === key ? 'on' : ''} onClick={() => setKey(k)}>
-          <span className="hx-cfg-ico" style={{ '--c': INDUSTRIES[k].color }}><Icon name={INDUSTRY_META[k].icon} size={17}/></span>
-          <span><b>{INDUSTRIES[k].label}</b><small>{INDUSTRIES[k].f.length} screens</small></span><Icon name="chevronRight" size={16}/>
+        <p className="hx-cfg-h"><span>{String(group + 1).padStart(2, '0')}</span>{GROUPS[group][0]}</p>
+        {GROUPS[group][1].map(k => <button key={k} role="option" aria-selected={k === key} className={k === key ? 'on' : ''} style={{ '--c': INDUSTRIES[k].color }} onClick={() => setKey(k)}>
+          <span className="hx-cfg-ico"><Icon name={INDUSTRY_META[k].icon} size={15}/></span>
+          <b>{INDUSTRIES[k].label}</b><small>{INDUSTRIES[k].f.length} screens</small>
         </button>)}
       </div>
-      <div className="hx-cfg-stage" style={sticky ? { height: PHONE_H * dims.scale + 6 } : undefined}><div className="hx-cfg-glow" style={{ background: t.color }}/><div className="hx-cfg-phone"><AppPhone industry={key}/></div></div>
+      <div className="hx-cfg-stage" style={sticky ? { height: PHONE_H * dims.scale + 6 } : undefined}><div className="hx-cfg-phone"><AppPhone industry={key}/></div></div>
       <div className="hx-cfg-info" key={key}>
-        <p className="hx-cfg-h">What&apos;s inside</p>
+        <p className="hx-cfg-h">Sample app · {t.label}</p>
         <h3>{t.name}</h3>
         <p className="hx-cfg-tag">{t.tagline}.</p>
-        <ul>{t.f.map(f => <li key={f}><span><Icon name={FEATURES[f].icon} size={15}/></span>{featureLabel(key, f)}</li>)}</ul>
+        <p className="hx-cfg-sub">{t.f.length} screens included</p>
+        <ul>{t.f.map(f => <li key={f}><Icon name={FEATURES[f].icon} size={13}/>{featureLabel(key, f)}</li>)}</ul>
         <Link className="hx-btn-dark" href={'/build?category=' + key}>Build this app <Icon name="arrowRight" size={15}/></Link>
       </div>
     </div>

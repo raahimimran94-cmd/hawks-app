@@ -5,6 +5,7 @@ import QRCode from 'qrcode';
 import Icon from '../home/icons';
 import GeneratedApp from '../app/generated';
 import { Preloader, contrastWhite, shades, paletteMoods } from './parts';
+import { brand } from '../home/content';
 import {
   ARCHETYPES, COLORS, DISCOVERY, FEATURES, GROUPS, INDUSTRIES, INTENTS, POPULAR, STYLES,
   encodeApp, featureLabel, inferIndustry, meta, normalizeApp, recommended, resolveIndustry,
@@ -37,7 +38,7 @@ const colorName = c => (COLORS.find(([x]) => x.toLowerCase() === (c || '').toLow
 const list = arr => arr.length < 2 ? arr.join('') : arr.slice(0, -1).join(', ') + ' and ' + arr.at(-1);
 
 // The conversation so far, rebuilt from the answers (so a reload restores it exactly).
-function transcript(s) {
+function transcript(s, smsOn = true) {
   const a = s.a, ind = resolveIndustry(a.industry), t = INDUSTRIES[ind], m = meta(ind);
   const at = k => idx(s.step) >= idx(k);
   const out = [{ kind: 'bot', text: 'Hi, I’m Hawk 👋 Tell me about your business and I’ll build an interactive mobile app you can install and try on your phone, in about three minutes.' }];
@@ -98,7 +99,7 @@ function transcript(s) {
     bot((a.first ? a.first + ', ' : '') + 'I have everything I need. Everything checks out, let’s build your app 🚀');
   }
   if (at('phone')) {
-    bot('🎉 **' + a.business + '** is built and ready.\nWhat’s the best mobile number for you? I’ll text you a code to verify it, then you can install the app on iPhone or Android.');
+    bot('🎉 **' + a.business + '** is built and ready.\nWhat’s the best mobile number for you? ' + (smsOn ? 'I’ll text you a code to verify it, then you can install the app on iPhone or Android.' : 'Then you can install the app on iPhone or Android.'));
   }
   if (after(s, 'phone')) me(a.phone);
   if (s.sms && at('verify')) bot('Code sent 📲 Enter the 6-digit code I just texted to ' + a.phone + '.');
@@ -145,6 +146,34 @@ function Beats({ items, live, onDone }) {
   </div>;
 }
 
+// Shown beside the finished app: one tap to call our team, or ask them to call back.
+function EngineerCard({ a, compact }) {
+  const [state, setState] = useState('');
+  async function callback() {
+    setState('sending');
+    try {
+      const name = ((a.first || 'Callback') + (a.business ? ' · ' + a.business : '') + ' (callback request)').slice(0, 120);
+      const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, phone: a.phone || '', email: a.email || '' }) });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.message);
+      setState('sent');
+    } catch { setState('error'); }
+  }
+  return <div className={'bd-eng' + (compact ? ' compact' : '')}>
+    <div className="bd-eng-top">
+      <div className="bd-eng-avs">{['av1', 'av3', 'av2'].map(x => <img key={x} src={'/media/' + x + '.jpg'} alt=""/>)}</div>
+      <p><span className="bd-eng-on"/>App engineers online</p>
+    </div>
+    <b>Want this built for real?</b>
+    <small>Talk it through with an engineer: backend, payments, App Store launch. Free, no obligation.</small>
+    <a className="bd-eng-call" href={brand.phoneHref}><Icon name="phoneCall" size={13}/> Call {brand.phone}</a>
+    {state === 'sent' ? <p className="bd-eng-ok"><Icon name="checkCircle" size={13}/> Thanks{a.first ? ', ' + a.first : ''}. We’ll call {a.phone || 'you'} shortly.</p>
+      : a.email ? <button className="bd-eng-cb" disabled={state === 'sending'} onClick={callback}>{state === 'sending' ? 'Sending…' : 'Request a call back'}</button>
+      : <a className="bd-eng-cb" href="/#contact">Request a call back</a>}
+    {state === 'error' && <p className="bd-eng-err">Couldn’t send that. Please call us instead.</p>}
+  </div>;
+}
+
 function buildLog(s, build) {
   const a = s.a, ind = resolveIndustry(a.industry), t = INDUSTRIES[ind];
   if (!a.industry) return [];
@@ -180,6 +209,7 @@ export default function BuildFlow({ seed }) {
   const [qr, setQr] = useState('');
   const [pre, setPre] = useState(0);
   const [started, setStarted] = useState(false);
+  const [smsOn, setSmsOn] = useState(true);
   const col = useRef(null);
   const stick = useRef(true);
 
@@ -223,7 +253,9 @@ export default function BuildFlow({ seed }) {
     return () => clearInterval(id);
   }, [s?.id]);
 
-  const messages = useMemo(() => s ? transcript(s) : [], [s]);
+  const messages = useMemo(() => s ? transcript(s, smsOn) : [], [s, smsOn]);
+  // SMS codes only go out when Twilio is configured on the server; otherwise the code step is skipped.
+  useEffect(() => { fetch('/api/verify').then(r => r.json()).then(o => setSmsOn(Boolean(o.enabled))).catch(() => {}); }, []);
   const next = () => setShown(n => n + 1);
   // 'me' messages appear instantly; bot text and checklists animate and then advance.
   useEffect(() => { if (started && shown < messages.length && messages[shown].kind === 'me') next(); }, [shown, messages, started]);
@@ -408,8 +440,8 @@ export default function BuildFlow({ seed }) {
     if (s.step === 'phone') card = <form className="ch-card" onSubmit={sendCode}>
       {head('Get your install link')}
       <div className="ch-input big ch-tel"><select value={dial} onChange={e => setDial(e.target.value)} aria-label="Country code">{DIAL.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select><input autoFocus type="tel" inputMode="tel" value={input} onChange={e => { setInput(e.target.value); setError(''); }} placeholder="Mobile number" autoComplete="tel-national" maxLength={20}/></div>
-      <button className="ch-primary" disabled={!input.trim() || busy}>{busy ? 'Sending code…' : 'Send my code'} <Icon name="plane2" size={14}/></button>
-      <p className="ch-lock"><Icon name="lock" size={11}/> We’ll text a 6-digit code to verify it’s you. Your number stays private.</p></form>;
+      <button className="ch-primary" disabled={!input.trim() || busy}>{busy ? (smsOn ? 'Sending code…' : 'Saving…') : smsOn ? 'Send my code' : 'Continue'} <Icon name={smsOn ? 'plane2' : 'arrowRight'} size={14}/></button>
+      <p className="ch-lock"><Icon name="lock" size={11}/> {smsOn ? 'We’ll text a 6-digit code to verify it’s you.' : 'We only use it to help you with your app.'} Your number stays private.</p></form>;
     if (s.step === 'verify') card = <form className="ch-card" onSubmit={checkCode}>
       {head('Verify your number', 'Sent to ' + a.phone)}
       <label className="ch-code">{Array.from({ length: 6 }, (_, i) => <span key={i} className={i === code.length ? 'cur' : ''}>{code[i] || ''}</span>)}
@@ -421,7 +453,8 @@ export default function BuildFlow({ seed }) {
       <h2>{a.business} is live</h2>
       <p>Your interactive app is built{a.first ? ', ' + a.first : ''}. Tap through every screen, then install it on your phone.</p>
       <div className="ch-done-btns"><Link className="ch-primary" href={'/app/' + s.code}>Open my app <Icon name="arrowRight" size={14}/></Link><Link className="ch-ghost" href={'/app/' + s.code + '#install'}><Icon name="mobile" size={14}/> Install on my phone</Link></div>
-      <div className="ch-next"><b>Love it? Take it live.</b><p>Our team can turn this into the complete product your customers use: backend, payments and App Store launch.</p><a href="/#contact">Speak to an App Engineer <Icon name="arrowRight" size={12}/></a></div></div>;
+      <div className="ch-next"><b>Love it? Take it live.</b><p>Our team can turn this into the complete product your customers use: backend, payments and App Store launch.</p><a href={brand.phoneHref}><Icon name="phoneCall" size={11}/> Call an App Engineer</a></div>
+      <div className="ch-eng-m"><EngineerCard a={a} compact/></div></div>;
   }
 
   // ---------- live preview ----------
@@ -446,11 +479,12 @@ export default function BuildFlow({ seed }) {
           {pre > 0 && <Preloader key={pre} color={previewCfg.c} name={previewCfg.n} label={t.label} dark={previewCfg.s === 'dark'}/>}
           {s.step === 'building' && <div className="bd-scan" style={{ '--p': build }}><i/></div>}</div></div>
       </div>
-      <aside className="bd-log">
+      <aside className={'bd-log' + (s.step === 'done' ? ' is-done' : '')}>
+        {s.step === 'done' && <EngineerCard a={a}/>}
+        {s.step === 'done' && qr && <div className="bd-qr"><img src={qr} alt="QR code to open the app on your phone"/><p><b>Scan to install</b>Open on your phone, then Share → Add to Home Screen.</p></div>}
         <p className="bd-log-h">Build log</p>
         <ol>{log.map(([ic, text], i) => <li key={i} style={{ animationDelay: (i * 40) + 'ms' }}><span><Icon name={ic} size={13}/></span>{text}</li>)}
           {s.step === 'building' && build < 100 && <li className="busy"><span><i/></span>Working…</li>}</ol>
-        {s.step === 'done' && qr && <div className="bd-qr"><img src={qr} alt="QR code to open the app on your phone"/><p><b>Scan to install</b>Open on your phone, then Share → Add to Home Screen.</p></div>}
       </aside>
     </div>
   </section>;
