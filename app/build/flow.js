@@ -5,7 +5,6 @@ import QRCode from 'qrcode';
 import Icon from '../home/icons';
 import GeneratedApp from '../app/generated';
 import { Preloader, contrastWhite, shades, paletteMoods } from './parts';
-import { brand } from '../home/content';
 import {
   ARCHETYPES, COLORS, DISCOVERY, FEATURES, GROUPS, INDUSTRIES, INTENTS, POPULAR, STYLES,
   encodeApp, featureLabel, inferIndustry, meta, normalizeApp, recommended, resolveIndustry,
@@ -143,34 +142,6 @@ function Beats({ items, live, onDone }) {
   return <div className={'ch-beats' + (n >= items.length ? ' done' : '')}>
     <p><span className="ch-spin"/>{n >= items.length ? 'Done' : 'Building this out…'}</p>
     <ul>{items.map(([ic, label], i) => <li key={label} className={i < n ? 'ok' : i === n ? 'now' : ''}><i><Icon name={i < n ? 'check' : ic} size={12}/></i>{label}</li>)}</ul>
-  </div>;
-}
-
-// Shown beside the finished app: one tap to call our team, or ask them to call back.
-function EngineerCard({ a, compact }) {
-  const [state, setState] = useState('');
-  async function callback() {
-    setState('sending');
-    try {
-      const name = ((a.first || 'Callback') + (a.business ? ' · ' + a.business : '') + ' (callback request)').slice(0, 120);
-      const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, phone: a.phone || '', email: a.email || '' }) });
-      const out = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(out.message);
-      setState('sent');
-    } catch { setState('error'); }
-  }
-  return <div className={'bd-eng' + (compact ? ' compact' : '')}>
-    <div className="bd-eng-top">
-      <div className="bd-eng-avs">{['av1', 'av3', 'av2'].map(x => <img key={x} src={'/media/' + x + '.jpg'} alt=""/>)}</div>
-      <p><span className="bd-eng-on"/>App engineers online</p>
-    </div>
-    <b>Want this built for real?</b>
-    <small>Talk it through with an engineer: backend, payments, App Store launch. Free, no obligation.</small>
-    <a className="bd-eng-call" href={brand.phoneHref}><Icon name="phoneCall" size={13}/> Call {brand.phone}</a>
-    {state === 'sent' ? <p className="bd-eng-ok"><Icon name="checkCircle" size={13}/> Thanks{a.first ? ', ' + a.first : ''}. We’ll call {a.phone || 'you'} shortly.</p>
-      : a.email ? <button className="bd-eng-cb" disabled={state === 'sending'} onClick={callback}>{state === 'sending' ? 'Sending…' : 'Request a call back'}</button>
-      : <a className="bd-eng-cb" href="/#contact">Request a call back</a>}
-    {state === 'error' && <p className="bd-eng-err">Couldn’t send that. Please call us instead.</p>}
   </div>;
 }
 
@@ -453,8 +424,7 @@ export default function BuildFlow({ seed }) {
       <h2>{a.business} is live</h2>
       <p>Your interactive app is built{a.first ? ', ' + a.first : ''}. Tap through every screen, then install it on your phone.</p>
       <div className="ch-done-btns"><Link className="ch-primary" href={'/app/' + s.code}>Open my app <Icon name="arrowRight" size={14}/></Link><Link className="ch-ghost" href={'/app/' + s.code + '#install'}><Icon name="mobile" size={14}/> Install on my phone</Link></div>
-      <div className="ch-next"><b>Love it? Take it live.</b><p>Our team can turn this into the complete product your customers use: backend, payments and App Store launch.</p><a href={brand.phoneHref}><Icon name="phoneCall" size={11}/> Call an App Engineer</a></div>
-      <div className="ch-eng-m"><EngineerCard a={a} compact/></div></div>;
+      <div className="ch-next"><b>Love it? Take it live.</b><p>Our team can turn this into the complete product your customers use: backend, payments and App Store launch.</p><a href="/#contact">Speak to an App Engineer <Icon name="arrowRight" size={12}/></a></div></div>;
   }
 
   // ---------- live preview ----------
@@ -480,7 +450,6 @@ export default function BuildFlow({ seed }) {
           {s.step === 'building' && <div className="bd-scan" style={{ '--p': build }}><i/></div>}</div></div>
       </div>
       <aside className={'bd-log' + (s.step === 'done' ? ' is-done' : '')}>
-        {s.step === 'done' && <EngineerCard a={a}/>}
         {s.step === 'done' && qr && <div className="bd-qr"><img src={qr} alt="QR code to open the app on your phone"/><p><b>Scan to install</b>Open on your phone, then Share → Add to Home Screen.</p></div>}
         <p className="bd-log-h">Build log</p>
         <ol>{log.map(([ic, text], i) => <li key={i} style={{ animationDelay: (i * 40) + 'ms' }}><span><Icon name={ic} size={13}/></span>{text}</li>)}

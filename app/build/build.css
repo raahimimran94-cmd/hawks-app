@@ -298,29 +298,3 @@ img.ch-ava{background:#fff;border:1px solid #ececea;padding:4px;object-fit:conta
 @keyframes bdMsg{from{opacity:0;transform:translateY(8px)}}
 @keyframes bdDot{30%{transform:translateY(-4px);opacity:.5}}
 
-/* ---------- Talk to an engineer (shown once the app is built) ---------- */
-.bd-eng{flex:none;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:16px;background:#0f172a;color:#fff;animation:bdMsg .5s ease}
-.bd-eng-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-.bd-eng-avs{display:flex}
-.bd-eng-avs img{width:26px;height:26px;border-radius:50%;object-fit:cover;border:2px solid #0f172a;margin-left:-7px}
-.bd-eng-avs img:first-child{margin-left:0}
-.bd-eng-top p{margin:0;display:flex;align-items:center;gap:6px;font-size:11px;color:#94a3b8}
-.bd-eng-on{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
-.bd-eng>b{font-size:14px;font-weight:600}
-.bd-eng>small{font-size:12px;line-height:1.45;color:#cbd5e1}
-.bd-eng-call,.bd-eng-cb{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:9px 10px;border-radius:10px;font:inherit;font-size:12.5px;font-weight:600;text-decoration:none;cursor:pointer;border:0}
-.bd-eng-call{margin-top:6px;background:#fff;color:#0f172a}
-.bd-eng-call:hover{background:#e2e8f0}
-.bd-eng-cb{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.22)}
-.bd-eng-cb:hover{border-color:rgba(255,255,255,.5)}
-.bd-eng-cb:disabled{opacity:.6;cursor:default}
-.bd-eng-ok,.bd-eng-err{margin:2px 0 0;display:flex;align-items:center;gap:6px;font-size:12px;color:#86efac}
-.bd-eng-err{color:#fca5a5}
-.bd-log.is-done{gap:10px}
-/* In the chat on smaller screens (where the side log is hidden) */
-.ch-eng-m{display:none}
-@media (max-width:1180px){
-  .ch-done .ch-next{display:none}
-  .ch-eng-m{display:block;margin-top:14px}
-  .ch-eng-m .bd-eng{padding:16px}
-}
