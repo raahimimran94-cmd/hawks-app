@@ -17,7 +17,7 @@ export default function BuildIntro() {
     const timers = [0, 1, 2, 3].map(i => setTimeout(() => setPhase(i), 350 + i * 750));
     return () => timers.forEach(clearTimeout);
   }, []);
-  const close = () => { sessionStorage.setItem('hh-intro', '1'); setGone(true); };
+  const close = () => { sessionStorage.setItem('hh-intro', '1'); setGone(true); window.dispatchEvent(new Event('hh-intro')); };
   if (gone) return null;
   return <div className="hi" role="dialog" aria-modal="true" aria-label="Welcome">
     <div className="hi-in">

@@ -179,9 +179,17 @@ export default function BuildFlow({ seed }) {
   const [sheet, setSheet] = useState(false);
   const [qr, setQr] = useState('');
   const [pre, setPre] = useState(0);
+  const [started, setStarted] = useState(false);
   const col = useRef(null);
   const stick = useRef(true);
 
+  // Hold the conversation until the welcome screen is dismissed.
+  useEffect(() => {
+    if (sessionStorage.getItem('hh-intro')) { setStarted(true); return; }
+    const on = () => setStarted(true);
+    addEventListener('hh-intro', on);
+    return () => removeEventListener('hh-intro', on);
+  }, []);
   const industryKey = s?.a?.industry;
   useEffect(() => { if (industryKey) setPre(p => p + 1); }, [industryKey]);
   useEffect(() => { if (sheet) setPre(p => p + 1); }, [sheet]);
@@ -218,7 +226,7 @@ export default function BuildFlow({ seed }) {
   const messages = useMemo(() => s ? transcript(s) : [], [s]);
   const next = () => setShown(n => n + 1);
   // 'me' messages appear instantly; bot text and checklists animate and then advance.
-  useEffect(() => { if (shown < messages.length && messages[shown].kind === 'me') next(); }, [shown, messages]);
+  useEffect(() => { if (started && shown < messages.length && messages[shown].kind === 'me') next(); }, [shown, messages, started]);
 
   // Keep the newest message in view while the user is near the bottom.
   useEffect(() => {
@@ -232,7 +240,7 @@ export default function BuildFlow({ seed }) {
   useEffect(() => { stick.current = true; }, [s?.step]);
 
   // Building animation, then hand over to the phone step.
-  const ready = s && shown >= messages.length;
+  const ready = started && s && shown >= messages.length;
   useEffect(() => {
     if (s?.step !== 'building' || !ready) return;
     setBuild(0);
@@ -462,7 +470,7 @@ export default function BuildFlow({ seed }) {
       <main className="ch-chat">
         <div className="ch-col" ref={col}><div className="ch-inner">
           <p className="ch-time">Today at {new Date(s.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</p>
-          {messages.slice(0, Math.min(shown + 1, messages.length)).map((msg, i) => {
+          {messages.slice(0, Math.min(shown + (started ? 1 : 0), messages.length)).map((msg, i) => {
             const live = i === shown;
             const first = msg.kind !== 'me' && (i === 0 || messages[i - 1].kind === 'me');
             if (msg.kind === 'me') return <div key={i} className="ch-me">{msg.icon && <Icon name={msg.icon} size={13}/>}{msg.text}</div>;
