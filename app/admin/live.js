@@ -192,7 +192,7 @@ export function LiveNow() {
     addEventListener('hh-online', on);
     return () => removeEventListener('hh-online', on);
   }, []);
-  const label = { visit: 'Just arrived', industry: 'Choosing industry', confirm: 'Choosing industry', intent: 'Setting goals', first: 'Giving name', business: 'Naming business', email: 'At email step', features: 'Picking features', style: 'Picking style' };
+  const label = { visit: 'Just arrived', industry: 'Choosing industry', confirm: 'Choosing industry', intent: 'Setting goals', first: 'Giving name', business: 'Naming business', email: 'At email step', detail: 'Business details', features: 'Picking features', style: 'Picking style', discover: 'Discovery question', logo: 'Final questions' };
   return <div className="ad-card"><div className="ad-row"><div><h2><span className="ad-live-dot"/> On the builder right now</h2><p className="ad-sub">Updates every 5 seconds</p></div></div>
     <div className="ad-online">{online === null ? <p className="ad-empty">Connecting…</p> : online.length ? online.map(o => <Link key={o.id} href={'/admin/leads/' + o.id} className="ad-online-item"><span>{(o.first_name || o.business_name || '?')[0].toUpperCase()}</span><div><b>{o.first_name || o.business_name || 'New visitor'}</b><small>{[o.industry, label[o.step] || o.step].filter(Boolean).join(' · ')}</small></div><em>live</em></Link>) : <p className="ad-empty">Nobody on the builder right now.</p>}</div></div>;
 }

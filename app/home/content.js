@@ -6,9 +6,10 @@ export const brand = {
   phone: '000-0000-000', // TODO: replace with your real support number
   phoneHref: 'tel:+10000000000',
   email: 'hello@hawkhorizon.app', // TODO: replace with your real email
-  city: 'Your City (Headquarter)', // TODO
-  address: 'Street address, City, State ZIP, Country', // TODO
-  socials: [['X (Twitter)', 'https://x.com'], ['LinkedIn', 'https://linkedin.com'], ['Instagram', 'https://instagram.com']],
+  city: 'Downingtown, PA',
+  address: '5 Hillcrest Dr, Downingtown, PA 19335',
+  // [label, icon, url]
+  socials: [['Facebook', 'facebook', 'https://www.facebook.com/HawkHorizonDigital/'], ['Instagram', 'instagram', 'https://www.instagram.com/hawkhorizon.digital/']],
 };
 
 export const heroExamples = [
@@ -71,7 +72,7 @@ export const faqs = [
 ];
 
 export const footerColumns = [
-  ['Product', [['How it works', '#product'], ['Examples', '#showcase'], ['Pricing', '#faq'], ['FAQ', '#faq']]],
+  ['Product', [['How it works', '#how'], ['Examples', '#examples'], ['Industries', '#industries'], ['FAQ', '#faq']]],
   ['Popular with', [['Clinics & salons', '/build?category=salon'], ['Cafés & takeaways', '/build?category=coffee'], ['Studios & gyms', '/build?category=gym'], ['Trades & services', '/build?category=plumbing']]],
-  ['Resources', [['Guides', '#faq'], ['Help centre', '#contact'], ['Changelog', '#top'], ['Status', '#top']]],
+  ['Company', [['Talk to an expert', '#contact'], ['From prototype to production', '#engineering'], ['Build my app', '/build']]],
 ];

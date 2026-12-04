@@ -25,6 +25,8 @@ create table if not exists public.hawks_leads (
   updated_at timestamptz not null default now()
 );
 alter table public.hawks_leads add column if not exists phone text not null default '';
+alter table public.hawks_leads add column if not exists phone_verified boolean not null default false;
+alter table public.hawks_leads add column if not exists details jsonb not null default '{}'::jsonb;
 create index if not exists hawks_leads_updated on public.hawks_leads(updated_at desc);
 
 -- 2. Contact form messages (home page "You already have the idea" form)

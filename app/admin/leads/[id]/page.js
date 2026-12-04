@@ -12,9 +12,11 @@ export default async function Lead({ params }) {
   if (!row) notFound();
   const cfg = row.app_code ? decodeApp(row.app_code) : null;
   const reached = STEP_ORDER.indexOf(row.step);
+  const d = row.details || {};
   const tel = row.phone?.replace(/[^0-9+]/g, '');
-  const details = [['First name', row.first_name], ['Email', row.email], ['Phone', row.phone], ['Business', row.business_name], ['Industry', row.industry], ['Their idea', row.idea],
+  const details = [['First name', row.first_name], ['Email', row.email], ['Phone', row.phone && (row.phone + (row.phone_verified ? ' ✓ verified by SMS' : ''))], ['Business', row.business_name], ['Industry', row.industry], ['Their idea', row.idea],
     ['Goal', INTENTS.find(([k]) => k === row.intent)?.[1]], ['Features', (row.features || []).map(k => FEATURES[k]?.label || k).join(', ')], ['Colour / style', [row.color, row.style].filter(Boolean).join(' · ')],
+    [d.question || 'Business details', (d.answers || []).join(', ')], ['Customers find them via', (d.discovery || []).join(', ')], ['Has a logo', d.logo === 'yes' ? 'Yes' : d.logo === 'no' ? 'Not yet' : ''],
     ['Started', row.created_at && new Date(row.created_at).toUTCString()], ['Last activity', new Date(row.updated_at).toUTCString()]];
   return <>
     <Link href="/admin/leads" className="ad-back">← All leads</Link>

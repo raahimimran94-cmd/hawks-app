@@ -3,27 +3,35 @@ import { useEffect, useState } from 'react';
 import Icon from '../home/icons';
 
 const steps = [
-  ['chat', 'Answer a few quick questions', 'so I really understand your brand'],
-  ['phone', "I'll design a real mobile app for you", 'built for your business, in minutes'],
-  ['download', 'Install it on your phone', "one tap and it's on your home screen, no app store needed"],
+  ['chat', 'Tell me about your business', 'A few quick taps, no typing marathons'],
+  ['layers', 'Watch your app take shape', 'Every answer updates the live preview'],
+  ['mobile', 'Install it on your phone', 'Open the link and add it to your home screen'],
 ];
+// Short welcome shown once per browser session before the chat starts.
 export default function BuildIntro() {
-  const [active, setActive] = useState(0);
-  const [gone, setGone] = useState(false);
+  const [phase, setPhase] = useState(-1);
+  const [gone, setGone] = useState(true);
   useEffect(() => {
-    if (sessionStorage.getItem('hawks-intro')) { setGone(true); return; }
-    const timers = [setTimeout(() => setActive(1), 1500), setTimeout(() => setActive(2), 3000), setTimeout(() => { setGone(true); sessionStorage.setItem('hawks-intro', '1'); }, 4600)];
+    if (sessionStorage.getItem('hh-intro')) return;
+    setGone(false);
+    const timers = [0, 1, 2, 3].map(i => setTimeout(() => setPhase(i), 350 + i * 750));
     return () => timers.forEach(clearTimeout);
   }, []);
+  const close = () => { sessionStorage.setItem('hh-intro', '1'); setGone(true); window.dispatchEvent(new Event('hh-intro')); };
   if (gone) return null;
-  return <div className="hc-intro" onClick={() => setGone(true)} role="dialog" aria-label="How it works">
-    <div className="hc-intro-in">
-      <p className="hc-kicker"><Icon name="sparkles" size={15}/> LET&apos;S BUILD YOUR APP</p>
-      <h1>It&apos;s just 3 simple steps</h1>
-      <ol>{steps.map(([icon, title, sub], i) => <li key={title} className={i === active ? 'on' : ''}>
-        <span className="hc-ic"><Icon name={icon} size={22}/></span>
-        <div><small>STEP {i + 1}</small><b>{title}</b><p>{sub}</p></div>
-      </li>)}</ol>
+  return <div className="hi" role="dialog" aria-modal="true" aria-label="Welcome">
+    <div className="hi-in">
+      <img className="hi-mark" src="/brand/mark-dark.png" alt=""/>
+      <p className="hi-hello">Hi, I’m Hawk, your app builder.</p>
+      <h1>Your business app, <span>built while you watch.</span></h1>
+      <div className="hi-track" style={{ '--n': Math.max(0, phase) }}>
+        <i className="hi-line"/>
+        {steps.map(([icon, title, sub], n) => <div key={title} className={'hi-step' + (phase >= n ? ' on' : '')}>
+          <span><Icon name={icon} size={20}/></span><b>{title}</b><small>{sub}</small>
+        </div>)}
+      </div>
+      <button className={'hi-go' + (phase >= 3 ? ' ready' : '')} onClick={close} autoFocus>Let’s start <Icon name="arrowRight" size={15}/></button>
+      <p className="hi-note"><Icon name="clock" size={12}/> About 3 minutes · Free · No code</p>
     </div>
   </div>;
 }

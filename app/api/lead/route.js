@@ -3,7 +3,7 @@ import { FEATURES, INDUSTRIES } from '../../../lib/templates';
 
 const s = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
 // 'visit' = opened /build, 'ping' = still on the page (only refreshes updated_at).
-const STEPS = ['visit', 'industry', 'intent', 'first', 'business', 'email', 'features', 'style', 'built'];
+const STEPS = ['visit', 'industry', 'intent', 'first', 'business', 'email', 'detail', 'features', 'style', 'discover', 'logo', 'built'];
 
 export const POST = endpoint(async request => {
   const body = await json(request);
@@ -31,11 +31,22 @@ export const POST = endpoint(async request => {
     features: Array.isArray(d.features) ? d.features.filter(k => Object.hasOwn(FEATURES, k)).slice(0, 10) : [],
     color: s(d.color, 9), style: s(d.style, 12), step: STEPS.includes(body?.step) ? body.step : '', app_code: s(d.code, 4000),
     updated_at: now,
+    // Business details from the chat (industry question, discovery channels, logo).
+    details: {
+      answers: Array.isArray(d.detail) ? d.detail.filter(x => typeof x === 'string').map(x => x.slice(0, 60)).slice(0, 12) : [],
+      discovery: Array.isArray(d.discover) ? d.discover.filter(x => typeof x === 'string').map(x => x.slice(0, 60)).slice(0, 12) : [],
+      logo: d.logo === 'yes' ? 'yes' : d.logo === 'no' ? 'no' : '',
+      question: s(d.detailQ, 120),
+    },
   };
   if (row.step === 'built') row.completed_at = now;
-  if (existing) {
-    if (row.step === 'visit') return Response.json({ saved: true });
-    check(await db().from('hawks_leads').update(row).eq('id', id));
-  } else check(await db().from('hawks_leads').insert({ id, token_hash: hash, ...row, created_at: now }));
+  // If the 'details' column hasn't been added in Supabase yet, save everything else.
+  const run = async r => {
+    const res = existing ? await db().from('hawks_leads').update(r).eq('id', id) : await db().from('hawks_leads').insert({ id, token_hash: hash, ...r, created_at: now });
+    if (res.error && r.details && /details/.test(res.error.message || '')) { const { details, ...rest } = r; return run(rest); }
+    return check(res);
+  };
+  if (existing && row.step === 'visit') return Response.json({ saved: true });
+  await run(row);
   return Response.json({ saved: true });
 });
