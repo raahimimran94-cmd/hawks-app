@@ -2,10 +2,13 @@ import Link from 'next/link';
 import { contacts, list, overview, status, step } from '../../lib/leads';
 import Icon from '../home/icons';
 import { LiveNow } from './live';
+import { MeetingAppLink, MeetingDetails } from './meeting-details';
 
 const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
 export default async function Dashboard() {
-  const [o, { rows }, enquiries] = await Promise.all([overview(), list({ q: '', status: '', industry: '', from: '', to: '' }, 0, 6), contacts()]);
+  const [o, { rows }, contactsList] = await Promise.all([overview(), list({ q: '', status: '', industry: '', from: '', to: '' }, 0, 6), contacts()]);
+  const meetings = contactsList.filter(row => row.meeting_date);
+  const enquiries = contactsList.filter(row => !row.meeting_date);
   const fresh = enquiries.filter(e => e.status === 'new').length;
   const rate = o.total ? Math.round(o.built / o.total * 100) : 0;
   const kpis = [['user', 'Build page visitors', o.total, 'Everyone who opened /build'], ['chat', 'Emails captured', o.emails, (o.total ? Math.round(o.emails / o.total * 100) : 0) + '% of chats'], ['phone', 'Phone numbers', o.phones, 'Ready to call'], ['sparkles', 'Apps built', o.built, rate + '% conversion'], ['chat', 'Website enquiries', enquiries.length, fresh + ' new, not yet contacted']];
@@ -14,6 +17,17 @@ export default async function Dashboard() {
     <header className="ad-head"><div><p className="ad-kicker">Overview</p><h1>Good to see you 👋</h1></div><Link className="ad-btn" href="/admin/leads/export"><Icon name="download" size={16}/>Export CSV</Link></header>
     <section className="ad-kpis">{kpis.map(([icon, label, value, sub], i) => <div key={label} className={'ad-kpi' + (i === 3 ? ' blue' : '')}><span><Icon name={icon} size={18}/></span><p>{label}</p><b>{value}</b><small>{sub}</small></div>)}</section>
     <LiveNow/>
+    <section className="ad-card">
+      <div className="ad-row"><h2>Meeting requests</h2><Link href="/admin/enquiries?type=meeting" className="ad-link">View all →</Link></div>
+      {meetings.length ? <div className="ad-table"><table>
+        <thead><tr><th>Lead</th><th>Request</th><th>App</th></tr></thead>
+        <tbody>{meetings.slice(0, 5).map(request => <tr key={request.id}>
+          <td><b>{request.name}</b><small><a href={'mailto:' + request.email}>{request.email}</a></small></td>
+          <td><MeetingDetails request={request}/></td>
+          <td><MeetingAppLink code={request.app_code}/></td>
+        </tr>)}</tbody>
+      </table></div> : <p className="ad-empty">No meeting requests yet.</p>}
+    </section>
     <section className="ad-grid">
       <div className="ad-card"><h2>Builder funnel</h2><p className="ad-sub">Where people drop off in the chat</p>
         <div className="ad-funnel">{o.funnel.map(([l, v]) => <div key={l}><span>{l}</span><div><i style={{ width: Math.max(4, v / maxF * 100) + '%' }}/></div><b>{v}</b></div>)}</div></div>

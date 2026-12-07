@@ -116,3 +116,24 @@ a.en-trigger:hover{border-color:#ffffff87}
 .sh-main{align-items:start;padding-block:24px}
 .sh-info{padding-top:34px}
 .sh-phone{height:clamp(480px,calc(100dvh - 185px),740px)}
+
+.en-schedule{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;border:1px solid #ffffffa3;border-radius:999px;background:#1072b7;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;pointer-events:auto}
+.en-schedule:hover{background:#095f9c}
+.en-mobile-actions{display:grid;justify-items:end;gap:6px}
+.en-mobile-actions .en-schedule{padding:7px 10px;font-size:11px;border-radius:12px}
+.en-meeting{margin:auto;width:min(100% - 32px,460px);max-height:calc(100dvh - 32px);overflow:auto;padding:24px;border:1px solid #e0e7ef;border-radius:20px;background:#fff;color:#0f172a;box-shadow:0 24px 64px #0f172a33;font:inherit}
+.en-meeting::backdrop{background:#0f172a80}
+.en-meeting-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.en-meeting h2{margin:0;font-size:21px;line-height:1.25;letter-spacing:-.02em}
+.en-meeting p{margin:6px 0 0;color:#526175;font-size:13px;overflow-wrap:anywhere}
+.en-meeting-close{display:grid;place-items:center;width:34px;height:34px;flex:none;border:0;border-radius:50%;background:#eef3f8;color:#25364b;cursor:pointer}
+.en-meeting-form{display:grid;gap:12px}
+.en-meeting-form label{display:block;font-size:13px;font-weight:600}
+.en-meeting-form label small{color:#526175;font-weight:400}
+.en-meeting-form input,.en-meeting-form textarea{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1px solid #d5dfeb;border-radius:9px;background:#fff;color:#0f172a;font:inherit;font-weight:400}
+.en-meeting-form textarea{resize:vertical}
+.en-meeting-submit{justify-self:start;padding:10px 16px;border:0;border-radius:999px;background:#1072b7;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.en-meeting-submit:disabled,.en-meeting-close:disabled{opacity:.55;cursor:wait}
+.en-meeting-success .en-meeting-submit{margin-top:16px}
+.en-meeting p.en-meeting-error{color:#b42318}
+.en-meeting :focus-visible,.en-schedule:focus-visible{outline:2px solid #1072b7;outline-offset:2px}

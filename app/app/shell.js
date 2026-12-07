@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import GeneratedApp from './generated';
+import MeetingDialog from './meeting';
 import Icon from '../home/icons';
 import { brand } from '../home/content';
 import { COLORS, FEATURES, INDUSTRIES, STYLES, encodeApp, featureLabel, normalizeApp } from '../../lib/templates';
@@ -9,13 +10,14 @@ import { COLORS, FEATURES, INDUSTRIES, STYLES, encodeApp, featureLabel, normaliz
 const AVATARS = ['av1', 'av3', 'av2'];
 const Avatars = () => <span className="en-avs">{AVATARS.map(x => <img key={x} src={'/media/' + x + '.jpg'} alt=""/>)}</span>;
 
-function EngineerPanel() {
+function EngineerPanel({ onSchedule }) {
   return <section className="en-card" aria-label="App engineer consultation">
     <div className="en-head"><Avatars/><p>Talk to an App Engineer</p></div>
     <b>Love it? Take it live.</b>
     <p>Discuss the full production app, including backend, payments and App Store launch.</p>
     <div className="en-btns">
       <a className="en-call" href={brand.phoneHref}><Icon name="phoneCall" size={13}/> Call an App Engineer</a>
+      <button type="button" className="en-schedule" onClick={onSchedule}><Icon name="calendar" size={13}/>Schedule a Meeting</button>
     </div>
   </section>;
 }
@@ -24,7 +26,8 @@ export function EngineerPop() {
   return <a className="en-trigger" href={brand.phoneHref}><Avatars/><b>Call an App Engineer</b></a>;
 }
 
-export default function Shell({ cfg: initial, code: initialCode }) {
+export default function Shell({ cfg: initial, code: initialCode, meetingContact }) {
+  const [meeting, setMeeting] = useState(false);
   const [cfg, setCfg] = useState(initial);
   const [code, setCode] = useState(initialCode);
   const [url, setUrl] = useState('');
@@ -65,8 +68,12 @@ export default function Shell({ cfg: initial, code: initialCode }) {
   const screens = ['home', ...cfg.f, ...(cfg.f.some(k => k === 'menu' || k === 'shop') ? ['cart'] : []), 'profile'];
   const screenName = k => k === 'home' ? 'Home' : k === 'cart' ? 'Basket' : k === 'profile' ? 'Account' : featureLabel(cfg.i, k);
   return <div className="sh">
+    {meeting && <MeetingDialog appCode={code} appName={cfg.n} contact={meetingContact} onClose={() => setMeeting(false)}/>}
     <div className="sh-mobile">
-      <GeneratedApp cfg={cfg} splash={false} engineer={<EngineerPop/>}/>
+      <GeneratedApp cfg={cfg} splash={false} engineer={<div className="en-mobile-actions">
+        <EngineerPop/>
+        <button type="button" className="en-schedule" onClick={() => setMeeting(true)}><Icon name="calendar" size={13}/>Schedule a Meeting</button>
+      </div>}/>
       {banner && <div className="sh-banner">
         <span className="sh-ico" style={{ background: cfg.c }}>{cfg.n[0]?.toUpperCase()}</span>
         <div><b>Install {cfg.n}</b><small>{prompt ? 'Add it to your home screen in one tap' : ios ? <>Tap <Icon name="download" size={11}/> Share, then “Add to Home Screen”</> : 'Open your browser menu, then “Install app”'}</small></div>
@@ -95,7 +102,7 @@ export default function Shell({ cfg: initial, code: initialCode }) {
             <small className="sh-note">Changes apply instantly. Your link and QR code update too.</small>
           </div>}
           {tab === 'screens' && <div className="sh-panel"><p className="sh-p">Jump straight to any screen in the phone:</p><div className="sh-chips">{screens.map(k => <button key={k} onClick={() => setGoto({ view: k, at: Date.now() })}>{screenName(k)}</button>)}</div></div>}
-          <EngineerPanel/>
+          <EngineerPanel onSchedule={() => setMeeting(true)}/>
         </section>
         <section className="sh-phone-wrap">
           <div className="sh-device">{[['iphone', 'iPhone'], ['android', 'Android']].map(([k, l]) => <button key={k} className={device === k ? 'on' : ''} onClick={() => setDevice(k)}>{l}</button>)}</div>

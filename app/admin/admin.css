@@ -156,3 +156,6 @@ body:has(.ad){margin:0;background:#f5f7fb;font-family:Poppins,system-ui,sans-ser
 .ad-arm button{width:100%;padding:13px;border-radius:999px;border:0;background:#0f172a;color:#fff;font:inherit;font-size:15px;font-weight:500;cursor:pointer}
 .ad-arm button:hover{background:#0b73b9}
 .ad-arm small{display:inline-block;margin-top:12px;font-size:13px;color:#94a3b8;cursor:pointer}
+
+.ad-meeting-details{min-width:180px;max-width:420px;white-space:normal;overflow-wrap:anywhere}
+.ad-meeting-details p{margin:6px 0 0;color:#526175;white-space:pre-wrap;font-size:12px}
