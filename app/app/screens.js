@@ -18,7 +18,7 @@ function Order({ ctx, fk }) {
   const { cfg, t, cart } = ctx;
   const [q, setQ] = useState('');
   const cats = ['All', ...new Set(t.items.map(i => i.m))];
-  const [cat, setCat] = useState('All');
+  const [cat, setCat] = useState(() => cats.includes(ctx.params?.category) ? ctx.params.category : 'All');
   const list = t.items.map((x, i) => [x, i]).filter(([x]) => (cat === 'All' || x.m === cat) && (x.n + x.d).toLowerCase().includes(q.toLowerCase()));
   return <>
     <Title sub={t.tagline}>{ctx.L(fk)}</Title>

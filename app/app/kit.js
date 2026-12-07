@@ -4,12 +4,14 @@ import { useState } from 'react';
 import Icon from '../home/icons';
 import { INDUSTRIES, itemImg, img } from '../../lib/templates';
 
+import { restaurantMenu } from '../../lib/restaurant-menu';
+
 export { Icon };
 
 export function Img({ src, alt = '', className = '', style }) {
-  const [bad, setBad] = useState(false);
-  if (!src || bad) return <span className={'g-imgfb ' + className} style={style} aria-hidden="true"/>;
-  return <img src={src} alt={alt} className={className} style={style} onError={() => setBad(true)} loading="lazy"/>;
+  const [failedSrc, setFailedSrc] = useState(null);
+  if (!src || failedSrc === src) return <span className={'g-imgfb ' + className} style={style} aria-hidden="true"/>;
+  return <img src={src} alt={alt} className={className} style={style} onError={() => setFailedSrc(src)} loading="lazy"/>;
 }
 
 export const money = (n, big) => n === 0 ? 'Free' : '$' + (big || n >= 10000 ? Math.round(n).toLocaleString('en-US') : n % 1 ? n.toFixed(2) : n.toLocaleString('en-US'));
@@ -17,7 +19,10 @@ const DUR = /\d+\s?(min|hr|hrs|hour|hours|day|days|week|weeks)\b|half day|per (v
 export const isService = item => DUR.test(item.m);
 export const priceLabel = item => item.m === 'Quote' || (item.p === 0 && /Quote/.test(item.m)) ? 'Quote' : item.p === 0 && !/min|hr|week|day|month|term|year/.test(item.m) ? 'Enquire' : money(item.p);
 export const heroImg = cfg => img(cfg.i, 1);
-export const itemPic = (cfg, i) => itemImg(cfg.i, i % 4);
+export const itemPic = (cfg, i) => {
+  const menu = restaurantMenu(cfg);
+  return menu ? menu[i]?.image : itemImg(cfg.i, i % 4);
+};
 export const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
 export const nextDays = (n = 7, offset = 0) => Array.from({ length: n }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i + offset); return d; });
 export const dayName = d => d.toLocaleDateString('en-US', { weekday: 'short' });

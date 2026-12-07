@@ -570,7 +570,8 @@ body:has(.hx){background:#05050b;margin:0}
 
 /* how it works */
 .hx-howsec{background:#fff;padding:128px 120px 112px}
-.hx-how{max-width:1200px;margin:56px auto 0;display:grid;grid-template-columns:360px 1fr;gap:48px;align-items:center}
+.hx-how-track{max-width:1200px;margin:56px auto 0}
+.hx-how{display:grid;grid-template-columns:360px 1fr;gap:48px;align-items:center}
 .hx-how-steps{display:flex;flex-direction:column;gap:8px;list-style:none;margin:0;padding:0}
 .hx-how-steps button{width:100%;text-align:left;padding:22px 24px;border-radius:20px;transition:background .3s}
 .hx-how-steps .on button{background:#f5f7fb}
@@ -966,19 +967,13 @@ body:has(.hx){background:#05050b;margin:0}
 .hx-win-chat .me,.hx-win-chat .ok{display:inline-flex;align-items:center;gap:7px}
 .hx-win-chat .ok svg{color:#16a34a}
 
-/* industry configurator: sticky scroll on desktop */
-.hx-cfg-outer{position:relative}
-.hx-cfg.is-sticky{position:sticky;margin-top:0}
+/* Industry configurator tabs */
 .hx-cfg-tabs button{display:inline-flex;align-items:center;gap:8px}
 .hx-cfg-tabs button svg{opacity:.75}
 .hx-cfg-tabs .on svg{opacity:1}
 .hx-cfg-progress{height:2px;margin:8px 14px 0;border-radius:9px;background:#e2e8f0;overflow:hidden}
 .hx-cfg-progress i{display:block;height:100%;background:#0b73b9;border-radius:9px;transition:width .45s cubic-bezier(.2,.7,.2,1)}
 .hx-cfg-list .hx-cfg-ico svg{color:#fff;transform:none}
-.hx-cfg.is-sticky .hx-cfg-grid{padding-top:20px}
-.hx-cfg.is-sticky .hx-cfg-stage{padding:0;align-items:flex-start}
-.hx-cfg-phone{transform:scale(var(--s,1));transform-origin:top center}
-.hx-cfg:not(.is-sticky) .hx-cfg-phone{transform:none}
 
 /* production section: grid of icon boxes */
 .hx-journey{margin-top:64px!important;gap:16px}
@@ -1017,8 +1012,6 @@ body:has(.hx){background:#05050b;margin:0}
 @media (max-width:820px){.hx-cfg-list .hx-cfg-ico svg{display:block}}
 .hx-track .hx-tk-ico{padding:0;font-size:0;line-height:0;gap:0}
 .hx-journey{padding:0!important}
-.hx-cfg.is-sticky .hx-cfg-grid{padding-bottom:14px}
-@media (max-width:1180px){.hx-cfg.is-sticky .hx-cfg-grid{grid-template-columns:220px 1fr 230px;gap:16px}.hx-cfg.is-sticky .hx-cfg-info{grid-column:auto}.hx-cfg.is-sticky .hx-cfg-info h3{font-size:24px;line-height:28px}.hx-cfg.is-sticky .hx-cfg-info ul{gap:8px}}
 
 /* ---------- Hero example chips: quiet, icon-led ---------- */
 .hx-tryrow p{font-size:12px;letter-spacing:.01em;color:rgba(255,255,255,.5)}
@@ -1063,7 +1056,6 @@ body:has(.hx){background:#05050b;margin:0}
 .hx-cfg-list .on .hx-cfg-ico{background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}
 .hx-cfg-list .on .hx-cfg-ico svg{color:var(--c)}
 .hx-cfg-stage{border-radius:20px;background:#f6f7f9;padding:28px 0;min-height:100%;align-items:center}
-.hx-cfg.is-sticky .hx-cfg-stage{padding:22px 0}
 .hx-cfg-stage .hx-phone{box-shadow:0 0 0 1px rgba(15,23,42,.06),0 30px 60px -32px rgba(15,23,42,.35)}
 .hx-cfg-info h3{font-size:28px;line-height:34px;font-weight:500;letter-spacing:-.7px}
 .hx-cfg-tag{margin-top:6px!important;font-size:15px;color:#6b7385}
@@ -1072,7 +1064,7 @@ body:has(.hx){background:#05050b;margin:0}
 .hx-cfg-info li{gap:12px;padding:11px 0;font-size:14px;color:#3b4354;border-bottom:1px solid #eef0f4}
 .hx-cfg-info li svg{width:13px;height:13px;color:#a3abb9}
 .hx-cfg-info .hx-btn-dark{margin-top:26px}
-@media (max-width:1180px){.hx-cfg-grid{grid-template-columns:220px 1fr 240px;gap:24px;padding:28px}.hx-cfg.is-sticky .hx-cfg-grid{grid-template-columns:210px 1fr 230px}}
+@media (max-width:1180px){.hx-cfg-grid{grid-template-columns:220px 1fr 240px;gap:24px;padding:28px}}
 @media (max-width:1023px){.hx-cfg-grid{grid-template-columns:220px 1fr}.hx-cfg-info{grid-column:1 / -1}}
 @media (max-width:820px){
   .hx-cfg{border-radius:20px}
@@ -1086,4 +1078,10 @@ body:has(.hx){background:#05050b;margin:0}
   .hx-cfg-list .on{border-color:var(--ink)}
   .hx-cfg-list .hx-cfg-ico{width:24px;height:24px;border-radius:6px}
   .hx-cfg-list small{display:none}
+}
+
+@media (min-width:1024px) and (min-height:700px) and (prefers-reduced-motion:no-preference){
+  .hx-how-track::after{content:"";display:block;height:clamp(660px,135vh,1260px)}
+  .hx-how{position:sticky;top:92px}
+  .hx-how .hx-win-body{height:min(560px,calc(100vh - 164px))}
 }

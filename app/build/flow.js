@@ -4,30 +4,24 @@ import Link from 'next/link';
 import QRCode from 'qrcode';
 import Icon from '../home/icons';
 import GeneratedApp from '../app/generated';
-import { Preloader, contrastWhite, shades, paletteMoods } from './parts';
+import { EngineerPop } from '../app/shell';
+import { brand } from '../home/content';
+import { contrastWhite, shades, paletteMoods } from './parts';
 import {
   ARCHETYPES, COLORS, DISCOVERY, FEATURES, GROUPS, INDUSTRIES, INTENTS, POPULAR, STYLES,
-  encodeApp, featureLabel, inferIndustry, meta, normalizeApp, recommended, resolveIndustry,
+  decodeApp, featureLabel, inferIndustry, meta, normalizeApp, recommended, resolveIndustry,
 } from '../../lib/templates';
 
 const KEY = 'hh-build-v3';
-const STEPS = ['industry', 'confirm', 'intent', 'first', 'business', 'email', 'detail', 'features', 'style', 'discover', 'logo', 'building', 'phone', 'verify', 'done'];
+const STEPS = ['industry', 'confirm', 'intent', 'first', 'business', 'email', 'detail', 'features', 'style', 'discover', 'logo', 'preparing', 'phone', 'verify', 'building', 'done'];
 const STAGES = [
   ['Your business', 'compass', ['industry', 'confirm', 'intent']],
   ['About you', 'user', ['first', 'business', 'email']],
   ['Your app', 'layers', ['detail', 'features']],
   ['Look & feel', 'palette', ['style']],
-  ['Launch', 'rocket', ['discover', 'logo', 'building', 'phone', 'verify', 'done']],
+  ['Launch', 'rocket', ['discover', 'logo', 'preparing', 'phone', 'verify', 'building', 'done']],
 ];
 const DIAL = [['+1', 'US / CA +1'], ['+44', 'UK +44'], ['+92', 'PK +92'], ['+971', 'AE +971'], ['+966', 'SA +966'], ['+91', 'IN +91'], ['+61', 'AU +61'], ['+49', 'DE +49'], ['+33', 'FR +33'], ['+353', 'IE +353'], ['+974', 'QA +974'], ['+965', 'KW +965']];
-const BEATS = {
-  users: [['users', 'Your users'], ['target', 'What they need'], ['zap', 'Key action'], ['route', 'Fastest path to conversion']],
-  nav: [['compass', 'Navigation'], ['layers', 'Feature priorities'], ['userGroup', 'Customer behaviour'], ['refresh', 'Conversion journey']],
-  grow: [['zap', 'Conversion flow'], ['chat', 'App content'], ['heart', 'Customer retention']],
-  style: [['palette', 'Colour hierarchy'], ['brush', 'Typography for your industry'], ['checkCircle', 'Button styles'], ['mobile', 'Mobile readability'], ['sliders', 'Consistent spacing']],
-  entry: [['checkCircle', 'Entry journey reviewed'], ['checkCircle', 'Landing experience adjusted'], ['checkCircle', 'Main call-to-action prioritised']],
-  tech: [['code', 'Technical structure'], ['layers', 'Future integrations'], ['lock', 'Security']],
-};
 const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
 const fresh = () => ({ id: crypto.randomUUID(), token: hex(24), step: 'industry', a: {}, at: Date.now() });
 const LEGACY = { 'Coffee shop': 'coffee', Roofing: 'roofing', Restaurant: 'restaurant', Salon: 'salon' };
@@ -36,6 +30,19 @@ const after = (s, k) => idx(s.step) > idx(k);
 const colorName = c => (COLORS.find(([x]) => x.toLowerCase() === (c || '').toLowerCase()) || [c, 'Custom colour'])[1];
 const list = arr => arr.length < 2 ? arr.join('') : arr.slice(0, -1).join(', ') + ' and ' + arr.at(-1);
 
+const selectedFeatures = answers => answers.features?.length ? answers.features : recommended(resolveIndustry(answers.industry));
+function initialLook(answers) {
+  const template = INDUSTRIES[resolveIndustry(answers.industry)];
+  return { mood: 'rec', color: answers.color || template.color, style: answers.style || (ARCHETYPES[template.arch].dark ? 'dark' : 'modern') };
+}
+
+function prepareApp(answers) {
+  return normalizeApp({
+    i: answers.industry, n: answers.business, f: answers.features, c: answers.color, s: answers.style,
+    o: answers.intent, d: answers.idea, detail: answers.detail, first: answers.first,
+  });
+}
+
 // The conversation so far, rebuilt from the answers (so a reload restores it exactly).
 function transcript(s, smsOn = true) {
   const a = s.a, ind = resolveIndustry(a.industry), t = INDUSTRIES[ind], m = meta(ind);
@@ -43,7 +50,6 @@ function transcript(s, smsOn = true) {
   const out = [{ kind: 'bot', text: 'Hi, I’m Hawk 👋 Tell me about your business and I’ll build an interactive mobile app you can install and try on your phone, in about three minutes.' }];
   const bot = text => out.push({ kind: 'bot', text });
   const me = (text, icon) => out.push({ kind: 'me', text, icon });
-  const beats = key => out.push({ kind: 'beats', items: BEATS[key] });
   bot('What kind of business is it?');
   if (after(s, 'industry')) me(a.idea || t.label, a.idea ? null : m.icon);
   if (a.inferred && at('confirm')) { bot('Sounds like a **' + t.label + '**. Shall I design it as one?'); if (after(s, 'confirm')) me('Yes, that’s right'); }
@@ -56,13 +62,11 @@ function transcript(s, smsOn = true) {
   if (after(s, 'first')) {
     me(a.first || 'Skip for now');
     bot((a.first ? 'Nice to meet you, ' + a.first + '.' : 'No problem.') + '\nLet’s fine-tune how your app should work.');
-    beats('users');
   }
   if (at('business')) bot('What should we call the business? I’ll use it on the splash screen, navigation and key customer screens.');
   if (after(s, 'business')) {
     me(a.business);
     bot('**' + a.business + '**. Got it.\nI’m now applying proven patterns for successful ' + t.noun + ' apps.');
-    beats('nav');
   }
   if (at('email')) bot('Your app is taking shape. What’s your email? I’ll save the project so your progress stays with you.');
   if (after(s, 'email')) { me(a.email); bot('Saved ✓\nNow let’s make the app commercially stronger.'); }
@@ -70,7 +74,6 @@ function transcript(s, smsOn = true) {
   if (after(s, 'detail')) {
     me(list(a.detail || []));
     bot('Got it. I’ll shape the screens around ' + list((a.detail || []).map(x => x.toLowerCase())) + '.');
-    beats('grow');
   }
   if (at('features')) bot('What should customers be able to do in ' + a.business + '? I’ve pre-selected what works best for a ' + t.noun + '.');
   if (after(s, 'features')) {
@@ -80,29 +83,28 @@ function transcript(s, smsOn = true) {
   if (at('style')) bot('Now let’s choose the visual direction. Which look feels right for ' + a.business + '?');
   if (after(s, 'style')) {
     me((a.colorName || colorName(a.color)) + ' · ' + (STYLES.find(([k]) => k === a.style) || STYLES[0])[1]);
-    bot('Good choice. I’m applying:');
-    beats('style');
+    bot('Your brand color and style are saved.');
   }
   if (at('discover')) bot('How do customers usually discover ' + a.business + ' today?');
   if (after(s, 'discover')) {
     me(list(a.discover || []));
-    bot('I’m using that to shape the first experience customers have inside the app.');
-    beats('entry');
+    bot('Those channels are saved with your launch details.');
   }
   if (at('logo')) bot('Last one. Do you already have a logo?');
   if (after(s, 'logo')) {
     me(a.logo === 'yes' ? 'Yes, I have one' : 'Not yet');
     bot(a.logo === 'yes' ? 'Great. Our team will add it in the full build. For now I’ll keep the design clean around your name.' : 'No problem. I’m keeping the design clean and consistent so branding can be added later.');
-    bot('One final check behind the scenes.');
-    beats('tech');
-    bot((a.first ? a.first + ', ' : '') + 'I have everything I need. Everything checks out, let’s build your app 🚀');
   }
+  if (at('preparing')) bot('I’m preparing **' + a.business + '** with your choices.');
   if (at('phone')) {
-    bot('🎉 **' + a.business + '** is built and ready.\nWhat’s the best mobile number for you? ' + (smsOn ? 'I’ll text you a code to verify it, then you can install the app on iPhone or Android.' : 'Then you can install the app on iPhone or Android.'));
+    bot('What’s your mobile number? ' + (smsOn ? 'Verify it by SMS to open your app.' : 'Enter it to open your app.'));
   }
   if (after(s, 'phone')) me(a.phone);
   if (s.sms && at('verify')) bot('Code sent 📲 Enter the 6-digit code I just texted to ' + a.phone + '.');
-  if (after(s, 'verify')) { if (s.sms) { me('Code entered'); bot('Verified ✓'); } bot('Here’s your app 👇'); }
+  if (at('building')) {
+    if (s.sms) { me('Code entered'); bot('Verified ✓'); }
+  }
+  if (at('done')) bot('🎉 **' + a.business + '** is ready to open and install.');
   return out;
 }
 
@@ -129,37 +131,6 @@ function Typed({ text, onDone }) {
   return <><Rich text={t}/>{n < text.length && <span className="ch-caret"/>}</>;
 }
 
-// "Building this out…" checklist that ticks off one item at a time.
-function Beats({ items, live, onDone }) {
-  const [n, setN] = useState(live ? 0 : items.length);
-  const done = useRef(onDone); done.current = onDone;
-  useEffect(() => {
-    if (!live) return;
-    let i = 0;
-    const id = setInterval(() => { i += 1; setN(i); if (i >= items.length) { clearInterval(id); setTimeout(() => done.current?.(), 350); } }, 420);
-    return () => clearInterval(id);
-  }, [live, items.length]);
-  return <div className={'ch-beats' + (n >= items.length ? ' done' : '')}>
-    <p><span className="ch-spin"/>{n >= items.length ? 'Done' : 'Building this out…'}</p>
-    <ul>{items.map(([ic, label], i) => <li key={label} className={i < n ? 'ok' : i === n ? 'now' : ''}><i><Icon name={i < n ? 'check' : ic} size={12}/></i>{label}</li>)}</ul>
-  </div>;
-}
-
-function buildLog(s, build) {
-  const a = s.a, ind = resolveIndustry(a.industry), t = INDUSTRIES[ind];
-  if (!a.industry) return [];
-  const log = [[meta(ind).icon, 'Selected the ' + ARCHETYPES[t.arch].label + ' design family'], ['layers', 'Loaded ' + t.label + ' screens and content']];
-  if (a.business) log.push(['user', 'Named the app “' + a.business + '”']);
-  if (a.email) log.push(['check', 'Project saved']);
-  if (a.detail?.length) log.push(['target', 'Tailored content: ' + a.detail.slice(0, 3).join(', ')]);
-  if (s.step !== 'features') (a.features || []).forEach(k => log.push([FEATURES[k].icon, 'Added ' + featureLabel(ind, k)]));
-  if (a.color && s.step !== 'style') log.push(['palette', 'Applied ' + (a.colorName || colorName(a.color)) + ' branding']);
-  if (a.discover?.length) log.push(['route', 'First screen tuned for ' + a.discover[0] + ' visitors']);
-  if (s.step === 'building') ['Generating ' + ((a.features?.length || 3) + 1) + ' screens', 'Connecting navigation', 'Optimising for iPhone & Android', 'Making it installable'].forEach((x, i) => { if (build > (i + 1) * 22) log.push(['check', x]); });
-  if (after(s, 'building')) log.push(['download', 'Ready to install']);
-  return log;
-}
-
 export default function BuildFlow({ seed }) {
   const [s, setS] = useState(null);
   const [shown, setShown] = useState(0);
@@ -170,7 +141,6 @@ export default function BuildFlow({ seed }) {
   const [multi, setMulti] = useState([]);
   const [other, setOther] = useState('');
   const [look, setLook] = useState({ color: '#0b73b9', style: 'modern', mood: 'rec' });
-  const [build, setBuild] = useState(0);
   const [dial, setDial] = useState('+1');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -178,7 +148,7 @@ export default function BuildFlow({ seed }) {
   const [error, setError] = useState('');
   const [sheet, setSheet] = useState(false);
   const [qr, setQr] = useState('');
-  const [pre, setPre] = useState(0);
+  const saveQueue = useRef(Promise.resolve());
   const [started, setStarted] = useState(false);
   const [smsOn, setSmsOn] = useState(true);
   const col = useRef(null);
@@ -191,10 +161,6 @@ export default function BuildFlow({ seed }) {
     addEventListener('hh-intro', on);
     return () => removeEventListener('hh-intro', on);
   }, []);
-  const industryKey = s?.a?.industry;
-  useEffect(() => { if (industryKey) setPre(p => p + 1); }, [industryKey]);
-  useEffect(() => { if (sheet) setPre(p => p + 1); }, [sheet]);
-
   // Restore or start a session; seed from the homepage (?idea= or ?category=).
   useEffect(() => {
     let state;
@@ -207,8 +173,9 @@ export default function BuildFlow({ seed }) {
       state = { ...fresh(), id: state.id, token: state.token, step: idea ? 'confirm' : 'intent', a: idea ? { industry: inferIndustry(idea), idea: idea.slice(0, 300), inferred: true } : { industry: cat } };
       history.replaceState(null, '', '/build');
     }
-    if (state.step === 'building') state.step = 'logo';
-    if (state.step === 'verify') state.step = 'phone';
+    if (['phone', 'verify', 'building'].includes(state.step)) state = { ...state, step: 'phone', code: undefined, sms: false };
+    if (state.step === 'features') setPicked(selectedFeatures(state.a));
+    if (state.step === 'style') setLook(initialLook(state.a));
     const restored = transcript(state).length;
     setS(state);
     setShown(idea || cat ? Math.max(1, restored - 3) : state.step === 'industry' ? 0 : restored);
@@ -219,7 +186,7 @@ export default function BuildFlow({ seed }) {
   useEffect(() => {
     if (!s?.id) return;
     const send = step => fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: s.id, token: s.token, step, data: {} }) }).catch(() => {});
-    send('visit');
+    saveQueue.current = saveQueue.current.then(() => send('visit'));
     const id = setInterval(() => { if (document.visibilityState === 'visible') send('ping'); }, 30000);
     return () => clearInterval(id);
   }, [s?.id]);
@@ -242,25 +209,26 @@ export default function BuildFlow({ seed }) {
   }, [!!s]);
   useEffect(() => { stick.current = true; }, [s?.step]);
 
-  // Building animation, then hand over to the phone step.
   const ready = started && s && shown >= messages.length;
+
   useEffect(() => {
-    if (s?.step !== 'building' || !ready) return;
-    setBuild(0);
-    let v = 0;
-    const id = setInterval(() => {
-      v += 1; setBuild(v);
-      if (v >= 100) {
-        clearInterval(id);
-        const appCode = encodeApp(normalizeApp({ i: s.a.industry, n: s.a.business, f: s.a.features, c: s.a.color, s: s.a.style, o: s.a.intent }));
-        save('logo', { ...s.a, code: appCode });
-        setTimeout(() => setS(st => ({ ...st, step: 'phone', code: appCode })), 400);
-      }
-    }, 70);
-    return () => clearInterval(id);
+    if (s?.step !== 'preparing') return;
+    const prepared = prepareApp(s.a);
+    const timer = setTimeout(() => setS(st => ({ ...st, step: 'phone', prepared })), 1100);
+    return () => clearTimeout(timer);
+  }, [s?.step, s?.id]);
+
+  // The prepared app stays behind the loading screen until the server clears the phone step.
+  useEffect(() => {
+    if (s?.step !== 'building' || !s.code || !ready) return;
+    const timer = setTimeout(() => {
+      save('built', { ...s.a, code: s.code });
+      setS(st => ({ ...st, step: 'done' }));
+    }, 650);
+    return () => clearTimeout(timer);
   }, [s?.step, ready]);
 
-  useEffect(() => { if (s?.code) QRCode.toDataURL(location.origin + '/app/' + s.code, { margin: 1, width: 300, color: { dark: '#0f172a', light: '#ffffff' } }).then(setQr); }, [s?.code]);
+  useEffect(() => { if (s?.step === 'done' && s.code) QRCode.toDataURL(location.origin + '/app/' + s.code, { margin: 1, width: 300, color: { dark: '#0f172a', light: '#ffffff' } }).then(setQr); }, [s?.step, s?.code]);
   useEffect(() => { if (cooldown <= 0) return; const id = setTimeout(() => setCooldown(c => c - 1), 1000); return () => clearTimeout(id); }, [cooldown]);
 
   if (!s) return <div className="ch"/>;
@@ -272,14 +240,17 @@ export default function BuildFlow({ seed }) {
   const stageAt = STAGES.findIndex(([, , steps]) => steps.includes(s.step));
 
   function save(step, data) {
-    return fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: s.id, token: s.token, step, data }) }).then(r => r.json()).catch(() => ({}));
+    const body = JSON.stringify({ id: s.id, token: s.token, step, data: { ...data, detailQ: meta(data.industry).ask.q } });
+    const send = () => fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }).catch(() => {});
+    saveQueue.current = saveQueue.current.then(send);
+    return saveQueue.current;
   }
   function go(step, patch = {}, saveAs) {
     const a2 = { ...a, ...patch };
-    if (saveAs) save(saveAs, { ...a2, detailQ: meta(a2.industry).ask.q });
+    if (saveAs) save(saveAs, a2);
     setError(''); setInput(''); setMulti([]); setOther('');
-    if (step === 'features') setPicked(a2.features?.length ? a2.features : recommended(resolveIndustry(a2.industry)));
-    if (step === 'style') { const ti = INDUSTRIES[resolveIndustry(a2.industry)]; setLook({ mood: 'rec', hex: undefined, color: a2.color || ti.color, style: a2.style || (ARCHETYPES[ti.arch].dark ? 'dark' : 'modern') }); }
+    if (step === 'features') setPicked(selectedFeatures(a2));
+    if (step === 'style') setLook(initialLook(a2));
     setS(st => ({ ...st, a: a2, step }));
   }
   const chooseIndustry = key => go('intent', { industry: key, idea: '', inferred: false }, 'industry');
@@ -287,7 +258,12 @@ export default function BuildFlow({ seed }) {
     if (!confirm('Start a new app? Your current answers will be cleared.')) return;
     setS({ ...fresh(), id: s.id, token: s.token }); setShown(0); setInput(''); setError(''); setSearch(''); setOpenGroup(null);
   }
-  const finish = (phone, sms) => { const a2 = { ...a, phone }; save('built', { ...a2, code: s.code }); setS(st => ({ ...st, a: a2, sms, step: 'done' })); setCode(''); setError(''); };
+  function startBuild(phone, sms, appCode) {
+    if (!decodeApp(appCode)) throw new Error('The app could not be prepared. Please try again.');
+    setS(st => ({ ...st, a: { ...st.a, phone }, sms, code: appCode, step: 'building' }));
+    setCode('');
+    setError('');
+  }
   async function sendCode(e) {
     e?.preventDefault();
     const digits = input.replace(/[^0-9]/g, '');
@@ -295,10 +271,11 @@ export default function BuildFlow({ seed }) {
     const phone = dial + ' ' + input.trim();
     setBusy(true); setError('');
     try {
-      const res = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', phone: dial + digits }) });
+      const res = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', phone: dial + digits, config: s.prepared || prepareApp(a) }) });
       const out = await res.json();
       if (!res.ok) throw new Error(out.message);
-      if (!out.enabled) return finish(phone, false);
+      if (out.enabled === false) return startBuild(phone, false, out.appCode);
+      if (!out.sent) throw new Error("We couldn’t send the code. Please try again.");
       setS(st => ({ ...st, a: { ...st.a, phone }, sms: true, step: 'verify' })); setCooldown(30); setCode('');
     } catch (err) { setError(err.message || 'We couldn’t send the code. Please try again.'); } finally { setBusy(false); }
   }
@@ -314,9 +291,10 @@ export default function BuildFlow({ seed }) {
     if (!/^\d{6}$/.test(code)) return setError('Enter the 6-digit code.');
     setBusy(true); setError('');
     try {
-      const res = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'check', phone: a.phone.replace(/[^0-9]/g, ''), code, id: s.id, token: s.token }) });
+      const res = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'check', phone: a.phone.replace(/[^0-9]/g, ''), code, id: s.id, token: s.token, config: s.prepared || prepareApp(a) }) });
       const out = await res.json(); if (!res.ok) throw new Error(out.message);
-      finish(a.phone, true);
+      if (!out.verified) throw new Error("Phone verification didn’t complete. Please try again.");
+      startBuild(a.phone, true, out.appCode);
     } catch (err) { setError(err.message || 'That code isn’t right.'); } finally { setBusy(false); }
   }
 
@@ -382,7 +360,7 @@ export default function BuildFlow({ seed }) {
       const hexOk = /^#[0-9a-f]{6}$/i.test(look.hex ?? look.color);
       const contrast = contrastWhite(look.color);
       card = <div className="ch-card">
-        {head('Look & feel', 'Question 5 of 6 · the preview updates as you choose')}
+        {head('Look & feel', 'Question 5 of 6 · brand colors and style')}
         <div className="bd-moods">{moods.map(([k, label, items]) => <button key={k} className={mood[0] === k ? 'on' : ''} onClick={() => setLook(l => ({ ...l, mood: k }))}>
           <span>{items.slice(0, 4).map(([c]) => <i key={c} style={{ background: c }}/>)}</span>{label}</button>)}</div>
         <div className="bd-colors big">{mood[2].map(([c, n]) => <button key={c + n} title={n + ' · ' + c} aria-label={n} aria-pressed={look.color === c} style={{ background: c }} className={look.color.toLowerCase() === c.toLowerCase() ? 'on' : ''} onClick={() => setLook(l => ({ ...l, color: c, hex: c, name: n }))}>{look.color.toLowerCase() === c.toLowerCase() && <Icon name="check" size={14}/>}<small>{n}</small></button>)}</div>
@@ -394,7 +372,7 @@ export default function BuildFlow({ seed }) {
         <div className="bd-scale" aria-label="Your colour scale">{shades(look.color).map((c, i) => <i key={i} style={{ background: c }}/>)}</div>
         <p className="ch-sub">Style</p>
         <div className="bd-styles">{STYLES.map(([k, n]) => <button key={k} className={'st-' + k + (look.style === k ? ' on' : '')} onClick={() => setLook(l => ({ ...l, style: k }))}><b>Aa</b><span>{n}</span></button>)}</div>
-        <button className="ch-primary" disabled={!/^#[0-9a-f]{6}$/i.test(look.color)} onClick={() => go('discover', { color: look.color, colorName: look.name || (COLORS.find(([x]) => x.toLowerCase() === look.color.toLowerCase()) || [, 'Colour ' + look.color.toUpperCase()])[1], style: look.style }, 'style')}>Apply this look <Icon name="arrowRight" size={14}/></button></div>;
+        <button className="ch-primary" disabled={!hexOk} onClick={() => go('discover', { color: look.color, colorName: look.name || (COLORS.find(([x]) => x.toLowerCase() === look.color.toLowerCase()) || [, 'Colour ' + look.color.toUpperCase()])[1], style: look.style }, 'style')}>Apply this look <Icon name="arrowRight" size={14}/></button></div>;
     }
     if (s.step === 'discover') card = <div className="ch-card">
       {head('Launch', 'Question 6 of 6 · select all that apply')}
@@ -403,58 +381,85 @@ export default function BuildFlow({ seed }) {
       <button className="ch-primary" disabled={!multi.length && !other.trim()} onClick={() => go('logo', { discover: [...multi, ...(other.trim() ? [other.trim()] : [])] }, 'discover')}>Continue <Icon name="arrowRight" size={14}/></button></div>;
     if (s.step === 'logo') card = <div className="ch-card">{head('Almost there')}
       <div className="ch-options row">
-        <button onClick={() => go('building', { logo: 'yes' }, 'logo')}><Icon name="checkCircle" size={15}/>Yes, I have one</button>
-        <button onClick={() => go('building', { logo: 'no' }, 'logo')}><Icon name="brush" size={15}/>Not yet</button>
+        <button onClick={() => go('preparing', { logo: 'yes' }, 'logo')}><Icon name="checkCircle" size={15}/>Yes, I have one</button>
+        <button onClick={() => go('preparing', { logo: 'no' }, 'logo')}><Icon name="brush" size={15}/>Not yet</button>
       </div></div>;
-    if (s.step === 'building') card = <div className="ch-card ch-buildcard">
-      <span className="ch-ring" style={{ '--p': build }}><b>{build}%</b></span><div><b>{build < 100 ? 'Building ' + a.business : a.business + ' is ready'}</b><small>Watch it come together in the preview →</small></div></div>;
     if (s.step === 'phone') card = <form className="ch-card" onSubmit={sendCode}>
-      {head('Get your install link')}
+      {head('Mobile number')}
       <div className="ch-input big ch-tel"><select value={dial} onChange={e => setDial(e.target.value)} aria-label="Country code">{DIAL.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select><input autoFocus type="tel" inputMode="tel" value={input} onChange={e => { setInput(e.target.value); setError(''); }} placeholder="Mobile number" autoComplete="tel-national" maxLength={20}/></div>
-      <button className="ch-primary" disabled={!input.trim() || busy}>{busy ? (smsOn ? 'Sending code…' : 'Saving…') : smsOn ? 'Send my code' : 'Continue'} <Icon name={smsOn ? 'plane2' : 'arrowRight'} size={14}/></button>
+      <button className="ch-primary" disabled={!input.trim() || busy}>{busy ? (smsOn ? 'Sending code…' : 'Saving…') : smsOn ? 'Send my code' : 'Build my app'} <Icon name={smsOn ? 'plane2' : 'arrowRight'} size={14}/></button>
       <p className="ch-lock"><Icon name="lock" size={11}/> {smsOn ? 'We’ll text a 6-digit code to verify it’s you.' : 'We only use it to help you with your app.'} Your number stays private.</p></form>;
     if (s.step === 'verify') card = <form className="ch-card" onSubmit={checkCode}>
       {head('Verify your number', 'Sent to ' + a.phone)}
       <label className="ch-code">{Array.from({ length: 6 }, (_, i) => <span key={i} className={i === code.length ? 'cur' : ''}>{code[i] || ''}</span>)}
         <input autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={e => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); setCode(v); setError(''); }} aria-label="6-digit code"/></label>
-      <button className="ch-primary" disabled={code.length !== 6 || busy}>{busy ? 'Checking…' : 'Verify & open my app'} <Icon name="arrowRight" size={14}/></button>
+      <button className="ch-primary" disabled={code.length !== 6 || busy}>{busy ? 'Checking…' : 'Verify & build my app'} <Icon name="arrowRight" size={14}/></button>
       <div className="ch-row"><button type="button" className="ch-skip" disabled={cooldown > 0 || busy} onClick={resend}>{cooldown > 0 ? 'Resend code in ' + cooldown + 's' : 'Resend code'}</button><button type="button" className="ch-skip" onClick={() => { setS(st => ({ ...st, step: 'phone' })); setInput(''); setCode(''); }}>Change number</button></div></form>;
     if (s.step === 'done' && s.code) card = <div className="ch-card ch-done">
       <span className="ch-done-ico"><Icon name="checkCircle" size={22}/></span>
       <h2>{a.business} is live</h2>
       <p>Your interactive app is built{a.first ? ', ' + a.first : ''}. Tap through every screen, then install it on your phone.</p>
       <div className="ch-done-btns"><Link className="ch-primary" href={'/app/' + s.code}>Open my app <Icon name="arrowRight" size={14}/></Link><Link className="ch-ghost" href={'/app/' + s.code + '#install'}><Icon name="mobile" size={14}/> Install on my phone</Link></div>
-      <div className="ch-next"><b>Love it? Take it live.</b><p>Our team can turn this into the complete product your customers use: backend, payments and App Store launch.</p><a href="/#contact">Speak to an App Engineer <Icon name="arrowRight" size={12}/></a></div></div>;
+      <div className="ch-next"><b>Love it? Take it live.</b><p>Our team can turn this into the complete product your customers use: backend, payments and App Store launch.</p><a href={brand.phoneHref}>Call an App Engineer <Icon name="phoneCall" size={12}/></a></div></div>;
   }
 
-  // ---------- live preview ----------
-  const previewCfg = normalizeApp({
-    i: ind, n: a.business || t.name || 'Your Business',
-    f: s.step === 'features' ? picked : a.features?.length ? a.features : recommended(ind),
-    c: s.step === 'style' ? look.color : a.color || t.color,
-    s: s.step === 'style' ? look.style : a.style,
-  });
-  const log = buildLog(s, build);
-  const studioStatus = s.step === 'building' ? 'Building ' + build + '%' : after(s, 'building') ? 'Ready' : 'Live preview';
-  const studio = <section className={'bd-studio' + (s.step === 'building' ? ' is-building' : '') + (s.step === 'done' ? ' is-done' : '')} aria-label="Live app preview">
+  const appReady = s.step === 'done' && Boolean(s.code);
+  const preparing = s.step === 'preparing';
+  const assembling = s.step === 'building';
+  const appCfg = appReady ? decodeApp(s.code) : null;
+  const name = a.business || 'Your app';
+  const setupStatus = {
+    confirm: 'Confirm your business type',
+    intent: 'Choose your app goal',
+    first: 'Add your display name',
+    business: 'Name your business',
+    email: 'Save your project',
+    detail: ind === 'restaurant' ? 'Choose what goes on your menu' : 'Add your business details',
+    features: 'Choose your app screens',
+    style: 'Choose your colors and style',
+    discover: 'Add your launch details',
+    logo: 'Confirm your branding',
+    preparing: 'Applying your answers and branding',
+    phone: 'Enter your mobile number to open the app',
+    verify: 'Verify your mobile number to open the app',
+    building: 'Opening your app',
+  };
+  const progress = ({ preparing: 84, phone: 90, verify: 90, building: 98 })[s.step]
+    ?? Math.round(idx(s.step) / idx('preparing') * 78);
+  const status = setupStatus[s.step];
+  const studio = <section className="bd-studio" aria-label={appCfg ? 'App preview' : 'Build status'}>
     <div className="bd-studio-top">
-      <div className="bd-studio-title"><span className="bd-dot"/><b>{previewCfg.n}</b><small>{t.label} · {ARCHETYPES[t.arch].label}</small></div>
-      <div className="bd-studio-actions"><span className={'bd-status' + (s.step === 'building' ? ' busy' : '')}>{studioStatus}</span>
-        {s.code && <Link className="bd-mini-btn" href={'/app/' + s.code} target="_blank">Open full screen ↗</Link>}
-        <button className="bd-mini-btn mobile-only" onClick={() => setSheet(false)} aria-label="Close preview"><Icon name="x" size={14}/></button></div>
-    </div>
-    <div className="bd-studio-body">
-      <div className="bd-stage">
-        <div className="bd-phone"><div className="bd-notch"/><div className="bd-screen"><GeneratedApp key={ind + previewCfg.s} cfg={previewCfg} splash={false}/>
-          {pre > 0 && <Preloader key={pre} color={previewCfg.c} name={previewCfg.n} label={t.label} dark={previewCfg.s === 'dark'}/>}
-          {s.step === 'building' && <div className="bd-scan" style={{ '--p': build }}><i/></div>}</div></div>
+      <div className="bd-studio-title"><b>{name}</b><small>{t.label}</small></div>
+      <div className="bd-studio-actions"><span className={'bd-status' + (!appCfg ? ' busy' : '')}>{appCfg ? 'Ready' : preparing ? 'Preparing' : assembling ? 'Opening' : after(s, 'preparing') ? 'Waiting for phone' : 'In setup'}</span>
+        {appCfg && <Link className="bd-mini-btn" href={'/app/' + s.code} target="_blank">Open app</Link>}
+        <button className="bd-mini-btn mobile-only" onClick={() => setSheet(false)} aria-label="Close build status"><Icon name="x" size={14}/></button>
       </div>
-      <aside className={'bd-log' + (s.step === 'done' ? ' is-done' : '')}>
-        {s.step === 'done' && qr && <div className="bd-qr"><img src={qr} alt="QR code to open the app on your phone"/><p><b>Scan to install</b>Open on your phone, then Share → Add to Home Screen.</p></div>}
-        <p className="bd-log-h">Build log</p>
-        <ol>{log.map(([ic, text], i) => <li key={i} style={{ animationDelay: (i * 40) + 'ms' }}><span><Icon name={ic} size={13}/></span>{text}</li>)}
-          {s.step === 'building' && build < 100 && <li className="busy"><span><i/></span>Working…</li>}</ol>
-      </aside>
+    </div>
+    <div className={'bd-studio-body' + (appCfg && qr ? '' : ' bd-centered')}>
+      <div className="bd-stage">
+        <div className="bd-phone"><div className="bd-notch"/><div className="bd-screen">
+          {appCfg ? <GeneratedApp key={s.code} cfg={appCfg} splash={false} engineer={<EngineerPop/>}/> :
+            <div className="bd-buffer">
+              <div className="bd-buffer-inner">
+                <div className="bd-buffer-mark" aria-hidden="true">
+                  <span className={'bd-buffer-orbit' + (preparing || assembling ? ' active' : '')}/>
+                  <span className="bd-buffer-symbol"><Icon name="layers" size={28}/></span>
+                </div>
+                <h2>{assembling ? 'Opening your app' : 'Preparing your app'}</h2>
+                <p role="status">{status}</p>
+                <div className="bd-buffer-meter">
+                  <div className="bd-buffer-track" role="progressbar" aria-label="App build progress" aria-valuenow={progress}>
+                    <span style={{ width: progress + '%' }}/>
+                  </div>
+                  <span aria-hidden="true">{progress}%</span>
+                </div>
+              </div>
+            </div>}
+        </div></div>
+      </div>
+      {appCfg && qr && <aside className="bd-log">
+        <div className="bd-qr"><img src={qr} alt="QR code to open the app on your phone"/><p><b>Scan to install</b>Open on your phone, then add it to your home screen.</p></div>
+      </aside>}
     </div>
   </section>;
 
@@ -479,15 +484,16 @@ export default function BuildFlow({ seed }) {
             if (msg.kind === 'me') return <div key={i} className="ch-me">{msg.icon && <Icon name={msg.icon} size={13}/>}{msg.text}</div>;
             return <div key={i} className={'ch-bot' + (first ? ' first' : '')}>
               {first ? <img className="ch-ava" src="/brand/mark-dark.png" alt=""/> : <span className="ch-ava"/>}
-              <div className="ch-bot-text">{msg.kind === 'beats' ? <Beats items={msg.items} live={live} onDone={next}/> : live ? <Typed text={msg.text} onDone={next}/> : <Rich text={msg.text}/>}</div>
+              <div className="ch-bot-text">{live ? <Typed text={msg.text} onDone={next}/> : <Rich text={msg.text}/>}</div>
             </div>;
           })}
+          {(preparing || assembling) && <p className="bd-mobile-progress" role="status">{status} · {progress}%</p>}
           {card && <div className="ch-card-wrap">{card}</div>}
           {error && <p className="ch-error" role="alert">{error}</p>}
         </div></div>
       </main>
       {split && <div className={'bd-side' + (sheet ? ' open' : '')}>{studio}</div>}
     </div>
-    {split && !sheet && <button className="bd-preview-fab" onClick={() => setSheet(true)}><Icon name="mobile" size={15}/> Preview app {s.step === 'building' && '· ' + build + '%'}</button>}
+    {split && !sheet && <button className="bd-preview-fab" onClick={() => setSheet(true)}><Icon name="mobile" size={15}/> {appCfg ? 'Preview app' : 'Build status'}</button>}
   </div>;
 }

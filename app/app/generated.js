@@ -6,9 +6,12 @@ import { ARCHETYPES, FEATURES, INDUSTRIES, featureLabel } from '../../lib/templa
 import { Icon, Img, Qr, Stars, heroImg, itemPic, money, onColor, priceLabel, shortDate } from './kit';
 import { SCREENS, Cart, Cta } from './screens';
 import { HOMES, Splash } from './homes';
+import { restaurantMenu } from '../../lib/restaurant-menu';
 
-export default function GeneratedApp({ cfg, compact = false, goto, splash = !compact }) {
-  const t = INDUSTRIES[cfg.i] || INDUSTRIES.other;
+export default function GeneratedApp({ cfg, compact = false, goto, splash = !compact, engineer }) {
+  const template = INDUSTRIES[cfg.i] || INDUSTRIES.other;
+  const menu = useMemo(() => restaurantMenu(cfg), [cfg]);
+  const t = menu ? { ...template, items: menu, tagline: cfg.detail.join(' · ') } : template;
   const arch = t.arch;
   const A = ARCHETYPES[arch];
   const [view, setView] = useState('home');
@@ -23,9 +26,9 @@ export default function GeneratedApp({ cfg, compact = false, goto, splash = !com
   const [stamps, setStamps] = useState(3);
   const [saved, setSaved] = useState([]);
   const [reserved, setReserved] = useState([]);
-  const [dark, setDark] = useState(cfg.s === 'dark' || A.dark);
+  const [dark, setDark] = useState(cfg.s === 'dark');
   const [notify, setNotify] = useState(true);
-  useEffect(() => setDark(cfg.s === 'dark' || A.dark), [cfg.s, A.dark]);
+  useEffect(() => setDark(cfg.s === 'dark'), [cfg.s]);
   useEffect(() => { if (!booting) return; const id = setTimeout(() => setBooting(false), 1500); return () => clearTimeout(id); }, [booting]);
   useEffect(() => { if (goto?.view) go(goto.view); }, [goto]);
   useEffect(() => { if (view !== 'home' && !['cart', 'profile'].includes(view) && !cfg.f.includes(view)) go('home'); }, [cfg.f]);
@@ -57,7 +60,7 @@ export default function GeneratedApp({ cfg, compact = false, goto, splash = !com
   if (done) body = <Done d={done} ctx={ctx}/>;
   else if (view === 'home') body = <Home ctx={ctx}/>;
   else if (view === 'cart') body = <Cart ctx={ctx}/>;
-  else if (view === 'profile') body = <Profile ctx={ctx} dark={dark} setDark={setDark} notify={notify} setNotify={setNotify}/>;
+  else if (view === 'profile') body = <Profile ctx={ctx} extraScreens={cfg.f.filter(key => !tabs.includes(key))} dark={dark} setDark={setDark} notify={notify} setNotify={setNotify}/>;
   else if (Screen) body = <Screen ctx={ctx} fk={view}/>;
 
   const style = { '--ac': ac, '--on': on, '--r': A.radius + 'px' };
@@ -69,7 +72,8 @@ export default function GeneratedApp({ cfg, compact = false, goto, splash = !com
       <b>{done ? cfg.n : title}</b>
       {sells ? <button className="g-round" onClick={() => go('cart')} aria-label="Basket"><Icon name="bag" size={15}/>{count > 0 && <em>{count}</em>}</button> : <button className="g-round" onClick={() => go('profile')} aria-label="Account"><Icon name="user" size={15}/></button>}
     </div>}
-    <div className="g-body" key={view + (done ? 'd' : '')}>{body}</div>
+    {engineer && <div className="g-engineer-slot">{engineer}</div>}
+    <div className="g-body" key={view + (done ? 'd' : '')}>{view === 'home' && !done && cfg.detail?.length > 0 && !menu && <div className="g-home-brand"><b>{cfg.n}</b><small>{cfg.detail.join(' · ')}</small></div>}{body}</div>
     {sells && count > 0 && view !== 'cart' && !done && <button className="g-cartbar" onClick={() => go('cart')}><span><Icon name="bag" size={15}/><b>{count}</b></span>View basket<b>{money(total)}</b></button>}
     <nav className="g-tabs">{tabs.map(k => { const onT = view === k; return <button key={k} className={onT ? 'on' : ''} onClick={() => go(k)}><Icon name={k === 'home' ? 'home' : FEATURES[k].icon} size={19}/><small>{k === 'home' ? 'Home' : FEATURES[k].tab}</small></button>; })}<button className={view === 'profile' ? 'on' : ''} onClick={() => go('profile')}><Icon name="user" size={19}/><small>Me</small></button></nav>
     {sheet && <div className="g-scrim" onClick={() => setSheet(null)}/>}
@@ -86,12 +90,18 @@ function Done({ d, ctx }) {
     <button className="g-link" onClick={() => ctx.go('profile')}>View in my account</button></div>;
 }
 
-function Profile({ ctx, dark, setDark, notify, setNotify }) {
+function Profile({ ctx, extraScreens, dark, setDark, notify, setNotify }) {
   const { store } = ctx;
   const up = [...store.bookings.map(b => [b.item, b.when]), ...store.reserved.map(r => [r, 'Reserved'])];
   return <>
-    <div className="g-me"><span className="g-av lg"><Img src="/media/av3.jpg"/></span><div><b>Jane Smith</b><small>Member since today · {ctx.cfg.n}</small></div></div>
+    <div className="g-me"><span className="g-av lg"><Img src="/media/av3.jpg"/></span><div><b>{ctx.cfg.first || 'Guest'}</b><small>Member since today · {ctx.cfg.n}</small></div></div>
     {ctx.cfg.f.includes('loyalty') && <div className="g-card g-row-sb"><span>Reward stamps</span><b>{store.stamps} / 10</b></div>}
+    {extraScreens.length > 0 && <>
+      <p className="g-label">More screens</p>
+      <div className="g-list">{extraScreens.map(key => <button key={key} className="g-row g-card" onClick={() => ctx.go(key)}>
+        <span className="g-ic"><Icon name={FEATURES[key].icon} size={15}/></span><b>{ctx.L(key)}</b><Icon name="chevronRight" size={15}/>
+      </button>)}</div>
+    </>}
     <p className="g-label">Upcoming</p>
     {up.length ? <div className="g-list">{up.map(([a, b], i) => <div key={i} className="g-row g-card"><span className="g-ic"><Icon name="calendar" size={15}/></span><div><b>{a}</b><small>{b}</small></div></div>)}</div> : <p className="g-muted">Nothing booked yet.</p>}
     {store.orders.length > 0 && <><p className="g-label">Orders</p><div className="g-list">{store.orders.map(o => <div key={o.no} className="g-row g-card"><span className="g-ic"><Icon name="bag" size={15}/></span><div><b>Order {o.no}</b><small>{o.items} items · {o.total}</small></div><em className="g-pill green">Preparing</em></div>)}</div></>}

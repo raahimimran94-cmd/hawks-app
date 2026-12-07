@@ -3,8 +3,8 @@ export const brand = {
   name: 'Hawk Horizon',
   legal: 'Hawk Horizon Apps',
   phoneLabel: 'Talk to an App Expert',
-  phone: '000-0000-000', // TODO: replace with your real support number
-  phoneHref: 'tel:+10000000000',
+  phone: '(352) 477-2788',
+  phoneHref: 'tel:+13524772788',
   email: 'hello@hawkhorizon.app', // TODO: replace with your real email
   city: 'Downingtown, PA',
   address: '5 Hillcrest Dr, Downingtown, PA 19335',

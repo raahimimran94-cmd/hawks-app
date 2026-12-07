@@ -70,7 +70,7 @@ export default function Home() {
           <Reveal lines={['Chat on the left.', 'Your app builds on the right.']} step={12}/>
           <FadeIn as="p">No forms, no templates to wrestle with. A short conversation and a live preview that updates with every answer.</FadeIn>
         </div>
-        <FadeIn><HowItWorks/></FadeIn>
+        <HowItWorks/>
       </section>
 
       {/* PROOF: numbers strip, testimonial and live tiles */}

@@ -262,79 +262,26 @@ export function useSlideStrip() {
   return [ref, cls];
 }
 
-/* Industry configurator: sector tabs, then three columns (businesses · live app · what's inside).
-   On desktop/laptop it is a sticky scroll section: scrolling down steps through the sectors. */
-const PHONE_H = 566;
+/* Industry configurator with manually selected sector tabs. */
 export function Explorer() {
   const [group, setGroup] = useState(0);
   const [key, setKey] = useState(GROUPS[0][1][0]);
-  const [sticky, setSticky] = useState(false);
-  const [dims, setDims] = useState({ step: 0, top: 96, scale: 1, h: null });
-  const outer = useRef(null);
-  const lock = useRef(0);
-  const groupRef = useRef(0);
   const t = INDUSTRIES[key];
   const [tabsRef, tabsCls] = useSlideStrip();
 
-  const apply = i => {
-    if (i === groupRef.current) return;
-    groupRef.current = i;
-    setGroup(i); setKey(GROUPS[i][1][0]);
-    const el = tabsRef.current, tab = el?.children[i];
-    if (tab) el.scrollTo({ left: tab.offsetLeft - el.clientWidth / 2 + tab.offsetWidth / 2, behavior: 'smooth' });
-  };
-
-  useEffect(() => {
-    const mq = matchMedia('(min-width: 1024px) and (min-height: 700px)');
-    const measure = () => {
-      const on = mq.matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-      setSticky(on);
-      if (!on) { setDims(d => ({ ...d, h: null, scale: 1 })); return; }
-      const vh = innerHeight, step = Math.round(vh * 0.6);
-      const avail = vh - 96 - 40 - 120;
-      const scale = Math.max(0.72, Math.min(1, avail / PHONE_H));
-      const panel = 120 + PHONE_H * scale;
-      const top = Math.max(84, Math.round((vh - panel) / 2) + 20);
-      setDims({ step, top, scale, h: panel + step * (GROUPS.length - 1) + 40 });
-    };
-    measure();
-    addEventListener('resize', measure);
-    mq.addEventListener?.('change', measure);
-    return () => { removeEventListener('resize', measure); mq.removeEventListener?.('change', measure); };
-  }, []);
-
-  useEffect(() => {
-    if (!sticky) return;
-    let raf = 0;
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        if (Date.now() < lock.current || !outer.current) return;
-        const passed = dims.top - outer.current.getBoundingClientRect().top;
-        const i = Math.max(0, Math.min(GROUPS.length - 1, Math.floor((passed + dims.step * 0.5) / dims.step)));
-        apply(i);
-      });
-    };
-    onScroll();
-    addEventListener('scroll', onScroll, { passive: true });
-    return () => { removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
-  }, [sticky, dims]);
-
   const pickGroup = (i, e) => {
-    if (sticky && outer.current) {
-      lock.current = Date.now() + 1200;
-      const y = outer.current.getBoundingClientRect().top + scrollY - dims.top + i * dims.step;
-      apply(i);
-      window.scrollTo({ top: y, behavior: 'smooth' });
-      return;
-    }
-    groupRef.current = i; setGroup(i); setKey(GROUPS[i][1][0]);
-    e?.currentTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    setGroup(i);
+    setKey(GROUPS[i][1][0]);
+    const strip = tabsRef.current;
+    const tab = e.currentTarget;
+    strip?.scrollBy({
+      left: tab.getBoundingClientRect().left - strip.getBoundingClientRect().left + (tab.offsetWidth - strip.clientWidth) / 2,
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
   };
 
-  const panel = <div className={'hx-cfg' + (sticky ? ' is-sticky' : '')} style={sticky ? { top: dims.top, '--s': dims.scale } : undefined}>
-    <div className="hx-cfg-tabs-wrap"><div ref={tabsRef} className={'hx-cfg-tabs ' + tabsCls} role="tablist" aria-label="Sectors">{GROUPS.map(([g, keys], i) => <button key={g} role="tab" aria-selected={group === i} className={group === i ? 'on' : ''} onClick={e => pickGroup(i, e)}>{g}</button>)}</div>
+  return <div className="hx-cfg">
+    <div className="hx-cfg-tabs-wrap"><div ref={tabsRef} className={'hx-cfg-tabs ' + tabsCls} role="tablist" aria-label="Sectors">{GROUPS.map(([g], i) => <button key={g} role="tab" aria-selected={group === i} className={group === i ? 'on' : ''} onClick={e => pickGroup(i, e)}>{g}</button>)}</div>
       <div className="hx-cfg-progress"><i style={{ width: ((group + 1) / GROUPS.length) * 100 + '%' }}/></div></div>
     <div className="hx-cfg-grid">
       <div className="hx-cfg-list" role="listbox" aria-label="Businesses">
@@ -344,7 +291,7 @@ export function Explorer() {
           <b>{INDUSTRIES[k].label}</b><small>{INDUSTRIES[k].f.length} screens</small>
         </button>)}
       </div>
-      <div className="hx-cfg-stage" style={sticky ? { height: PHONE_H * dims.scale + 6 } : undefined}><div className="hx-cfg-phone"><AppPhone industry={key}/></div></div>
+      <div className="hx-cfg-stage"><div className="hx-cfg-phone"><AppPhone industry={key}/></div></div>
       <div className="hx-cfg-info" key={key}>
         <p className="hx-cfg-h">Sample app · {t.label}</p>
         <h3>{t.name}</h3>
@@ -355,7 +302,6 @@ export function Explorer() {
       </div>
     </div>
   </div>;
-  return sticky ? <div ref={outer} className="hx-cfg-outer" style={{ height: dims.h }}>{panel}</div> : <div ref={outer}>{panel}</div>;
 }
 
 /* App gallery: as the page scrolls, the row of real apps glides sideways (desktop & tablet).
@@ -435,24 +381,49 @@ const HOW = [
 ];
 const HOW_ICONS = ['chat', 'wand', 'qr'];
 export function HowItWorks() {
-  const [step, setStep] = useState(0);
-  const [tick, setTick] = useState(0);
-  const ref = useRef(null);
-  const [on, setOn] = useState(false);
+  const [{ step, tick }, setProgress] = useState({ step: 0, tick: 0 });
+  const track = useRef(null);
+  const panel = useRef(null);
+
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { threshold: 0.3 });
-    io.observe(ref.current);
-    return () => io.disconnect();
+    let frame = 0;
+    const sync = () => {
+      frame = 0;
+      const style = getComputedStyle(panel.current);
+      if (style.position !== 'sticky') return;
+      const travel = track.current.offsetHeight - panel.current.offsetHeight;
+      if (travel <= 0) return;
+      const offset = parseFloat(style.top) - track.current.getBoundingClientRect().top;
+      const progress = Math.max(0, Math.min(HOW.length, offset / travel * HOW.length));
+      const active = Math.min(HOW.length - 1, Math.floor(progress));
+      const percent = Math.round((progress - active) * 100);
+      setProgress(previous => previous.step === active && previous.tick === percent ? previous : { step: active, tick: percent });
+    };
+    const queueSync = () => { if (!frame) frame = requestAnimationFrame(sync); };
+    const observer = new ResizeObserver(queueSync);
+    observer.observe(track.current);
+    addEventListener('scroll', queueSync, { passive: true });
+    queueSync();
+    return () => {
+      observer.disconnect();
+      removeEventListener('scroll', queueSync);
+      cancelAnimationFrame(frame);
+    };
   }, []);
-  useEffect(() => {
-    if (!on) return;
-    const id = setInterval(() => setTick(v => v + 1), 120);
-    return () => clearInterval(id);
-  }, [on]);
-  useEffect(() => { if (tick >= 100) { setTick(0); setStep(s => (s + 1) % 3); } }, [tick]);
-  const pick = n => { setStep(n); setTick(0); };
-  return <div className="hx-how" ref={ref}>
-    <ol className="hx-how-steps">{HOW.map(([n, h, p], k) => <li key={n} className={k === step ? 'on' : ''}><button onClick={() => pick(k)}>
+
+  function pick(index) {
+    const style = getComputedStyle(panel.current);
+    if (style.position !== 'sticky') {
+      setProgress({ step: index, tick: 100 });
+      return;
+    }
+    const travel = track.current.offsetHeight - panel.current.offsetHeight;
+    const start = track.current.getBoundingClientRect().top + scrollY - parseFloat(style.top);
+    scrollTo({ top: start + (index + 0.1) / HOW.length * travel, behavior: 'instant' });
+  }
+
+  return <div className="hx-how-track" ref={track}><div className="hx-how" ref={panel}>
+    <ol className="hx-how-steps">{HOW.map(([n, h, p], k) => <li key={n} className={k === step ? 'on' : ''}><button aria-current={k === step ? "step" : undefined} onClick={() => pick(k)}>
       <span className="hx-how-top"><span className="hx-how-ico"><Icon name={HOW_ICONS[k]} size={16}/></span><span className="hx-num">{n}</span></span><b>{h}</b><p>{p}</p><i><em style={{ width: (k === step ? tick : k < step ? 100 : 0) + '%' }}/></i></button></li>)}</ol>
     <div className="hx-win">
       <div className="hx-win-bar"><span/><span/><span/><p>hawkhorizon.app/build</p></div>
@@ -471,7 +442,7 @@ export function HowItWorks() {
         </div>
       </div>
     </div>
-  </div>;
+  </div></div>;
 }
 
 /* Feature tiles */

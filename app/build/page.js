@@ -5,6 +5,7 @@ import '@fontsource/poppins/700.css';
 import './intro.css';
 import './build.css';
 import '../app/generated.css';
+import '../app/shell.css';
 import BuildIntro from './intro';
 import BuildFlow from './flow';
 

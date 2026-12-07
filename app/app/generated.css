@@ -472,10 +472,10 @@
 .g-look{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;height:130px}.g-look>*{border-radius:18px;overflow:hidden}
 .g-beauty .g-title h3,.g-beauty .g-sec b{font-weight:400}
 /* ======================= FAMILY: FITNESS ======================= */
-.g-fitness{--bg:#0b0b10;--card:#17151f;--ink:#f4f4f6;--muted:#8d8a99;--line:#2a2733}
-.g-fitness .g-round{background:#201d2a;color:#fff}
+.g-fitness.g-dark{--bg:#0b0b10;--card:#17151f;--ink:#f4f4f6;--muted:#8d8a99;--line:#2a2733}
+.g-fitness.g-dark .g-round{background:#201d2a;color:#fff}
 .g-dial{display:flex;justify-content:space-between;gap:6px}
-.g-dial button{position:relative;width:54px;height:54px;border-radius:50%;background:#1d1a26;color:#9c99a8;font-weight:600;font-size:15px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #2c2838}
+.g-dial button{position:relative;width:54px;height:54px;border-radius:50%;background:var(--card);color:var(--muted);font-weight:600;font-size:15px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line)}
 .g-dial button small{position:absolute;bottom:-17px;font-size:8.5px;letter-spacing:.1em;color:var(--ink);font-weight:700}
 .g-dial .on{background:var(--ac);color:var(--on);box-shadow:0 0 24px color-mix(in srgb,var(--ac) 60%,transparent)}
 .g-focus{position:relative;display:block;width:100%;height:190px;margin-top:14px;border-radius:26px;overflow:hidden;text-align:left;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);flex:none}
@@ -487,14 +487,14 @@
 .g-focus span i{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-style:normal}
 .g-fitgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .g-fitgrid .tall{grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between}
-.g-fitgrid .g-card{border-radius:22px;box-shadow:inset 0 0 0 1px #2a2733}
+.g-fitgrid .g-card{border-radius:22px;box-shadow:inset 0 0 0 1px var(--line)}
 .g-fitgrid .g-card svg{color:var(--ac)}
 .g-fitgrid b{font-size:24px;font-weight:500}.g-fitgrid b small{display:inline;font-size:12px}
-.g-fitness .g-card,.g-fitness .g-svc,.g-fitness .g-person,.g-fitness .g-plan{box-shadow:inset 0 0 0 1px #2a2733}
-.g-fitness .g-tabs{background:#121019;border-top-color:#221f2b}
-.g-fitness .g-chips button,.g-fitness .g-days button,.g-fitness .g-times button{background:#1d1a26}
+.g-fitness .g-card,.g-fitness .g-svc,.g-fitness .g-person,.g-fitness .g-plan{box-shadow:inset 0 0 0 1px var(--line)}
+.g-fitness.g-dark .g-tabs{background:#121019;border-top-color:#221f2b}
+.g-fitness.g-dark .g-chips button,.g-fitness.g-dark .g-days button,.g-fitness.g-dark .g-times button{background:#1d1a26}
 .g-class .g-pill.solid{font-size:10px}
-.g-fitness .g-timeline i{background:#17151f}
+.g-fitness.g-dark .g-timeline i{background:#17151f}
 /* ======================= FAMILY: EDUCATION ======================= */
 .g-education{--bg:#fbf7f2;--line:#efe7dd}
 .g-edu-hero{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:150px;padding:18px;border-radius:28px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 80%,#fff),var(--ac));color:var(--on);text-align:left;overflow:hidden;flex:none}
@@ -607,3 +607,9 @@
 .g-hero-sm{position:relative;height:130px;border-radius:var(--r);overflow:hidden;color:#fff;flex:none}
 .g-hero-sm::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.75))}
 .g-hero-sm>div{position:absolute;left:14px;bottom:12px;z-index:1}.g-hero-sm b{display:block;font-size:16px}.g-hero-sm small{color:rgba(255,255,255,.8)}
+
+.g-food-head b{display:block;overflow-wrap:anywhere}
+.g-home-brand{display:grid;gap:3px;margin-bottom:16px;padding:12px 14px;border-radius:var(--r);background:color-mix(in srgb,var(--ac) 10%,transparent);overflow-wrap:anywhere}
+.g-home-brand small{font-size:11px}
+.g-dish:has(>.g-imgfb){background:color-mix(in srgb,var(--ac) 65%,#111827)}
+.g-dish>.g-imgfb{background:radial-gradient(ellipse at 75% 10%,color-mix(in srgb,var(--ac) 65%,#fff),transparent 65%)}

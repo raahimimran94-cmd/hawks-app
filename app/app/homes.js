@@ -17,13 +17,15 @@ function FoodHome({ ctx }) {
   const cats = [...new Set(t.items.map(x => x.m))];
   const emoji = { Burgers: '🍔', Pizza: '🍕', Bowls: '🥗', Desserts: '🍰', Coffee: '☕', 'Cold drinks': '🧋', Bakery: '🥐', Beans: '🫘', Bread: '🍞', Sweet: '🧁', Cakes: '🎂', Pastry: '🥐', 'Fruit & veg': '🥑', Dairy: '🥛', Boxes: '📦' };
   const order = first(ctx, 'order');
+  const offer = has(ctx, 'offers');
+  const personalizedMenu = cfg.i === 'restaurant' && cfg.detail?.length;
   const promo = { grocery: ['Fresh deals', 'every day'], coffee: ['Skip the', 'queue today'], bakery: ['Fresh bakes', 'every morning'] }[cfg.i] || ['Fast food', 'delivered fast'];
   const head = { coffee: ['Good morning ☕', 'Your usual, ready when you arrive'], bakery: ['Fresh from the oven', 'Pre-order today’s bakes'], grocery: ['Fresh groceries', 'Delivered in under 60 minutes'] }[cfg.i] || ['Let’s find your', 'new favorite meal!'];
   return <>
-    <div className="g-food-head"><span className="g-av"><Img src="/media/av5.jpg"/></span><div><small>Deliver to</small><b>Home · 12 Harbour Rd ⌄</b></div><button className="g-round ac" onClick={() => ctx.go('cart')}><Icon name="bag" size={15}/>{cart.count > 0 && <em>{cart.count}</em>}</button></div>
+    <div className="g-food-head"><span className="g-av"><Img src="/media/av5.jpg"/></span><div><small>{cfg.first ? 'Welcome, ' + cfg.first : t.label}</small><b>{cfg.n}</b></div><button className="g-round ac" onClick={() => ctx.go('cart')}><Icon name="bag" size={15}/>{cart.count > 0 && <em>{cart.count}</em>}</button></div>
     <h2 className="g-display">{head[0]}<br/><span>{head[1]}</span></h2>
-    <div className="g-pills">{cats.map(c => <button key={c} onClick={() => order && ctx.go(order)}><i>{emoji[c] || '✨'}</i>{c}</button>)}</div>
-    <button className="g-promo" onClick={() => ctx.go(has(ctx, 'offers') || order)}><div><b>{promo[0]}</b><b>{promo[1]}</b><em><b>15%</b>OFF on your first order</em></div><Img src={itemPic(cfg, 0)}/></button>
+    <div className="g-pills">{cats.map(c => <button key={c} onClick={() => order && ctx.go(order, { category: c })} disabled={!order}><i>{emoji[c] || '✨'}</i>{c}</button>)}</div>
+    <button className="g-promo" onClick={() => offer || order ? ctx.go(offer || order) : ctx.openSheet({ type: 'item', item: t.items[0], i: 0 })}><div><b>{personalizedMenu ? 'From our kitchen' : promo[0]}</b>{!personalizedMenu && <b>{promo[1]}</b>}{offer && <em><b>15%</b>OFF on your first order</em>}</div><Img src={itemPic(cfg, 0)}/></button>
     <Sec title={cfg.i === 'grocery' ? 'Popular picks' : 'Popular near you'} onMore={order && (() => ctx.go(order))}/>
     <div className="g-hscroll">{t.items.map((x, i) => <button key={x.n} className="g-dish" onClick={() => ctx.openSheet({ type: 'item', item: x, i })}><Img src={itemPic(cfg, i)}/><em className="g-time"><Icon name="clock" size={11}/> 20–30 min</em><div><b>{x.n}</b><small>{x.d}</small><span className="g-row-sb"><b>{priceLabel(x)}</b><i className="g-add" onClick={e => { e.stopPropagation(); cart.add(x); }}><Icon name="plus" size={14}/></i></span></div></button>)}</div>
     {has(ctx, 'reserve') && <button className="g-band" onClick={() => ctx.go(has(ctx, 'reserve'))}><Icon name="calendar" size={18}/><div><b>Book a table tonight</b><small>Tables available from 18:30</small></div><Icon name="chevronRight" size={16}/></button>}
@@ -59,7 +61,7 @@ function HealthHome({ ctx }) {
   const book = first(ctx, 'booking');
   const specs = cfg.i === 'pharmacy' ? [['plus', 'Refills'], ['droplet', 'Vitamins'], ['shield', 'First aid'], ['heart', 'Wellness']] : [['heart', 'Cardiology'], ['stethoscope', 'General'], ['activity', 'Therapy'], ['droplet', 'Labs']];
   return <>
-    <div className="g-row g-health-top"><span className="g-av"><Img src="/media/av2.jpg"/></span><div><small>Welcome back 👋</small><b>Adam Brooks</b></div><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })}><Icon name="bell" size={15}/><em className="dot"/></button></div>
+    <div className="g-row g-health-top"><span className="g-av"><Img src="/media/av2.jpg"/></span><div><small>Welcome back 👋</small><b>{cfg.first || 'Guest'}</b></div><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })}><Icon name="bell" size={15}/><em className="dot"/></button></div>
     <label className="g-search static"><Icon name="search" size={15}/><span>Search doctors, services…</span></label>
     <div className="g-specs">{specs.map(([ic, l]) => <button key={l} onClick={() => ctx.go(first(ctx, 'team', 'services', 'refill') || cfg.f[0])}><span><Icon name={ic} size={18}/></span><small>{l}</small></button>)}</div>
     {cfg.i === 'pharmacy' ? <button className="g-docard" onClick={() => ctx.go(has(ctx, 'refill'))}><div><em>⏱ Ready in 2 hours</em><small>Prescriptions</small><b>Request a refill in seconds</b><span>Collect in store or get it delivered</span></div><Img src={itemPic(cfg, 0)}/></button>
@@ -79,7 +81,7 @@ function PetsHome({ ctx }) {
   const { cfg, t } = ctx;
   const vet = cfg.i === 'vet';
   return <>
-    <div className="g-row-sb"><span className="g-row"><span className="g-av"><Img src="/media/av3.jpg"/></span><span><small>Hi, Jessica</small><b className="g-h4">Good morning</b></span></span><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })}><Icon name="bell" size={15}/></button></div>
+    <div className="g-row-sb"><span className="g-row"><span className="g-av"><Img src="/media/av3.jpg"/></span><span><small>{cfg.first ? 'Hi, ' + cfg.first : 'Welcome'}</small><b className="g-h4">Good morning</b></span></span><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })}><Icon name="bell" size={15}/></button></div>
     <div className="g-pet-hero"><div><h2>{vet ? 'Gentle care for every pet' : 'Find your furry favorite'}</h2><button onClick={() => primaryGo(ctx)}>{t.cta} <Icon name="arrowRight" size={13}/></button></div><span className="g-blob"/><Img src={heroImg(cfg)}/></div>
     <div className="g-bubbles">{[['🐶', 'Dog'], ['🐱', 'Cat'], ['🐦', 'Birds'], ['🐠', 'Fish'], ['🐰', 'Small']].map(([e, l], i) => <button key={l} className={i === 1 ? 'on' : ''} onClick={() => primaryGo(ctx)}><span>{e}</span><small>{l}</small></button>)}</div>
     {vet && <div className="g-card g-row g-appt"><span className="g-av"><Img src="/media/dog.jpg"/></span><div><small>NEXT VISIT</small><b>Annual check-up · Bailey</b><span className="g-meta">Thu, 10:30 · Dr. Emma Hart</span></div><button className="g-round ac" onClick={() => ctx.go(cfg.f[0])}><Icon name="arrowRight" size={14}/></button></div>}
@@ -109,7 +111,7 @@ function FitnessHome({ ctx }) {
   const [day, setDay] = useState(2);
   const go = first(ctx, 'workouts', 'schedule') || cfg.f[0];
   return <>
-    <div className="g-row-sb"><span className="g-row"><span className="g-av"><Img src="/media/coach.jpg"/></span><span><small>Welcome back</small><b className="g-h4">Alex Morgan!</b></span></span><em className="g-pill solid">Pro member</em></div>
+    <div className="g-row-sb"><span className="g-row"><span className="g-av"><Img src="/media/coach.jpg"/></span><span><small>Welcome back</small><b className="g-h4">{cfg.first || 'Guest'}</b></span></span><em className="g-pill solid">Pro member</em></div>
     <div className="g-dial">{nextDays(5, -2).map((d, i) => <button key={i} className={day === i ? 'on' : ''} onClick={() => setDay(i)}>{d.getDate()}{i === 2 && <small>TODAY</small>}</button>)}</div>
     <button className="g-focus" onClick={() => ctx.go(go)}><Img src={heroImg(cfg)}/><div><small>{cfg.i === 'sports' ? 'Next session' : 'Today’s focus'}</small><b>{cfg.i === 'sports' ? t.items[0].n : 'Upper Body'}</b><em><Icon name="zap" size={12}/> {cfg.i === 'sports' ? t.items[0].m : '6 exercises · 45 min'}</em><span>Continue <i><Icon name="arrowRight" size={13}/></i></span></div></button>
     <div className="g-fitgrid"><div className="g-card tall"><div className="g-row-sb"><small>Calories</small><Icon name="flame" size={15}/></div><b className="g-big">362<small> kcal</small></b></div><div className="g-card"><div className="g-row-sb"><small>Active time</small><Icon name="clock" size={14}/></div><b>48<small> min</small></b></div><div className="g-card"><div className="g-row-sb"><small>Avg. HR</small><Icon name="activity" size={14}/></div><b>124<small> bpm</small></b></div></div>
@@ -124,7 +126,7 @@ function EducationHome({ ctx }) {
   const school = cfg.i === 'school';
   const go = first(ctx, 'courses', 'schedule') || cfg.f[0];
   return <>
-    <div className="g-row-sb"><span className="g-row"><span className="g-av"><Img src="/media/av4.jpg"/></span><span><b className="g-h4">Hello, {school ? 'Sarah' : 'Jacob'}</b><small>⚡ {school ? 'Parent of Ben · Year 8' : 'Progress 76%'}</small></span></span><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })}><Icon name="bell" size={15}/><em className="dot"/></button></div>
+    <div className="g-row-sb"><span className="g-row"><span className="g-av"><Img src="/media/av4.jpg"/></span><span><b className="g-h4">Hello, {cfg.first || 'Guest'}</b><small>⚡ {school ? 'Parent of Ben · Year 8' : 'Progress 76%'}</small></span></span><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })}><Icon name="bell" size={15}/><em className="dot"/></button></div>
     <button className="g-edu-hero" onClick={() => ctx.go(go)}><div><b>{school ? 'Science fair this Friday' : 'A series of Olympiads'}</b><small>{school ? 'Projects due Thursday · Hall B' : 'Your chance to prove yourself'}</small><i className="g-round dark"><Icon name="arrowRight" size={14}/></i></div><span>{school ? '🧪' : '🏆'}</span></button>
     <div className="g-row-2"><div className="g-card g-stat p"><small>{school ? 'Attendance' : 'Lessons'}</small><b>{school ? '97%' : '78'}</b></div><div className="g-card g-stat y"><small>{school ? 'Average' : 'Hours'}</small><b>{school ? 'A-' : '43'}</b></div></div>
     {school ? <><Sec title="Today’s timetable" onMore={has(ctx, 'schedule') && (() => ctx.go(has(ctx, 'schedule')))}/>
@@ -140,7 +142,7 @@ function EducationHome({ ctx }) {
 function PropertyHome({ ctx }) {
   const { cfg, t } = ctx;
   if (cfg.i === 'propertymgmt') return <>
-    <div className="g-row-sb"><span className="g-row"><span className="g-av"><Img src="/media/av4.jpg"/></span><span><b className="g-h4">Daniel Reed</b><small>Property manager</small></span></span><span className="g-row"><button className="g-round" onClick={() => ctx.go(has(ctx, 'request') || cfg.f[0])}><Icon name="plus" size={15}/></button><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })}><Icon name="bell" size={15}/></button></span></div>
+    <div className="g-row-sb"><span className="g-row"><span className="g-av"><Img src="/media/av4.jpg"/></span><span><b className="g-h4">{cfg.first || 'Guest'}</b><small>Property manager</small></span></span><span className="g-row"><button className="g-round" onClick={() => ctx.go(has(ctx, 'request') || cfg.f[0])}><Icon name="plus" size={15}/></button><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })}><Icon name="bell" size={15}/></button></span></div>
     <b className="g-h3">Property summary</b>
     <div className="g-statgrid">{[['building', 'Properties', '02'], ['home', 'Occupied', '140', '/150'], ['wallet', 'Rent collected', '120', '/140'], ['wrench', 'Maint. request', '05']].map(([ic, l, v, s]) => <button key={l} className="g-card g-stat2" onClick={() => ctx.go(cfg.f[0])}><span><Icon name={ic} size={15}/></span><small>{l}</small><b>{v}<em>{s}</em></b></button>)}</div>
     <div className="g-card"><div className="g-row-sb"><b>Occupancy rates</b><small>Monthly ⌄</small></div><Bars values={[70, 85, 60, 92, 74, 88]} labels={['Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul']} color="var(--ac)"/></div>
@@ -161,14 +163,14 @@ function PropertyHome({ ctx }) {
 function FinanceHome({ ctx }) {
   const { cfg, t } = ctx;
   if (cfg.i === 'insurance') return <>
-    <div className="g-row-sb"><span className="g-row"><span className="g-av"><Img src="/media/av5.jpg"/></span><span><small>Good to see you</small><b className="g-h4">Emma Clarke</b></span></span><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })}><Icon name="bell" size={15}/></button></div>
+    <div className="g-row-sb"><span className="g-row"><span className="g-av"><Img src="/media/av5.jpg"/></span><span><small>Good to see you</small><b className="g-h4">{cfg.first || 'Guest'}</b></span></span><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })}><Icon name="bell" size={15}/></button></div>
     <div className="g-balance ins"><small>Your cover</small><b>3 active policies</b><em>✓ Everything is protected</em><div className="g-row-sb"><span>Next payment · $79</span><span>1 Aug</span></div></div>
     <QuickRow ctx={ctx} cls="fin"/>
     <Sec title="Policies" onMore={has(ctx, 'services') && (() => ctx.go(has(ctx, 'services')))}/>
     <div className="g-list">{t.items.map((x, i) => <button key={x.n} className="g-row g-card" onClick={() => ctx.openSheet({ type: 'item', item: x, i })}><span className="g-ic"><Icon name={['car', 'home', 'heart', 'plane'][i]} size={16}/></span><div><b>{x.n}</b><small>{x.d}</small></div><b>{money(x.p)}<small>/{x.m.replace('per ', '')}</small></b></button>)}</div>
   </>;
   return <>
-    <div className="g-row-sb"><span className="g-row"><span className="g-av"><Img src="/media/av1.jpg"/></span><span><small>Balance</small><b className="g-h4">Hi, Natalie</b></span></span><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })}><Icon name="bell" size={15}/></button></div>
+    <div className="g-row-sb"><span className="g-row"><span className="g-av"><Img src="/media/av1.jpg"/></span><span><small>Balance</small><b className="g-h4">Hi, {cfg.first || 'Guest'}</b></span></span><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })}><Icon name="bell" size={15}/></button></div>
     <div className="g-balance"><small>Total balance</small><b>$12,680<span>.42</span></b><em>▲ 2.4% this month</em><div className="g-row-sb"><span>•••• 4821</span><span>VISA</span></div></div>
     <QuickRow ctx={ctx} cls="fin"/>
     <div className="g-card"><div className="g-row-sb"><b>Expenses</b><small>This month</small></div><b className="g-h2">$1,842<small>.56</small></b><Bars values={[45, 70, 55, 85, 60, 92, 48]} labels={['M', 'T', 'W', 'T', 'F', 'S', 'S']} color="var(--ac)" height={80}/></div>
@@ -269,6 +271,7 @@ export const HOMES = { food: FoodHome, retail: RetailHome, health: HealthHome, p
 export function Splash({ ctx }) {
   const { cfg, t, arch } = ctx;
   const initial = cfg.n.trim()[0]?.toUpperCase() || 'A';
+  if (arch === 'food' && cfg.detail?.length) return <div className="g-splash plain food"><span>{initial}</span><b>{cfg.n}</b><small>{t.tagline}</small><i/></div>;
   if (arch === 'food') return <div className="g-splash food"><h1>{cfg.i === 'grocery' ? <>Fresh<br/>groceries<br/><small>in 60 min</small></> : cfg.i === 'coffee' ? <>Coffee<br/><small>made</small><br/>your way</> : cfg.i === 'bakery' ? <>Fresh<br/><small>from the</small><br/>oven</> : <>Fast <small>food</small><br/>Delivered<br/><small>fast</small></>}</h1><em><b>15%</b>OFF your first order</em><Img src={itemPic(cfg, 0)}/></div>;
   if (arch === 'fitness') return <div className="g-splash fit"><Img src={heroImg(cfg)}/><h1>Meet<br/>your<br/>coach,</h1><small>start your journey</small></div>;
   if (arch === 'property' || arch === 'travel' || arch === 'beauty') return <div className={'g-splash photo ' + arch}><Img src={heroImg(cfg)}/><div><b>{cfg.n}</b><small>{t.tagline}</small></div></div>;
