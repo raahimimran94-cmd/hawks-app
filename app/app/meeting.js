@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../home/icons';
+import { isListedMeetingZone, meetingZoneLabel, meetingZones, validMeetingZone } from '../../lib/meeting-time';
 
 export default function MeetingDialog({ appCode, appName, contact, onClose }) {
   const dialog = useRef(null);
@@ -8,6 +9,13 @@ export default function MeetingDialog({ appCode, appName, contact, onClose }) {
   const sending = useRef(false);
   const [state, setState] = useState('idle');
   const [error, setError] = useState('');
+  const [localZone] = useState(() => {
+    const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return validMeetingZone(detected) ? detected : 'UTC';
+  });
+
+  const [otherZones] = useState(() => (Intl.supportedValuesOf?.('timeZone') || [])
+    .filter(zone => zone !== localZone && !isListedMeetingZone(zone)));
 
   useEffect(() => { dialog.current.showModal(); }, []);
 
@@ -48,7 +56,22 @@ export default function MeetingDialog({ appCode, appName, contact, onClose }) {
     </div> : <form onSubmit={submit} className="en-meeting-form">
       <label>Name<input name="name" autoComplete="name" maxLength={120} defaultValue={contact?.name} required autoFocus/></label>
       <label>Email<input name="email" type="email" autoComplete="email" maxLength={254} defaultValue={contact?.email} required/></label>
-      <label>Preferred date<input name="date" type="date" required/></label>
+      <div className="en-meeting-when">
+        <label>Preferred date<input name="date" type="date" required/></label>
+        <label>Preferred time<input name="time" type="time" step={60} required/></label>
+      </div>
+      <label>Time zone
+        <select name="timeZone" defaultValue={localZone} aria-describedby="en-meeting-zone-hint" required>
+          {!isListedMeetingZone(localZone) && <option value={localZone}>{meetingZoneLabel(localZone)} (your device)</option>}
+          {meetingZones.map(([group, zones]) => <optgroup key={group} label={group}>
+            {zones.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+          </optgroup>)}
+          {otherZones.length > 0 && <optgroup label="Other time zones">
+            {otherZones.map(zone => <option key={zone} value={zone}>{meetingZoneLabel(zone)}</option>)}
+          </optgroup>}
+        </select>
+        <small id="en-meeting-zone-hint">Enter the time as it appears in the selected time zone.</small>
+      </label>
       <label>Purpose<input name="purpose" maxLength={120} required/></label>
       <label>Short message <small>(optional)</small><textarea name="message" rows={3} maxLength={500}/></label>
       {error && <p className="en-meeting-error" role="alert">{error}</p>}

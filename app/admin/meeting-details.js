@@ -1,7 +1,13 @@
+import { meetingZoneLabel } from '../../lib/meeting-time';
+
 export function MeetingDetails({ request }) {
+  const time = request.meeting_time?.slice(0, 5);
+  const dateTime = request.meeting_date + (time ? 'T' + time : '');
   return <div className="ad-meeting-details">
     <b>{request.meeting_purpose}</b>
-    <small>Preferred date <time dateTime={request.meeting_date}>{request.meeting_date}</time></small>
+    <small>Preferred <time dateTime={dateTime}>{request.meeting_date}{time && ' at ' + time}</time>
+      {request.meeting_time_zone && ' · ' + meetingZoneLabel(request.meeting_time_zone)}
+    </small>
     {request.meeting_message && <p>{request.meeting_message}</p>}
   </div>;
 }

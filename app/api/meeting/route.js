@@ -1,5 +1,6 @@
 import { check, db, endpoint, HttpError, json, limit } from '../../../lib/hawks';
 import { decodeApp } from '../../../lib/templates';
+import { validMeetingZone } from '../../../lib/meeting-time';
 
 const clean = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
 
@@ -8,6 +9,8 @@ export const POST = endpoint(async request => {
   const name = clean(body?.name, 120);
   const email = clean(body?.email, 254).toLowerCase();
   const date = clean(body?.date, 20);
+  const time = typeof body?.time === 'string' ? body.time.trim() : '';
+  const timeZone = typeof body?.timeZone === 'string' ? body.timeZone.trim() : '';
   const purpose = clean(body?.purpose, 120);
   const message = clean(body?.message, 500);
   const appCode = body?.appCode;
@@ -20,6 +23,8 @@ export const POST = endpoint(async request => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(epoch) || new Date(epoch).toISOString().slice(0, 10) !== date) {
     throw new HttpError(400, 'Choose a valid meeting date.');
   }
+  if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new HttpError(400, 'Choose a valid meeting time.');
+  if (timeZone.length > 80 || !validMeetingZone(timeZone)) throw new HttpError(400, 'Choose a valid time zone.');
   if (!purpose) throw new HttpError(400, 'Enter a meeting purpose.');
   if (typeof appCode !== 'string' || !/^[A-Za-z0-9_-]{1,4000}$/.test(appCode) || !decodeApp(appCode)) {
     throw new HttpError(400, 'Open a completed app before requesting a meeting.');
@@ -31,7 +36,8 @@ export const POST = endpoint(async request => {
 
   await limit(['meeting-ip:' + (request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'local'), 8]);
   check(await db().from('hawks_contacts').upsert({
-    id: requestId, name, email, meeting_date: date, meeting_purpose: purpose,
+    id: requestId, name, email, meeting_date: date, meeting_time: time, meeting_time_zone: timeZone,
+    meeting_purpose: purpose,
     meeting_message: message, app_code: appCode,
   }, { onConflict: 'id', ignoreDuplicates: true }));
   return Response.json({ ok: true });

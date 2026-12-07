@@ -130,10 +130,15 @@ a.en-trigger:hover{border-color:#ffffff87}
 .en-meeting-form{display:grid;gap:12px}
 .en-meeting-form label{display:block;font-size:13px;font-weight:600}
 .en-meeting-form label small{color:#526175;font-weight:400}
-.en-meeting-form input,.en-meeting-form textarea{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1px solid #d5dfeb;border-radius:9px;background:#fff;color:#0f172a;font:inherit;font-weight:400}
+.en-meeting-form input,.en-meeting-form select,.en-meeting-form textarea{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1px solid #d5dfeb;border-radius:9px;background:#fff;color:#0f172a;font:inherit;font-weight:400}
 .en-meeting-form textarea{resize:vertical}
 .en-meeting-submit{justify-self:start;padding:10px 16px;border:0;border-radius:999px;background:#1072b7;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .en-meeting-submit:disabled,.en-meeting-close:disabled{opacity:.55;cursor:wait}
 .en-meeting-success .en-meeting-submit{margin-top:16px}
 .en-meeting p.en-meeting-error{color:#b42318}
 .en-meeting :focus-visible,.en-schedule:focus-visible{outline:2px solid #1072b7;outline-offset:2px}
+
+.en-meeting-when{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.en-meeting-when input{min-width:0}
+#en-meeting-zone-hint{display:block;margin-top:5px}
+@media(max-width:360px){.en-meeting-when{grid-template-columns:1fr}}
