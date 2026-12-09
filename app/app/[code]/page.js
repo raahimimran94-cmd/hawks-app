@@ -19,7 +19,7 @@ export async function generateMetadata({ params }) {
     description: INDUSTRIES[cfg.i].tagline,
     manifest: `/app/${code}/manifest.webmanifest`,
     appleWebApp: { capable: true, title: cfg.n, statusBarStyle: 'default' },
-    icons: { icon: `/app/${code}/icon`, apple: `/app/${code}/icon` },
+    icons: { icon: `/app/${code}/icon`, apple: { url: `/app/${code}/icon?format=png`, sizes: '180x180', type: 'image/png' } },
   };
 }
 export async function generateViewport({ params }) {

@@ -36,6 +36,7 @@ export default function Shell({ cfg: initial, code: initialCode, meetingContact 
   const [prompt, setPrompt] = useState(null);
   const [banner, setBanner] = useState(false);
   const [ios, setIos] = useState(false);
+  const [showIosHelp, setShowIosHelp] = useState(false);
   const [tab, setTab] = useState('install');
   const [device, setDevice] = useState('iphone');
   const [goto, setGoto] = useState(null);
@@ -74,10 +75,11 @@ export default function Shell({ cfg: initial, code: initialCode, meetingContact 
         <EngineerPop/>
         <button type="button" className="en-schedule" onClick={() => setMeeting(true)}><Icon name="calendar" size={13}/>Schedule a Meeting</button>
       </div>}/>
-      {banner && <div className="sh-banner">
+      {banner && <div className="sh-banner" style={showIosHelp ? { flexWrap: 'wrap' } : undefined}>
         <span className="sh-ico" style={{ background: cfg.c }}>{cfg.n[0]?.toUpperCase()}</span>
         <div><b>Install {cfg.n}</b><small>{prompt ? 'Add it to your home screen in one tap' : ios ? <>Tap <Icon name="download" size={11}/> Share, then “Add to Home Screen”</> : 'Open your browser menu, then “Install app”'}</small></div>
-        {prompt && <button style={{ background: cfg.c }} onClick={install}>Install</button>}
+        {ios ? <button type="button" style={{ background: cfg.c }} aria-expanded={showIosHelp} aria-controls="ios-install-help" onClick={() => setShowIosHelp(open => !open)}>Install</button> : prompt && <button style={{ background: cfg.c }} onClick={install}>Install</button>}
+        {ios && <div id="ios-install-help" hidden={!showIosHelp} style={{ flexBasis: '100%' }}><small>Open this link in Safari, tap Share, then Add to Home Screen. If you see Open as Web App, turn it off to open the link in Safari from the icon. Tap Add.</small></div>}
         <button className="x" aria-label="Dismiss" onClick={() => { setBanner(false); sessionStorage.setItem('hh-banner', '1'); }}><Icon name="x" size={14}/></button>
       </div>}
     </div>
