@@ -407,6 +407,10 @@ export default function BuildFlow({ seed }) {
   const preparing = s.step === 'preparing';
   const assembling = s.step === 'building';
   const appCfg = appReady ? decodeApp(s.code) : null;
+  // The app as it stands from the answers so far: shown blurred behind the progress card, then revealed.
+  const liveAnswers = s.step === 'features' ? { ...a, features: picked } : s.step === 'style' ? { ...a, color: look.color, style: look.style } : a;
+  const draftCfg = !appCfg && liveAnswers.industry ? prepareApp(liveAnswers) : null;
+  const liveCfg = appCfg || draftCfg;
   const name = a.business || 'Your app';
   const setupStatus = {
     confirm: 'Confirm your business type',
@@ -438,23 +442,26 @@ export default function BuildFlow({ seed }) {
     <div className={'bd-studio-body' + (appCfg && qr ? '' : ' bd-centered')}>
       <div className="bd-stage">
         <div className="bd-phone"><div className="bd-notch"/><div className="bd-screen">
-          {appCfg ? <GeneratedApp key={s.code} cfg={appCfg} splash={false} engineer={<EngineerPop/>}/> :
-            <div className="bd-buffer">
-              <div className="bd-buffer-inner">
-                <div className="bd-buffer-mark" aria-hidden="true">
-                  <span className={'bd-buffer-orbit' + (preparing || assembling ? ' active' : '')}/>
-                  <span className="bd-buffer-symbol"><Icon name="layers" size={28}/></span>
-                </div>
-                <h2>{assembling ? 'Opening your app' : 'Preparing your app'}</h2>
-                <p role="status">{status}</p>
-                <div className="bd-buffer-meter">
-                  <div className="bd-buffer-track" role="progressbar" aria-label="App build progress" aria-valuenow={progress}>
-                    <span style={{ width: progress + '%' }}/>
-                  </div>
-                  <span aria-hidden="true">{progress}%</span>
-                </div>
+          <div className={'bd-live' + (appCfg ? ' clear' : '')} aria-hidden={!appCfg || undefined} inert={!appCfg || undefined}>
+            {appCfg ? <GeneratedApp key={s.code} cfg={appCfg} splash={false} engineer={<EngineerPop/>}/>
+              : draftCfg && <GeneratedApp key="draft" cfg={draftCfg} splash={false}/>}
+          </div>
+          {!appCfg && <div className={'bd-buffer' + (liveCfg ? ' over' : '')}>
+            <div className="bd-buffer-inner">
+              <div className="bd-buffer-mark" aria-hidden="true">
+                <span className={'bd-buffer-orbit' + (preparing || assembling ? ' active' : '')}/>
+                <span className="bd-buffer-symbol"><img src="/brand/mark-dark.png" alt=""/></span>
               </div>
-            </div>}
+              <h2>{assembling ? 'Opening your app' : 'Preparing your app'}</h2>
+              <p role="status">{status}</p>
+              <div className="bd-buffer-meter">
+                <div className="bd-buffer-track" role="progressbar" aria-label="App build progress" aria-valuenow={progress}>
+                  <span style={{ width: progress + '%' }}/>
+                </div>
+                <span aria-hidden="true">{progress}%</span>
+              </div>
+            </div>
+          </div>}
         </div></div>
       </div>
       {appCfg && qr && <aside className="bd-log">

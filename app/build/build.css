@@ -280,6 +280,12 @@ img.ch-ava{background:#fff;border:1px solid #ececea;padding:4px;object-fit:conta
 .bd-buffer-track{height:5px;overflow:hidden;border-radius:999px;background:#dbe6ef}
 .bd-buffer-track>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#166598,#43a1d2);transition:width .4s cubic-bezier(.22,.8,.2,1)}
 @keyframes bdBufferSpin{to{transform:rotate(1turn)}}
+/* The app builds live underneath, blurred, until it is ready. */
+.bd-live{position:absolute;inset:0;overflow:hidden;filter:blur(9px) saturate(1.05);transform:scale(1.06);pointer-events:none;user-select:none;transition:filter .9s ease,transform .9s cubic-bezier(.22,.8,.2,1)}
+.bd-live.clear{filter:none;transform:none;pointer-events:auto;user-select:auto;position:relative;height:100%}
+.bd-buffer.over{position:absolute;inset:0;background:linear-gradient(180deg,#ffffffb8,#f3f7fbcc);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.bd-buffer-symbol img{width:34px;height:auto;display:block}
+.bd-buffer .bd-buffer-symbol{background:#fff;box-shadow:0 8px 22px #175c8b2e,inset 0 0 0 1px #e3edf5}
 
 .bd-mobile-progress{display:none}
 @media(max-width:900px){
