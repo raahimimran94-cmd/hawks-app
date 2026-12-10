@@ -8,7 +8,7 @@ body{font-family:var(--body-font);font-optical-sizing:auto}
 .landing-hero::after{content:"";position:absolute;z-index:-1;inset:-30%;pointer-events:none;background:radial-gradient(ellipse at 70% 32%,#5ef5df44,transparent 24%),radial-gradient(ellipse at 24% 75%,#3679ff50,transparent 29%);mix-blend-mode:screen}
 .landing-hero .hero-form{box-shadow:0 12px 48px #030e3470}
 .landing-hero .hero-form input{padding-left:17px}
-.landing-section h3{font-weight:750;letter-spacing:-.034em}
+.landing-section h3{font-weight:750;letter-spacing:-.035em}
 .benefit-grid article,.module-grid article,.example-card{transition:transform 500ms cubic-bezier(.2,.7,.2,1),box-shadow 500ms,border-color 500ms}
 .example-card:hover,.example-card:focus-visible,.module-grid article:hover{transform:translateY(-5px);box-shadow:0 16px 44px #0b264523}
 .example-card .desk-demo{transition:transform 850ms cubic-bezier(.2,.8,.2,1)}
