@@ -386,14 +386,19 @@ export function HowItWorks() {
   const panel = useRef(null);
 
   useEffect(() => {
+    const trackElement = track.current;
+    const panelElement = panel.current;
+    if (!trackElement || !panelElement) return;
+
     let frame = 0;
     const sync = () => {
       frame = 0;
-      const style = getComputedStyle(panel.current);
+      if (track.current !== trackElement || panel.current !== panelElement) return;
+      const style = getComputedStyle(panelElement);
       if (style.position !== 'sticky') return;
-      const travel = track.current.offsetHeight - panel.current.offsetHeight;
+      const travel = trackElement.offsetHeight - panelElement.offsetHeight;
       if (travel <= 0) return;
-      const offset = parseFloat(style.top) - track.current.getBoundingClientRect().top;
+      const offset = parseFloat(style.top) - trackElement.getBoundingClientRect().top;
       const progress = Math.max(0, Math.min(HOW.length, offset / travel * HOW.length));
       const active = Math.min(HOW.length - 1, Math.floor(progress));
       const percent = Math.round((progress - active) * 100);
@@ -401,7 +406,7 @@ export function HowItWorks() {
     };
     const queueSync = () => { if (!frame) frame = requestAnimationFrame(sync); };
     const observer = new ResizeObserver(queueSync);
-    observer.observe(track.current);
+    observer.observe(trackElement);
     addEventListener('scroll', queueSync, { passive: true });
     queueSync();
     return () => {

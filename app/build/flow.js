@@ -21,7 +21,6 @@ const STAGES = [
   ['Look & feel', 'palette', ['style']],
   ['Launch', 'rocket', ['discover', 'logo', 'preparing', 'phone', 'verify', 'building', 'done']],
 ];
-const DIAL = [['+1', 'US / CA +1'], ['+44', 'UK +44'], ['+92', 'PK +92'], ['+971', 'AE +971'], ['+966', 'SA +966'], ['+91', 'IN +91'], ['+61', 'AU +61'], ['+49', 'DE +49'], ['+33', 'FR +33'], ['+353', 'IE +353'], ['+974', 'QA +974'], ['+965', 'KW +965']];
 const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
 const fresh = () => ({ id: crypto.randomUUID(), token: hex(24), step: 'industry', a: {}, at: Date.now() });
 const LEGACY = { 'Coffee shop': 'coffee', Roofing: 'roofing', Restaurant: 'restaurant', Salon: 'salon' };
@@ -141,7 +140,6 @@ export default function BuildFlow({ seed }) {
   const [multi, setMulti] = useState([]);
   const [other, setOther] = useState('');
   const [look, setLook] = useState({ color: '#0b73b9', style: 'modern', mood: 'rec' });
-  const [dial, setDial] = useState('+1');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [cooldown, setCooldown] = useState(0);
@@ -268,8 +266,8 @@ export default function BuildFlow({ seed }) {
   async function sendCode(e) {
     e?.preventDefault();
     const digits = input.replace(/[^0-9]/g, '');
-    if (digits.length < 6 || digits.length > 14) return setError('Enter a valid mobile number.');
-    const phone = input.trim().startsWith('+') ? '+' + digits : dial + digits;
+    const phone = input.trim().startsWith('+') || digits.length === 11 ? '+' + digits : '+1' + digits;
+    if (!/^\+1\d{10}$/.test(phone)) return setError('Enter a valid US mobile number.');
     setBusy(true); setError(''); setExistingApp(null);
     try {
       await saveQueue.current;
@@ -392,7 +390,7 @@ export default function BuildFlow({ seed }) {
       </div></div>;
     if (s.step === 'phone') card = <form className="ch-card" onSubmit={sendCode}>
       {head('Mobile number')}
-      <div className="ch-input big ch-tel"><select value={dial} onChange={e => setDial(e.target.value)} aria-label="Country code">{DIAL.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select><input autoFocus type="tel" inputMode="tel" value={input} onChange={e => { setInput(e.target.value); setError(''); }} placeholder="Mobile number" autoComplete="tel-national" maxLength={20}/></div>
+      <div className="ch-input big ch-tel"><span className="ch-tel-prefix">US +1</span><input autoFocus type="tel" inputMode="tel" value={input} onChange={e => { setInput(e.target.value); setError(''); }} aria-label="US mobile number" placeholder="Mobile number" autoComplete="tel-national" maxLength={20}/></div>
       <button className="ch-primary" disabled={!input.trim() || busy}>{busy ? (smsOn ? 'Sending code…' : 'Saving…') : smsOn ? 'Send my code' : 'Build my app'} <Icon name={smsOn ? 'plane2' : 'arrowRight'} size={14}/></button>
       <p className="ch-lock"><Icon name="lock" size={11}/> {smsOn ? 'We’ll text a 6-digit code to verify it’s you.' : 'We only use it to help you with your app.'} Your number stays private.</p></form>;
     if (s.step === 'verify') card = <form className="ch-card" onSubmit={checkCode}>

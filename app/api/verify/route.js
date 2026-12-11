@@ -1,3 +1,4 @@
+import { parsePhoneNumberFromString } from 'libphonenumber-js/max';
 import { encodeApp, INDUSTRIES, normalizeApp } from '../../../lib/templates';
 import { check, db, digest, endpoint, HttpError, json, limit, origin } from '../../../lib/hawks';
 import { brand } from '../../home/content';
@@ -65,8 +66,13 @@ async function existingApp(row, ownerHash) {
 
 export const POST = endpoint(async request => {
   const body = await json(request) || {};
-  const phone = typeof body.phone === 'string' ? ('+' + body.phone.replace(/[^0-9]/g, '')).replace(/^\+11([0-9]{10})$/, '+1$1') : '';
-  if (!/^\+[1-9][0-9]{7,14}$/.test(phone)) throw new HttpError(400, 'Enter a valid mobile number with country code.');
+  const parsedPhone = typeof body.phone === 'string'
+    ? parsePhoneNumberFromString(body.phone, { defaultCountry: 'US', extract: false })
+    : undefined;
+  if (parsedPhone?.country !== 'US' || parsedPhone.ext || !parsedPhone.isValid()) {
+    throw new HttpError(400, 'Enter a valid US mobile number.');
+  }
+  const phone = parsedPhone.number;
   if (!['start', 'check'].includes(body.action)) throw new HttpError(400, 'Invalid request.');
   if (smsEnabled() && !smsConfigured()) throw new HttpError(503, 'SMS verification is not fully configured yet.');
   if (!process.env.SUPABASE_URL) {
