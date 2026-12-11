@@ -14,8 +14,11 @@ export const POST = endpoint(async request => {
   await limit(['lead-ip:' + ip, 300], ['lead:' + id, 120]);
   const hash = digest(token);
   const now = new Date().toISOString();
-  const existing = check(await db().from('hawks_leads').select('token_hash').eq('id', id).maybeSingle());
+  const existing = check(await db().from('hawks_leads').select('token_hash,completed_at').eq('id', id).maybeSingle());
   if (existing && existing.token_hash !== hash) throw new HttpError(403, 'Invalid session.');
+
+  if (existing?.completed_at) return Response.json({ saved: true });
+  if (body?.step === 'built') throw new HttpError(409, 'Complete phone verification before registering the app.');
 
   if (body?.step === 'ping') {
     if (existing) check(await db().from('hawks_leads').update({ updated_at: now }).eq('id', id));
@@ -26,10 +29,10 @@ export const POST = endpoint(async request => {
   const email = s(d.email, 254).toLowerCase();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'Enter a valid email address.');
   const row = {
-    first_name: s(d.first, 60), email, phone: s(d.phone, 24).replace(/[^0-9+ ()-]/g, ''), business_name: s(d.business, 80),
+    first_name: s(d.first, 60), email, business_name: s(d.business, 80),
     industry: Object.hasOwn(INDUSTRIES, d.industry) ? INDUSTRIES[d.industry].label : '', idea: s(d.idea, 300), intent: s(d.intent, 20),
     features: Array.isArray(d.features) ? d.features.filter(k => Object.hasOwn(FEATURES, k)).slice(0, 10) : [],
-    color: s(d.color, 9), style: s(d.style, 12), step: STEPS.includes(body?.step) ? body.step : '', app_code: s(d.code, 4000),
+    color: s(d.color, 9), style: s(d.style, 12), step: STEPS.includes(body?.step) ? body.step : '',
     updated_at: now,
     // Business details from the chat (industry question, discovery channels, logo).
     details: {
@@ -39,10 +42,9 @@ export const POST = endpoint(async request => {
       question: s(d.detailQ, 120),
     },
   };
-  if (row.step === 'built') row.completed_at = now;
   // If the 'details' column hasn't been added in Supabase yet, save everything else.
   const run = async r => {
-    const res = existing ? await db().from('hawks_leads').update(r).eq('id', id) : await db().from('hawks_leads').insert({ id, token_hash: hash, ...r, created_at: now });
+    const res = existing ? await db().from('hawks_leads').update(r).eq('id', id).is('completed_at', null) : await db().from('hawks_leads').insert({ id, token_hash: hash, ...r, created_at: now });
     if (res.error && r.details && /details/.test(res.error.message || '')) { const { details, ...rest } = r; return run(rest); }
     return check(res);
   };

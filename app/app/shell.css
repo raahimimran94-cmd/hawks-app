@@ -112,7 +112,10 @@ a.en-trigger:hover{border-color:#ffffff87}
   .g-engineer-slot .en-trigger,.g-engineer-slot a.en-trigger:not(:hover):not(:focus-visible)::after{animation:none}
 }
 .en-card>p,.en-head p{color:#fff}
-.sh-new{color:#334155;background:#fff;border:1px solid #e0e5eb}
+.sh-new{display:inline-flex;align-items:center;gap:7px;color:#334155;background:#fff;border:1px solid #e0e5eb;animation:shSupportBlink 2.8s ease-in-out infinite}
+.sh-new svg{color:#1072b7}
+@keyframes shSupportBlink{0%,100%{background:#fff;box-shadow:0 0 0 0 #1072b700}50%{background:#edf7ff;box-shadow:0 0 0 4px #1072b724}}
+@media(prefers-reduced-motion:reduce){.sh-new{animation:none}}
 .sh-main{align-items:start;padding-block:24px}
 .sh-info{padding-top:34px}
 .sh-phone{height:clamp(480px,calc(100dvh - 185px),740px)}
@@ -142,3 +145,5 @@ a.en-trigger:hover{border-color:#ffffff87}
 .en-meeting-when input{min-width:0}
 #en-meeting-zone-hint{display:block;margin-top:5px}
 @media(max-width:360px){.en-meeting-when{grid-template-columns:1fr}}
+
+button.sh-new{font-family:inherit;cursor:pointer}

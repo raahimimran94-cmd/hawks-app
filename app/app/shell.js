@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import GeneratedApp from './generated';
+import EmailLink from '../email-link';
 import MeetingDialog from './meeting';
 import Icon from '../home/icons';
 import { brand } from '../home/content';
@@ -84,7 +85,7 @@ export default function Shell({ cfg: initial, code: initialCode, meetingContact 
       </div>}
     </div>
     <div className="sh-desk">
-      <header className="sh-top"><a href="/"><img src="/brand/logo-dark.png" alt="Hawk Horizon Apps"/></a><div><a className="sh-new" href="/build">Build another app</a></div></header>
+      <header className="sh-top"><a href="/"><img src="/brand/logo-dark.png" alt="Hawk Horizon Apps"/></a><div><EmailLink className="sh-new" email={brand.email} subject={cfg.n + ' support'}><Icon name="headset" size={15}/>Support</EmailLink></div></header>
       <main className="sh-main">
         <section className="sh-info">
           <p className="sh-kicker"><Icon name="sparkles" size={14}/> YOUR APP IS READY</p>

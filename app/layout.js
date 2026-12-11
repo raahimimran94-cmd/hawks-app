@@ -1,6 +1,7 @@
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/space-grotesk';
 import './style.css';
+import './email-link.css';
 import { siteOrigin } from '../lib/site-url';
 export const metadata = {
   metadataBase: new URL(siteOrigin()),

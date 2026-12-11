@@ -1,0 +1,14 @@
+
+.email-link{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;text-decoration:underline;cursor:pointer}
+.email-chooser{box-sizing:border-box;width:min(calc(100% - 32px),420px);max-height:calc(100dvh - 32px);margin:auto;padding:22px;border:1px solid #dce5ee;border-radius:18px;background:#fff;color:#0f172a;font:inherit;white-space:normal;box-shadow:0 20px 60px #0f172a33}
+.email-chooser::backdrop{background:#0f172a70}
+.email-chooser header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.email-chooser h2{margin:0;font-size:19px}
+.email-chooser header button{width:32px;height:32px;padding:0;border:0;border-radius:50%;background:#eef3f8;color:#0f172a;font:inherit;font-size:20px;cursor:pointer}
+.email-chooser input{box-sizing:border-box;width:100%;padding:9px 11px;border:1px solid #d5dfeb;border-radius:8px;background:#f8fafc;color:#0f172a;font:inherit}
+.email-chooser-options{display:grid;gap:7px;margin:14px 0}
+.email-chooser .email-chooser-options a{display:block;padding:8px 11px;border:1px solid #d5dfeb;border-radius:9px;color:#125d91;text-decoration:none;font-size:14px}
+.email-chooser .email-chooser-options a:hover{background:#edf7ff}
+.email-chooser .email-link{color:#125d91}
+.email-chooser p{margin:8px 0 0;font-size:13px}
+.email-chooser :focus-visible,.email-link:focus-visible{outline:2px solid #1072b7;outline-offset:2px}

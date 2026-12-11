@@ -1,5 +1,6 @@
 import { check, db, endpoint, HttpError, json, limit } from '../../../lib/hawks';
 import { decodeApp } from '../../../lib/templates';
+import { sendMeetingConfirmation } from '../../../lib/meeting-email';
 import { validMeetingZone } from '../../../lib/meeting-time';
 
 const clean = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
@@ -26,7 +27,8 @@ export const POST = endpoint(async request => {
   if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new HttpError(400, 'Choose a valid meeting time.');
   if (timeZone.length > 80 || !validMeetingZone(timeZone)) throw new HttpError(400, 'Choose a valid time zone.');
   if (!purpose) throw new HttpError(400, 'Enter a meeting purpose.');
-  if (typeof appCode !== 'string' || !/^[A-Za-z0-9_-]{1,4000}$/.test(appCode) || !decodeApp(appCode)) {
+  const app = typeof appCode === 'string' && /^[A-Za-z0-9_-]{1,4000}$/.test(appCode) ? decodeApp(appCode) : null;
+  if (!app) {
     throw new HttpError(400, 'Open a completed app before requesting a meeting.');
   }
   if (typeof requestId !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(requestId)) {
@@ -35,10 +37,18 @@ export const POST = endpoint(async request => {
   if (!process.env.SUPABASE_URL) throw new HttpError(503, 'Meeting requests are unavailable right now.');
 
   await limit(['meeting-ip:' + (request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'local'), 8]);
-  check(await db().from('hawks_contacts').upsert({
+  const inserted = check(await db().from('hawks_contacts').upsert({
     id: requestId, name, email, meeting_date: date, meeting_time: time, meeting_time_zone: timeZone,
     meeting_purpose: purpose,
     meeting_message: message, app_code: appCode,
-  }, { onConflict: 'id', ignoreDuplicates: true }));
-  return Response.json({ ok: true });
+  }, { onConflict: 'id', ignoreDuplicates: true }).select('id').maybeSingle());
+  let emailSent = false;
+  if (inserted) {
+    try {
+      emailSent = await sendMeetingConfirmation({ name, email, date, time, timeZone, appCode, appName: app.n });
+    } catch (error) {
+      console.error('Meeting confirmation email failed', error.code || error.name);
+    }
+  }
+  return Response.json({ ok: true, emailSent });
 });

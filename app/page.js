@@ -1,3 +1,4 @@
+import EmailLink from './email-link';
 import Link from 'next/link';
 import '@fontsource/poppins/300.css';
 import '@fontsource/poppins/400.css';
@@ -163,7 +164,7 @@ export default function Home() {
           <p>Leave your details and an app specialist will get back to you. No pressure, no jargon.</p>
           <ul>
             <li><span><Icon name="phone" size={16}/></span><a href={brand.phoneHref}>{brand.phone}</a></li>
-            <li><span><Icon name="chat" size={16}/></span><a href={'mailto:' + brand.email}>{brand.email}</a></li>
+            <li><span><Icon name="chat" size={16}/></span><EmailLink email={brand.email}>{brand.email}</EmailLink></li>
             <li><span><Icon name="pin" size={16}/></span>{brand.address}</li>
           </ul>
         </div>
@@ -182,7 +183,7 @@ export default function Home() {
           </div>
           <div className="hx-foot2-cols">
             {footerColumns.map(([h, links]) => <div key={h}><p>{h}</p><ul>{links.map(([t, href]) => <li key={t}><a href={href}>{t}</a></li>)}</ul></div>)}
-            <div><p>Contact</p><ul><li><a href={brand.phoneHref}>{brand.phone}</a></li><li><a href={'mailto:' + brand.email}>{brand.email}</a></li><li className="muted">{brand.address}</li></ul></div>
+            <div><p>Contact</p><ul><li><a href={brand.phoneHref}>{brand.phone}</a></li><li><EmailLink email={brand.email}>{brand.email}</EmailLink></li><li className="muted">{brand.address}</li></ul></div>
           </div>
         </div>
         <div className="hx-foot2-bottom">

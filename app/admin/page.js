@@ -1,3 +1,4 @@
+import EmailLink from '../email-link';
 import Link from 'next/link';
 import { contacts, list, overview, status, step } from '../../lib/leads';
 import Icon from '../home/icons';
@@ -22,7 +23,7 @@ export default async function Dashboard() {
       {meetings.length ? <div className="ad-table"><table>
         <thead><tr><th>Lead</th><th>Request</th><th>App</th></tr></thead>
         <tbody>{meetings.slice(0, 5).map(request => <tr key={request.id}>
-          <td><b>{request.name}</b><small><a href={'mailto:' + request.email}>{request.email}</a></small></td>
+          <td><b>{request.name}</b><small><EmailLink email={request.email}>{request.email}</EmailLink></small></td>
           <td><MeetingDetails request={request}/></td>
           <td><MeetingAppLink code={request.app_code}/></td>
         </tr>)}</tbody>

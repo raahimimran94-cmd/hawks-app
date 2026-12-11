@@ -1,3 +1,4 @@
+import EmailLink from '../../../email-link';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getLead, status, step, STEP_ORDER, STEP_LABELS } from '../../../../lib/leads';
@@ -21,7 +22,7 @@ export default async function Lead({ params }) {
   return <>
     <Link href="/admin/leads" className="ad-back">← All leads</Link>
     <header className="ad-head"><div className="ad-lead-title"><span>{(row.first_name || row.business_name || '?')[0].toUpperCase()}</span><div><p className="ad-kicker">{row.industry || 'Lead'}</p><h1>{row.business_name || 'Anonymous lead'}</h1><em className={'ad-pill ' + status(row).replace(/ /g, '-').toLowerCase()}>{status(row)}</em></div></div>
-      <div className="ad-actions">{row.email && <a className="ad-btn" href={'mailto:' + row.email}><Icon name="chat" size={16}/>Email</a>}{tel && <a className="ad-btn" href={'tel:' + tel}><Icon name="phone" size={16}/>Call</a>}{tel && <a className="ad-btn green" href={'https://wa.me/' + tel.replace('+', '')} target="_blank" rel="noreferrer">WhatsApp</a>}{cfg && <a className="ad-btn dark" href={'/app/' + row.app_code} target="_blank">Open their app ↗</a>}</div></header>
+      <div className="ad-actions">{row.email && <EmailLink className="ad-btn" email={row.email}><Icon name="chat" size={16}/>Email</EmailLink>}{tel && <a className="ad-btn" href={'tel:' + tel}><Icon name="phone" size={16}/>Call</a>}{tel && <a className="ad-btn green" href={'https://wa.me/' + tel.replace('+', '')} target="_blank" rel="noreferrer">WhatsApp</a>}{cfg && <a className="ad-btn dark" href={'/app/' + row.app_code} target="_blank">Open their app ↗</a>}</div></header>
     <section className="ad-detail">
       <div className="ad-col">
         <div className="ad-card"><h2>Progress</h2><ol className="ad-steps">{STEP_ORDER.map((s, i) => <li key={s} className={i <= reached ? 'done' : ''}><i>{i <= reached && <Icon name="check" size={11} stroke={3}/>}</i>{STEP_LABELS[s]}</li>)}</ol><p className="ad-sub">Last step: <b>{step(row) || '—'}</b></p></div>

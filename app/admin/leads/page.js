@@ -1,3 +1,4 @@
+import EmailLink from '../../email-link';
 import Link from 'next/link';
 import { filters, industries, list, status, statusFilters, step } from '../../../lib/leads';
 import Icon from '../../home/icons';
@@ -18,7 +19,7 @@ export default async function Leads({ searchParams }) {
       <button className="ad-btn dark">Filter</button>{query.toString() && <Link href="/admin/leads" className="ad-link">Clear</Link>}
     </form>
     <section className="ad-card flush"><div className="ad-table"><table><thead><tr><th>Lead</th><th>Business</th><th>Email</th><th>Phone</th><th>Status</th><th>Last step</th><th>Last activity</th><th/></tr></thead><tbody>
-      {rows.map(r => <tr key={r.id}><td><Link href={'/admin/leads/' + r.id} className="ad-person"><span>{(r.first_name || r.business_name || '?')[0].toUpperCase()}</span>{r.first_name || 'Anonymous'}</Link></td><td>{r.business_name || '—'}<small>{r.industry}</small></td><td>{r.email ? <a href={'mailto:' + r.email}>{r.email}</a> : '—'}</td><td>{r.phone ? <a href={'tel:' + r.phone.replace(/[^0-9+]/g, '')}>{r.phone}</a> : '—'}</td><td><em className={'ad-pill ' + status(r).replace(/ /g, '-').toLowerCase()}>{status(r)}</em></td><td>{step(r)}</td><td>{new Date(r.updated_at).toISOString().slice(0, 16).replace('T', ' ')}</td><td><Link href={'/admin/leads/' + r.id} className="ad-link">Open →</Link></td></tr>)}
+      {rows.map(r => <tr key={r.id}><td><Link href={'/admin/leads/' + r.id} className="ad-person"><span>{(r.first_name || r.business_name || '?')[0].toUpperCase()}</span>{r.first_name || 'Anonymous'}</Link></td><td>{r.business_name || '—'}<small>{r.industry}</small></td><td>{r.email ? <EmailLink email={r.email}>{r.email}</EmailLink> : '—'}</td><td>{r.phone ? <a href={'tel:' + r.phone.replace(/[^0-9+]/g, '')}>{r.phone}</a> : '—'}</td><td><em className={'ad-pill ' + status(r).replace(/ /g, '-').toLowerCase()}>{status(r)}</em></td><td>{step(r)}</td><td>{new Date(r.updated_at).toISOString().slice(0, 16).replace('T', ' ')}</td><td><Link href={'/admin/leads/' + r.id} className="ad-link">Open →</Link></td></tr>)}
       {!rows.length && <tr><td colSpan={8} className="ad-empty">No matching leads.</td></tr>}
     </tbody></table></div>
     <nav className="ad-pager">{page > 1 ? <Link href={'?' + new URLSearchParams({ ...filter, page: page - 1 })}>← Previous</Link> : <span/>}<span>Page {page} · {count || 0} leads</span>{page * 25 < count ? <Link href={'?' + new URLSearchParams({ ...filter, page: page + 1 })}>Next →</Link> : <span/>}</nav></section>

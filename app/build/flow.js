@@ -146,6 +146,7 @@ export default function BuildFlow({ seed }) {
   const [busy, setBusy] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [error, setError] = useState('');
+  const [existingApp, setExistingApp] = useState(null);
   const [sheet, setSheet] = useState(false);
   const [qr, setQr] = useState('');
   const saveQueue = useRef(Promise.resolve());
@@ -170,7 +171,7 @@ export default function BuildFlow({ seed }) {
     const catRaw = LEGACY[seed.category] || seed.category;
     const cat = catRaw && resolveIndustry(catRaw) !== 'other' ? resolveIndustry(catRaw) : '';
     if (idea || cat) {
-      state = { ...fresh(), id: state.id, token: state.token, step: idea ? 'confirm' : 'intent', a: idea ? { industry: inferIndustry(idea), idea: idea.slice(0, 300), inferred: true } : { industry: cat } };
+      state = { ...fresh(), token: state.token, step: idea ? 'confirm' : 'intent', a: idea ? { industry: inferIndustry(idea), idea: idea.slice(0, 300), inferred: true } : { industry: cat } };
       history.replaceState(null, '', '/build');
     }
     if (['phone', 'verify', 'building'].includes(state.step)) state = { ...state, step: 'phone', code: undefined, sms: false };
@@ -222,7 +223,6 @@ export default function BuildFlow({ seed }) {
   useEffect(() => {
     if (s?.step !== 'building' || !s.code || !ready) return;
     const timer = setTimeout(() => {
-      save('built', { ...s.a, code: s.code });
       setS(st => ({ ...st, step: 'done' }));
     }, 650);
     return () => clearTimeout(timer);
@@ -256,7 +256,8 @@ export default function BuildFlow({ seed }) {
   const chooseIndustry = key => go('intent', { industry: key, idea: '', inferred: false }, 'industry');
   function restart() {
     if (!confirm('Start a new app? Your current answers will be cleared.')) return;
-    setS({ ...fresh(), id: s.id, token: s.token }); setShown(0); setInput(''); setError(''); setSearch(''); setOpenGroup(null);
+    setExistingApp(null);
+    setS({ ...fresh(), token: s.token }); setShown(0); setInput(''); setError(''); setSearch(''); setOpenGroup(null);
   }
   function startBuild(phone, sms, appCode) {
     if (!decodeApp(appCode)) throw new Error('The app could not be prepared. Please try again.');
@@ -268,22 +269,26 @@ export default function BuildFlow({ seed }) {
     e?.preventDefault();
     const digits = input.replace(/[^0-9]/g, '');
     if (digits.length < 6 || digits.length > 14) return setError('Enter a valid mobile number.');
-    const phone = dial + ' ' + input.trim();
-    setBusy(true); setError('');
+    const phone = input.trim().startsWith('+') ? '+' + digits : dial + digits;
+    setBusy(true); setError(''); setExistingApp(null);
     try {
-      const res = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', phone: dial + digits, config: s.prepared || prepareApp(a) }) });
+      await saveQueue.current;
+      const res = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', phone, id: s.id, token: s.token, config: s.prepared || prepareApp(a) }) });
       const out = await res.json();
       if (!res.ok) throw new Error(out.message);
-      if (out.enabled === false) return startBuild(phone, false, out.appCode);
+      if (out.existing) return setExistingApp(out);
+      if (out.enabled === false) return startBuild(out.phone || phone, false, out.appCode);
       if (!out.sent) throw new Error("We couldn’t send the code. Please try again.");
-      setS(st => ({ ...st, a: { ...st.a, phone }, sms: true, step: 'verify' })); setCooldown(30); setCode('');
+      setS(st => ({ ...st, a: { ...st.a, phone: out.phone || phone }, sms: true, step: 'verify' })); setCooldown(30); setCode('');
     } catch (err) { setError(err.message || 'We couldn’t send the code. Please try again.'); } finally { setBusy(false); }
   }
   async function resend() {
     setBusy(true); setError('');
     try {
-      const res = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', phone: a.phone.replace(/[^0-9]/g, '') }) });
-      const out = await res.json(); if (!res.ok) throw new Error(out.message); setCooldown(30);
+      const res = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', phone: a.phone, id: s.id, token: s.token }) });
+      const out = await res.json(); if (!res.ok) throw new Error(out.message);
+      if (out.existing) return setExistingApp(out);
+      setCooldown(30);
     } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
   async function checkCode(e) {
@@ -293,8 +298,9 @@ export default function BuildFlow({ seed }) {
     try {
       const res = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'check', phone: a.phone.replace(/[^0-9]/g, ''), code, id: s.id, token: s.token, config: s.prepared || prepareApp(a) }) });
       const out = await res.json(); if (!res.ok) throw new Error(out.message);
+      if (out.existing) return setExistingApp(out);
       if (!out.verified) throw new Error("Phone verification didn’t complete. Please try again.");
-      startBuild(a.phone, true, out.appCode);
+      startBuild(out.phone || a.phone, true, out.appCode);
     } catch (err) { setError(err.message || 'That code isn’t right.'); } finally { setBusy(false); }
   }
 
@@ -395,6 +401,15 @@ export default function BuildFlow({ seed }) {
         <input autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={e => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); setCode(v); setError(''); }} aria-label="6-digit code"/></label>
       <button className="ch-primary" disabled={code.length !== 6 || busy}>{busy ? 'Checking…' : 'Verify & build my app'} <Icon name="arrowRight" size={14}/></button>
       <div className="ch-row"><button type="button" className="ch-skip" disabled={cooldown > 0 || busy} onClick={resend}>{cooldown > 0 ? 'Resend code in ' + cooldown + 's' : 'Resend code'}</button><button type="button" className="ch-skip" onClick={() => { setS(st => ({ ...st, step: 'phone' })); setInput(''); setCode(''); }}>Change number</button></div></form>;
+    if (existingApp && ['phone', 'verify'].includes(s.step)) card = <div className="ch-card">
+      {head('You already built an app')}
+      <p role="status">{existingApp.appCode ? 'Your original app is ready to open.'
+        : existingApp.recoverySent ? 'We sent the link to the email used for your original app.'
+        : 'Open the app from your original browser or contact support for help.'}</p>
+      {existingApp.appCode && <Link className="ch-primary" href={'/app/' + existingApp.appCode}>Open my existing app <Icon name="arrowRight" size={14}/></Link>}
+      {!existingApp.appCode && !existingApp.recoverySent && <a className="ch-ghost" href={'mailto:' + brand.email}>Contact support</a>}
+      <button type="button" className="ch-skip" onClick={() => { setExistingApp(null); setS(st => ({ ...st, step: 'phone' })); setInput(''); setCode(''); }}>Use a different number</button>
+    </div>;
     if (s.step === 'done' && s.code) card = <div className="ch-card ch-done">
       <span className="ch-done-ico"><Icon name="checkCircle" size={22}/></span>
       <h2>{a.business} is live</h2>

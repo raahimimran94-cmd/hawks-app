@@ -9,6 +9,7 @@ export default function MeetingDialog({ appCode, appName, contact, onClose }) {
   const sending = useRef(false);
   const [state, setState] = useState('idle');
   const [error, setError] = useState('');
+  const [emailSent, setEmailSent] = useState(false);
   const [localZone] = useState(() => {
     const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
     return validMeetingZone(detected) ? detected : 'UTC';
@@ -35,6 +36,7 @@ export default function MeetingDialog({ appCode, appName, contact, onClose }) {
       });
       const result = await res.json();
       if (!res.ok || !result.ok) throw new Error(result.message || 'Could not send your meeting request.');
+      setEmailSent(Boolean(result.emailSent));
       setState('sent');
     } catch (error) {
       setError(error.message || 'Could not send your meeting request. Please try again.');
@@ -51,7 +53,7 @@ export default function MeetingDialog({ appCode, appName, contact, onClose }) {
     </div>
     {state === 'sent' ? <div className="en-meeting-success" role="status">
       <b>Meeting request sent</b>
-      <p>Our team will email you to confirm a time.</p>
+      <p>{emailSent && 'We sent you a confirmation email. '}Our team will follow up shortly to confirm a time.</p>
       <button type="button" className="en-meeting-submit" onClick={() => dialog.current.close()}>Done</button>
     </div> : <form onSubmit={submit} className="en-meeting-form">
       <label>Name<input name="name" autoComplete="name" maxLength={120} defaultValue={contact?.name} required autoFocus/></label>

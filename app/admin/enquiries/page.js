@@ -1,3 +1,4 @@
+import EmailLink from '../../email-link';
 import Link from 'next/link';
 import { contacts } from '../../../lib/leads';
 import Icon from '../../home/icons';
@@ -23,12 +24,12 @@ export default async function Enquiries({ searchParams }) {
     <section className="ad-card flush"><div className="ad-table"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Received</th><th>Meeting</th><th>Status</th><th>Actions</th></tr></thead><tbody>
       {rows.map(r => <tr key={r.id} className={r.status === 'new' ? 'ad-new' : ''}>
         <td><span className="ad-person"><span>{r.name[0]?.toUpperCase()}</span>{r.name}</span></td>
-        <td><a href={'mailto:' + r.email}>{r.email}</a></td>
+        <td><EmailLink email={r.email}>{r.email}</EmailLink></td>
         <td>{r.phone ? <a href={'tel:' + tel(r.phone)}>{r.phone}</a> : '—'}</td>
         <td>{new Date(r.created_at).toISOString().slice(0, 16).replace('T', ' ')}</td>
         <td>{r.meeting_date ? <MeetingDetails request={r}/> : '—'}</td>
         <td><StatusToggle id={r.id} status={r.status || 'new'}/></td>
-        <td className="ad-acts"><MeetingAppLink code={r.app_code}/>{r.phone && <a className="ad-btn sm" href={'tel:' + tel(r.phone)}><Icon name="phone" size={14}/>Call</a>}{r.phone && <a className="ad-btn sm green" href={'https://wa.me/' + tel(r.phone).replace('+', '')} target="_blank" rel="noreferrer">WhatsApp</a>}<a className="ad-btn sm" href={'mailto:' + r.email}><Icon name="chat" size={14}/>Email</a></td>
+        <td className="ad-acts"><MeetingAppLink code={r.app_code}/>{r.phone && <a className="ad-btn sm" href={'tel:' + tel(r.phone)}><Icon name="phone" size={14}/>Call</a>}{r.phone && <a className="ad-btn sm green" href={'https://wa.me/' + tel(r.phone).replace('+', '')} target="_blank" rel="noreferrer">WhatsApp</a>}<EmailLink className="ad-btn sm" email={r.email}><Icon name="chat" size={14}/>Email</EmailLink></td>
       </tr>)}
       {!rows.length && <tr><td colSpan={7} className="ad-empty">No matching enquiries.</td></tr>}
     </tbody></table></div></section>

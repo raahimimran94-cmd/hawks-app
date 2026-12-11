@@ -5,7 +5,7 @@ export const brand = {
   phoneLabel: 'Talk to an App Expert',
   phone: '(352) 477-2788',
   phoneHref: 'tel:+13524772788',
-  email: 'hello@hawkhorizon.app', // TODO: replace with your real email
+  email: 'support@hawkhorizon.app',
   city: 'Downingtown, PA',
   address: '5 Hillcrest Dr, Downingtown, PA 19335',
   // [label, icon, url]
