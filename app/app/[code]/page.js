@@ -8,7 +8,6 @@ import '../generated.css';
 import '../shell.css';
 import { decodeApp, INDUSTRIES } from '../../../lib/templates';
 import Shell from '../shell';
-import { user } from '../../../lib/hawks';
 
 export async function generateMetadata({ params }) {
   const { code } = await params;
@@ -30,9 +29,5 @@ export default async function AppPage({ params }) {
   const { code } = await params;
   const cfg = decodeApp(code);
   if (!cfg) notFound();
-  const account = await user().catch(() => null);
-  return <Shell cfg={cfg} code={code} meetingContact={{
-    name: account?.user_metadata?.name || cfg.first || '',
-    email: account?.email || '',
-  }}/>;
+  return <Shell cfg={cfg} code={code}/>;
 }

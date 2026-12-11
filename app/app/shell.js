@@ -27,7 +27,7 @@ export function EngineerPop() {
   return <a className="en-trigger" href={brand.phoneHref}><Avatars/><b>Call an App Engineer</b></a>;
 }
 
-export default function Shell({ cfg: initial, code: initialCode, meetingContact }) {
+export default function Shell({ cfg: initial, code: initialCode }) {
   const [meeting, setMeeting] = useState(false);
   const [cfg, setCfg] = useState(initial);
   const [code, setCode] = useState(initialCode);
@@ -70,7 +70,7 @@ export default function Shell({ cfg: initial, code: initialCode, meetingContact 
   const screens = ['home', ...cfg.f, ...(cfg.f.some(k => k === 'menu' || k === 'shop') ? ['cart'] : []), 'profile'];
   const screenName = k => k === 'home' ? 'Home' : k === 'cart' ? 'Basket' : k === 'profile' ? 'Account' : featureLabel(cfg.i, k);
   return <div className="sh">
-    {meeting && <MeetingDialog appCode={code} appName={cfg.n} contact={meetingContact} onClose={() => setMeeting(false)}/>}
+    {meeting && <MeetingDialog appCode={code} appName={cfg.n} businessType={t.noun} onClose={() => setMeeting(false)}/>}
     <div className="sh-mobile">
       <GeneratedApp cfg={cfg} splash={false} engineer={<div className="en-mobile-actions">
         <EngineerPop/>

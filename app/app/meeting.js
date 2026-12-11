@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from '../home/icons';
 import { isListedMeetingZone, meetingZoneLabel, meetingZones, validMeetingZone } from '../../lib/meeting-time';
 
-export default function MeetingDialog({ appCode, appName, contact, onClose }) {
+export default function MeetingDialog({ appCode, appName, businessType, onClose }) {
   const dialog = useRef(null);
   const requestId = useRef(null);
   const sending = useRef(false);
@@ -55,9 +55,9 @@ export default function MeetingDialog({ appCode, appName, contact, onClose }) {
       <b>Meeting request sent</b>
       <p>{emailSent && 'We sent you a confirmation email. '}Our team will follow up shortly to confirm a time.</p>
       <button type="button" className="en-meeting-submit" onClick={() => dialog.current.close()}>Done</button>
-    </div> : <form onSubmit={submit} className="en-meeting-form">
-      <label>Name<input name="name" autoComplete="name" maxLength={120} defaultValue={contact?.name} required autoFocus/></label>
-      <label>Email<input name="email" type="email" autoComplete="email" maxLength={254} defaultValue={contact?.email} required/></label>
+    </div> : <form onSubmit={submit} className="en-meeting-form" autoComplete="off">
+      <label>Name<input name="name" maxLength={120} required autoFocus/></label>
+      <label>Email<input name="email" type="email" maxLength={254} required/></label>
       <div className="en-meeting-when">
         <label>Preferred date<input name="date" type="date" required/></label>
         <label>Preferred time<input name="time" type="time" step={60} required/></label>
@@ -74,7 +74,7 @@ export default function MeetingDialog({ appCode, appName, contact, onClose }) {
         </select>
         <small id="en-meeting-zone-hint">Enter the time as it appears in the selected time zone.</small>
       </label>
-      <label>Purpose<input name="purpose" maxLength={120} required/></label>
+      <label>Purpose <small>(editable suggestion)</small><input name="purpose" maxLength={120} defaultValue={`I want this app for my ${businessType}.`} required/></label>
       <label>Short message <small>(optional)</small><textarea name="message" rows={3} maxLength={500}/></label>
       {error && <p className="en-meeting-error" role="alert">{error}</p>}
       <button className="en-meeting-submit" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send meeting request'}</button>
