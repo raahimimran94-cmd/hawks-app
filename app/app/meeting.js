@@ -1,4 +1,6 @@
 'use client';
+import MetaConsent from '../meta-consent';
+import { trackMetaConversion } from '../meta-pixel';
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../home/icons';
 import { isListedMeetingZone, meetingZoneLabel, meetingZones, validMeetingZone } from '../../lib/meeting-time';
@@ -32,10 +34,11 @@ export default function MeetingDialog({ appCode, appName, businessType, onClose 
       const res = await fetch('/api/meeting', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...fields, appCode, id: requestId.current }),
+        body: JSON.stringify({ ...fields, metaConsent: fields.metaConsent === 'yes', appCode, id: requestId.current }),
       });
       const result = await res.json();
       if (!res.ok || !result.ok) throw new Error(result.message || 'Could not send your meeting request.');
+      trackMetaConversion(result.meta);
       setEmailSent(Boolean(result.emailSent));
       setState('sent');
     } catch (error) {
@@ -76,6 +79,7 @@ export default function MeetingDialog({ appCode, appName, businessType, onClose 
       </label>
       <label>Purpose <small>(editable suggestion)</small><input name="purpose" maxLength={120} defaultValue={`I want this app for my ${businessType}.`} required/></label>
       <label>Short message <small>(optional)</small><textarea name="message" rows={3} maxLength={500}/></label>
+      <MetaConsent/>
       {error && <p className="en-meeting-error" role="alert">{error}</p>}
       <button className="en-meeting-submit" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send meeting request'}</button>
     </form>}

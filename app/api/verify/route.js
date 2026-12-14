@@ -1,3 +1,4 @@
+import { conversionConfig, recordMetaConversion } from '../../../lib/meta-conversions';
 import { parsePhoneNumberFromString } from 'libphonenumber-js/max';
 import { encodeApp, INDUSTRIES, normalizeApp } from '../../../lib/templates';
 import { check, db, digest, endpoint, HttpError, json, limit, origin } from '../../../lib/hawks';
@@ -91,7 +92,8 @@ export const POST = endpoint(async request => {
   const prior = check(await lookup(client, phone));
   if (prior?.app_code) return existingApp(prior, ownerHash);
 
-  const lead = check(await client.from('hawks_leads').select('token_hash').eq('id', id).maybeSingle());
+  const tracking = body.action === 'check' && smsConfigured() ? conversionConfig(request, body.metaConsent) : null;
+  const lead = check(await client.from('hawks_leads').select(tracking ? 'token_hash,email,first_name' : 'token_hash').eq('id', id).maybeSingle());
   if (lead?.token_hash !== ownerHash) throw new HttpError(409, 'Your session is still saving. Please try again.');
 
   if (body.action === 'start' && smsEnabled()) {
@@ -128,5 +130,8 @@ export const POST = endpoint(async request => {
     throw new HttpError(409, 'The app could not be saved. Please try again.');
   }
 
-  return Response.json({ enabled: smsEnabled(), verified: smsEnabled(), phone, appCode });
+  const meta = await recordMetaConversion(request, tracking, {
+    eventName: 'Lead', sourceId: id, path: '/build', email: lead.email, firstName: lead.first_name, phone, externalId: id,
+  });
+  return Response.json({ enabled: smsEnabled(), verified: smsEnabled(), phone, appCode, meta });
 });

@@ -1,3 +1,4 @@
+import { conversionConfig, recordMetaConversion } from '../../../lib/meta-conversions';
 import { check, db, endpoint, HttpError, json, limit } from '../../../lib/hawks';
 import { decodeApp } from '../../../lib/templates';
 import { sendMeetingConfirmation } from '../../../lib/meeting-email';
@@ -42,6 +43,10 @@ export const POST = endpoint(async request => {
     meeting_purpose: purpose,
     meeting_message: message, app_code: appCode,
   }, { onConflict: 'id', ignoreDuplicates: true }).select('id').maybeSingle());
+  const meta = inserted ? await recordMetaConversion(request, conversionConfig(request, body.metaConsent), {
+    eventName: 'Schedule', sourceId: inserted.id, path: '/app', name, email,
+    meeting: [appCode, date, time, timeZone],
+  }) : null;
   let emailSent = false;
   if (inserted) {
     try {
@@ -50,5 +55,5 @@ export const POST = endpoint(async request => {
       console.error('Meeting confirmation email failed', error.code || error.name);
     }
   }
-  return Response.json({ ok: true, emailSent });
+  return Response.json({ ok: true, emailSent, meta });
 });

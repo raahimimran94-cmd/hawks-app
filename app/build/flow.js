@@ -1,4 +1,6 @@
 'use client';
+import MetaConsent from '../meta-consent';
+import { trackMetaConversion } from '../meta-pixel';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import QRCode from 'qrcode';
@@ -291,13 +293,15 @@ export default function BuildFlow({ seed }) {
   }
   async function checkCode(e) {
     e?.preventDefault();
+    const metaConsent = new FormData(e.currentTarget).get('metaConsent') === 'yes';
     if (!/^\d{6}$/.test(code)) return setError('Enter the 6-digit code.');
     setBusy(true); setError('');
     try {
-      const res = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'check', phone: a.phone.replace(/[^0-9]/g, ''), code, id: s.id, token: s.token, config: s.prepared || prepareApp(a) }) });
+      const res = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'check', metaConsent, phone: a.phone.replace(/[^0-9]/g, ''), code, id: s.id, token: s.token, config: s.prepared || prepareApp(a) }) });
       const out = await res.json(); if (!res.ok) throw new Error(out.message);
       if (out.existing) return setExistingApp(out);
       if (!out.verified) throw new Error("Phone verification didn’t complete. Please try again.");
+      trackMetaConversion(out.meta);
       startBuild(out.phone || a.phone, true, out.appCode);
     } catch (err) { setError(err.message || 'That code isn’t right.'); } finally { setBusy(false); }
   }
@@ -397,6 +401,7 @@ export default function BuildFlow({ seed }) {
       {head('Verify your number', 'Sent to ' + a.phone)}
       <label className="ch-code">{Array.from({ length: 6 }, (_, i) => <span key={i} className={i === code.length ? 'cur' : ''}>{code[i] || ''}</span>)}
         <input autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={e => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); setCode(v); setError(''); }} aria-label="6-digit code"/></label>
+      <MetaConsent/>
       <button className="ch-primary" disabled={code.length !== 6 || busy}>{busy ? 'Checking…' : 'Verify & build my app'} <Icon name="arrowRight" size={14}/></button>
       <div className="ch-row"><button type="button" className="ch-skip" disabled={cooldown > 0 || busy} onClick={resend}>{cooldown > 0 ? 'Resend code in ' + cooldown + 's' : 'Resend code'}</button><button type="button" className="ch-skip" onClick={() => { setS(st => ({ ...st, step: 'phone' })); setInput(''); setCode(''); }}>Change number</button></div></form>;
     if (existingApp && ['phone', 'verify'].includes(s.step)) card = <div className="ch-card">
