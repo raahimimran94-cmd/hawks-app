@@ -172,7 +172,7 @@ export default function Home() {
           </li>)}</FadeIn>
           <div className="hx-prod-sub"><p>What our team builds</p></div>
           <FadeIn className="hx-prod-services">{services.map(([icon, t, c]) => <div key={t}><span><Icon name={icon} size={18}/></span><b>{t}</b><p>{c}</p></div>)}</FadeIn>
-          <FadeIn className="hx-prod-cta" delay={120}><p>You don&apos;t start development with an idea. You start with an app you&apos;ve already seen, used and validated.</p><a href="#contact">Speak to an App Engineer <Icon name="arrowRight" size={15}/></a></FadeIn>
+          <FadeIn className="hx-prod-cta" delay={120}><p>You don&apos;t start development with an idea. You start with an app you&apos;ve already seen, used and validated.</p><a href="/contact">Speak to an App Engineer <Icon name="arrowRight" size={15}/></a></FadeIn>
         </div>
       </section>
 

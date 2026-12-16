@@ -5,6 +5,7 @@ A website and no-code app builder for small businesses. Visitors answer a few qu
 ## Pages
 - `/` homepage
 - `/build` guided app builder (chat on the left, live app on the right). `/chat` redirects here. Accepts `?idea=` and `?category=<industry key>`.
+- `/contact` app specialist request form; submissions appear in the admin "Talk to an expert" tab. Apply `supabase/migrations/202612160001_expert_leads.sql` before deploying this form.
 - `/app/<code>` the generated app (installable PWA, QR code, customise panel)
 - `/login` admin login, `/admin` dashboard with live alerts, `/admin/leads` app-builder leads, `/admin/enquiries` homepage contact form
 
@@ -20,6 +21,7 @@ A website and no-code app builder for small businesses. Visitors answer a few qu
 ## Where things live
 - `lib/templates.js` – the 50 industries, their relevant features, items and design families
 - `app/build/` – the builder; `app/app/` – generated app designs; `app/home/` – homepage
+- `app/contact/` – app specialist request page and form
 - `app/robots.js` and `app/sitemap.js` – crawler rules and public sitemap
 - `app/admin/live.js` – live visitor alarm (sound, pop-ups, desktop notifications)
 - `public/media/c/` – category photos (`<industry>-1.jpg` hero, `-2..4` items)

@@ -48,12 +48,39 @@ alter table public.hawks_contacts
   add column if not exists app_code text not null default '';
 create index if not exists hawks_contacts_created on public.hawks_contacts(created_at desc);
 
--- 3. Admin accounts (which logged-in users can open /admin)
+-- 3. App specialist enquiries (the public /contact form)
+create table if not exists public.hawks_expert_leads (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  email text not null,
+  phone text not null default '',
+  company text not null default '',
+  industry text not null,
+  stage text not null,
+  preview_url text not null default '',
+  timeline text not null default '',
+  budget text not null default '',
+  message text not null,
+  contact_pref text not null default 'email',
+  source_page text not null default '',
+  topic text not null default '',
+  utm_source text not null default '',
+  utm_medium text not null default '',
+  utm_campaign text not null default '',
+  utm_term text not null default '',
+  utm_content text not null default '',
+  status text not null default 'new',
+  created_at timestamptz not null default now()
+);
+create index if not exists hawks_expert_leads_created on public.hawks_expert_leads(created_at desc);
+create index if not exists hawks_expert_leads_status on public.hawks_expert_leads(status, created_at desc);
+
+-- 4. Admin accounts (which logged-in users can open /admin)
 create table if not exists public.hawks_admins (
   user_id uuid primary key references auth.users(id) on delete cascade
 );
 
--- 4. Rate limiting (stops spam on forms and logins)
+-- 5. Rate limiting (stops spam on forms and logins)
 create table if not exists public.hawks_limits (
   key text primary key,
   hits integer not null,
@@ -68,7 +95,7 @@ returns boolean language sql set search_path = '' as $$
  returning hits <= ceiling;
 $$;
 
--- 5. Legacy previews (used by the older /preview and /generate pages)
+-- 6. Legacy previews (used by the older /preview and /generate pages)
 create table if not exists public.hawks_drafts (
  id uuid primary key default gen_random_uuid(),
  token_hash text unique,
@@ -90,14 +117,15 @@ create table if not exists public.hawks_drafts (
 create index if not exists hawks_owner on public.hawks_drafts(owner, updated_at desc);
 create index if not exists hawks_activity on public.hawks_drafts(updated_at desc, id);
 
--- 6. Security: only the website's server (service role) can read or write.
+-- 7. Security: only the website's server (service role) can read or write.
 alter table public.hawks_leads enable row level security;
 alter table public.hawks_contacts enable row level security;
 alter table public.hawks_admins enable row level security;
 alter table public.hawks_limits enable row level security;
 alter table public.hawks_drafts enable row level security;
-revoke all on public.hawks_leads, public.hawks_contacts, public.hawks_admins, public.hawks_limits, public.hawks_drafts from anon, authenticated;
-grant all on public.hawks_leads, public.hawks_contacts, public.hawks_admins, public.hawks_limits, public.hawks_drafts to service_role;
+alter table public.hawks_expert_leads enable row level security;
+revoke all on public.hawks_leads, public.hawks_contacts, public.hawks_expert_leads, public.hawks_admins, public.hawks_limits, public.hawks_drafts from anon, authenticated;
+grant all on public.hawks_leads, public.hawks_contacts, public.hawks_expert_leads, public.hawks_admins, public.hawks_limits, public.hawks_drafts to service_role;
 revoke all on function public.hawks_limit(text, integer) from public, anon, authenticated;
 grant execute on function public.hawks_limit(text, integer) to service_role;
 

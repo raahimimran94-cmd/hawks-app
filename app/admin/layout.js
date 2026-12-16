@@ -11,7 +11,7 @@ import AdminNav from './nav';
 import AdminLive from './live';
 import Icon from '../home/icons';
 import { user, isAdmin } from '../../lib/hawks';
-import { newEnquiries } from '../../lib/leads';
+import { newEnquiries, newExpertLeads } from '../../lib/leads';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: { absolute: 'Admin | Hawk Horizon Apps' }, robots: { index: false } };
@@ -20,10 +20,11 @@ export default async function AdminLayout({ children }) {
   const account = await user();
   if (!await isAdmin(account)) redirect('/login');
   const name = account.user_metadata?.name || account.email;
+  const [enquiryBadge, expertBadge] = await Promise.all([newEnquiries(), newExpertLeads()]);
   return <div className="ad">
     <aside className="ad-side">
       <Link href="/admin" className="ad-logo"><img src="/brand/logo-white.png" alt="Hawk Horizon Apps"/></Link>
-      <AdminNav badge={await newEnquiries()}/>
+      <AdminNav badge={enquiryBadge} expertBadge={expertBadge}/>
       <AdminLive/>
       <div className="ad-side-foot">
         <a href="/" target="_blank"><Icon name="arrowRight" size={16}/>View website</a>

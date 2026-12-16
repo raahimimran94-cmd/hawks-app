@@ -9,7 +9,7 @@ export const brand = {
   city: 'Downingtown, PA',
   address: '5 Hillcrest Dr, Downingtown, PA 19335',
   // [label, icon, url]
-  socials: [['Facebook', 'facebook', 'https://www.facebook.com/HawkHorizonDigital/'], ['Instagram', 'instagram', 'https://www.instagram.com/hawkhorizon.digital/']],
+  socials: [['Facebook', 'facebook', 'https://www.facebook.com/hawkhorizonapps'], ['Instagram', 'instagram', 'https://www.instagram.com/hawkhorizon.apps/']],
 };
 
 // [label, icon, example sentence]
@@ -75,5 +75,5 @@ export const faqs = [
 export const footerColumns = [
   ['Product', [['How it works', '#how'], ['Examples', '#examples'], ['Industries', '#industries'], ['FAQ', '#faq']]],
   ['Popular with', [['Clinics & salons', '/build?category=salon'], ['Cafés & takeaways', '/build?category=coffee'], ['Studios & gyms', '/build?category=gym'], ['Trades & services', '/build?category=plumbing']]],
-  ['Company', [['Talk to an expert', '#contact'], ['From prototype to production', '#engineering'], ['Build my app', '/build']]],
+  ['Company', [['Talk to an expert', '/contact'], ['From prototype to production', '#engineering'], ['Build my app', '/build']]],
 ];

@@ -3,6 +3,7 @@ import { siteOrigin } from '../lib/site-url';
 const publicPaths = [
   '/',
   '/build',
+  '/contact',
   '/examples/coffee',
   '/examples/roofing',
   '/examples/studio',
