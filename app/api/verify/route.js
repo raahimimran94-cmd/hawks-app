@@ -74,6 +74,7 @@ export const POST = endpoint(async request => {
     throw new HttpError(400, 'Enter a valid US mobile number.');
   }
   const phone = parsedPhone.number;
+  if (body.metaConsent !== true) throw new HttpError(400, 'Please agree to share your details with Meta to continue.');
   if (!['start', 'check'].includes(body.action)) throw new HttpError(400, 'Invalid request.');
   if (smsEnabled() && !smsConfigured()) throw new HttpError(503, 'SMS verification is not fully configured yet.');
   if (!process.env.SUPABASE_URL) {

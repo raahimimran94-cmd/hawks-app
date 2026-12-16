@@ -294,3 +294,5 @@ img.ch-ava{background:#fff;border:1px solid #ececea;padding:4px;object-fit:conta
   .bd-stage{--ph:min(680px,calc(100dvh - 56px - 60px - 36px),calc((100vw - 36px) / .49))}
   .bd-mobile-progress{display:block;padding:12px;color:#365571;font-size:13px}
 }
+
+.ch-card .ch-tel + label { margin-top: 12px; }

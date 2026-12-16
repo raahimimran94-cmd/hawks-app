@@ -1,5 +1,4 @@
 'use client';
-import MetaConsent from '../meta-consent';
 import { trackMetaConversion } from '../meta-pixel';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -211,7 +210,7 @@ export function ContactForm() {
     const data = Object.fromEntries(new FormData(event.currentTarget));
     setState('sending');
     try {
-      const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, metaConsent: data.metaConsent === 'yes' }) });
+      const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
       const out = await res.json();
       if (!res.ok) throw new Error(out.message);
       trackMetaConversion(out.meta);
@@ -225,7 +224,6 @@ export function ContactForm() {
       <label className="hx-field"><span className="sr">Phone number</span><input name="phone" type="tel" placeholder="PHONE NUMBER" maxLength={40}/><i/></label>
     </div>
     <label className="hx-field"><span className="sr">Email</span><input name="email" type="email" placeholder="EMAIL ADDRESS" required maxLength={200}/><i/></label>
-    <MetaConsent/>
     <div className="hx-csend"><button disabled={state === 'sending'}>Send</button><p role="status">{state === 'sending' ? '' : state}</p></div>
   </form>;
 }

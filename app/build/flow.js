@@ -266,26 +266,28 @@ export default function BuildFlow({ seed }) {
     setError('');
   }
   async function sendCode(e) {
-    e?.preventDefault();
+    e.preventDefault();
+    const metaConsent = new FormData(e.currentTarget).get('metaConsent') === 'yes';
+    if (!metaConsent) return setError('Please agree to share your details with Meta to continue.');
     const digits = input.replace(/[^0-9]/g, '');
     const phone = input.trim().startsWith('+') || digits.length === 11 ? '+' + digits : '+1' + digits;
     if (!/^\+1\d{10}$/.test(phone)) return setError('Enter a valid US mobile number.');
     setBusy(true); setError(''); setExistingApp(null);
     try {
       await saveQueue.current;
-      const res = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', phone, id: s.id, token: s.token, config: s.prepared || prepareApp(a) }) });
+      const res = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', metaConsent, phone, id: s.id, token: s.token, config: s.prepared || prepareApp(a) }) });
       const out = await res.json();
       if (!res.ok) throw new Error(out.message);
       if (out.existing) return setExistingApp(out);
       if (out.enabled === false) return startBuild(out.phone || phone, false, out.appCode);
       if (!out.sent) throw new Error("We couldn’t send the code. Please try again.");
-      setS(st => ({ ...st, a: { ...st.a, phone: out.phone || phone }, sms: true, step: 'verify' })); setCooldown(30); setCode('');
+      setS(st => ({ ...st, a: { ...st.a, phone: out.phone || phone }, sms: true, metaConsent, step: 'verify' })); setCooldown(30); setCode('');
     } catch (err) { setError(err.message || 'We couldn’t send the code. Please try again.'); } finally { setBusy(false); }
   }
   async function resend() {
     setBusy(true); setError('');
     try {
-      const res = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', phone: a.phone, id: s.id, token: s.token }) });
+      const res = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', metaConsent: s.metaConsent, phone: a.phone, id: s.id, token: s.token }) });
       const out = await res.json(); if (!res.ok) throw new Error(out.message);
       if (out.existing) return setExistingApp(out);
       setCooldown(30);
@@ -293,11 +295,11 @@ export default function BuildFlow({ seed }) {
   }
   async function checkCode(e) {
     e?.preventDefault();
-    const metaConsent = new FormData(e.currentTarget).get('metaConsent') === 'yes';
+
     if (!/^\d{6}$/.test(code)) return setError('Enter the 6-digit code.');
     setBusy(true); setError('');
     try {
-      const res = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'check', metaConsent, phone: a.phone.replace(/[^0-9]/g, ''), code, id: s.id, token: s.token, config: s.prepared || prepareApp(a) }) });
+      const res = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'check', metaConsent: s.metaConsent, phone: a.phone.replace(/[^0-9]/g, ''), code, id: s.id, token: s.token, config: s.prepared || prepareApp(a) }) });
       const out = await res.json(); if (!res.ok) throw new Error(out.message);
       if (out.existing) return setExistingApp(out);
       if (!out.verified) throw new Error("Phone verification didn’t complete. Please try again.");
@@ -395,13 +397,13 @@ export default function BuildFlow({ seed }) {
     if (s.step === 'phone') card = <form className="ch-card" onSubmit={sendCode}>
       {head('Mobile number')}
       <div className="ch-input big ch-tel"><span className="ch-tel-prefix">US +1</span><input autoFocus type="tel" inputMode="tel" value={input} onChange={e => { setInput(e.target.value); setError(''); }} aria-label="US mobile number" placeholder="Mobile number" autoComplete="tel-national" maxLength={20}/></div>
+      <MetaConsent required disabled={busy}/>
       <button className="ch-primary" disabled={!input.trim() || busy}>{busy ? (smsOn ? 'Sending code…' : 'Saving…') : smsOn ? 'Send my code' : 'Build my app'} <Icon name={smsOn ? 'plane2' : 'arrowRight'} size={14}/></button>
-      <p className="ch-lock"><Icon name="lock" size={11}/> {smsOn ? 'We’ll text a 6-digit code to verify it’s you.' : 'We only use it to help you with your app.'} Your number stays private.</p></form>;
+      <p className="ch-lock"><Icon name="lock" size={11}/> {smsOn ? 'We’ll text a 6-digit code to verify it’s you.' : 'We?ll use this number to set up your app.'}</p></form>;
     if (s.step === 'verify') card = <form className="ch-card" onSubmit={checkCode}>
       {head('Verify your number', 'Sent to ' + a.phone)}
       <label className="ch-code">{Array.from({ length: 6 }, (_, i) => <span key={i} className={i === code.length ? 'cur' : ''}>{code[i] || ''}</span>)}
         <input autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={e => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); setCode(v); setError(''); }} aria-label="6-digit code"/></label>
-      <MetaConsent/>
       <button className="ch-primary" disabled={code.length !== 6 || busy}>{busy ? 'Checking…' : 'Verify & build my app'} <Icon name="arrowRight" size={14}/></button>
       <div className="ch-row"><button type="button" className="ch-skip" disabled={cooldown > 0 || busy} onClick={resend}>{cooldown > 0 ? 'Resend code in ' + cooldown + 's' : 'Resend code'}</button><button type="button" className="ch-skip" onClick={() => { setS(st => ({ ...st, step: 'phone' })); setInput(''); setCode(''); }}>Change number</button></div></form>;
     if (existingApp && ['phone', 'verify'].includes(s.step)) card = <div className="ch-card">
