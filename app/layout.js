@@ -1,5 +1,6 @@
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/space-grotesk';
+import { GoogleTagManager } from '@next/third-parties/google';
 import './style.css';
 import './email-link.css';
 import { siteOrigin } from '../lib/site-url';
@@ -47,6 +48,7 @@ export default function Layout({ children }) {
   const pixelId = process.env.META_PIXEL_ID;
   return (
     <html lang="en">
+      <GoogleTagManager gtmId="GTM-WBK99N7G"/>
       <body>
         <JsonLd data={globalSchemas}/>
         {children}
