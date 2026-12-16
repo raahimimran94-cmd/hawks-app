@@ -14,7 +14,7 @@ import { SiteHeader, HeroForm, Reveal, FadeIn, Faq, ContactForm, Explorer, AppRa
 import { brand, stats, services, faqs, footerColumns } from './home/content';
 
 export const metadata = {
-  title: 'Hawk Horizon Apps | Your business, built into an app',
+  title: 'Hawk Horizon Apps — AI Mobile App Builder for Small Businesses',
   description: 'Describe your business in one sentence and watch a real, installable mobile app being built for it. Free, no code, 50 industries.',
 };
 export const viewport = { themeColor: '#04070f' };
