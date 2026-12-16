@@ -14,7 +14,7 @@ import { user, isAdmin } from '../../lib/hawks';
 import { newEnquiries } from '../../lib/leads';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Admin | Hawk Horizon Apps', robots: { index: false } };
+export const metadata = { title: { absolute: 'Admin | Hawk Horizon Apps' }, robots: { index: false } };
 
 export default async function AdminLayout({ children }) {
   const account = await user();

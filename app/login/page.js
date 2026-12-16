@@ -8,7 +8,7 @@ import LoginForm from './form';
 import { user, isAdmin } from '../../lib/hawks';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Log in | Hawk Horizon Apps', robots: { index: false } };
+export const metadata = { title: { absolute: 'Log in | Hawk Horizon Apps' }, robots: { index: false } };
 
 export default async function Login() {
   if (await isAdmin(await user())) redirect('/admin');

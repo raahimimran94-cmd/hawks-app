@@ -14,7 +14,7 @@ export async function generateMetadata({ params }) {
   const cfg = decodeApp(code);
   if (!cfg) return {};
   return {
-    title: cfg.n,
+    title: { absolute: cfg.n },
     description: INDUSTRIES[cfg.i].tagline,
     manifest: `/app/${code}/manifest.webmanifest`,
     appleWebApp: { capable: true, title: cfg.n, statusBarStyle: 'default' },

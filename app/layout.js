@@ -3,10 +3,35 @@ import '@fontsource-variable/space-grotesk';
 import './style.css';
 import './email-link.css';
 import { siteOrigin } from '../lib/site-url';
+import { organizationSchema, websiteSchema } from '../lib/schema';
+import { brand } from './home/content';
+import { JsonLd } from './json-ld';
 import MetaPixel from './meta-pixel';
+
+const siteUrl = siteOrigin();
+const organizationId = new URL('/#organization', siteUrl).toString();
+const globalSchemas = [
+  organizationSchema({
+    id: organizationId,
+    name: brand.name,
+    url: siteUrl,
+    logo: new URL('/brand/logo-dark.png', siteUrl).toString(),
+    sameAs: brand.socials.map(([, , url]) => url),
+  }),
+  websiteSchema({
+    id: new URL('/#website', siteUrl).toString(),
+    name: brand.legal,
+    url: siteUrl,
+    organizationId,
+  }),
+];
+
 export const metadata = {
-  metadataBase: new URL(siteOrigin()),
-  title: 'Hawk Horizon Apps | Build your app',
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: 'Hawk Horizon Apps — AI Mobile App Builder for Small Businesses',
+    template: '%s | Hawk Horizon Apps',
+  },
   description: 'Describe your business and get a free, interactive mobile app you can install.',
   icons: {
     icon: [
@@ -23,6 +48,7 @@ export default function Layout({ children }) {
   return (
     <html lang="en">
       <body>
+        <JsonLd data={globalSchemas}/>
         {children}
         {/^\d+$/.test(pixelId || '') && (
           <MetaPixel pixelId={pixelId} capiEnabled={Boolean(process.env.META_CAPI_ACCESS_TOKEN)} />

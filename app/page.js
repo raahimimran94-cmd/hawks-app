@@ -13,61 +13,49 @@ import { GROUPS, INDUSTRIES, INDUSTRY_META } from '../lib/templates';
 import { SiteHeader, HeroForm, Reveal, FadeIn, Faq, ContactForm, Explorer, AppRail, HeroPhone, HowItWorks, BookingTile, LeadsTile, BrandTile } from './home/interactive';
 import { brand, stats, services, faqs, footerColumns } from './home/content';
 import { siteOrigin } from '../lib/site-url';
-
-export const metadata = {
-  title: 'Hawk Horizon Apps — AI Mobile App Builder for Small Businesses',
-  description: 'Describe your business in one sentence and watch a real, installable mobile app being built for it. Free, no code, 50 industries.',
-};
-export const viewport = { themeColor: '#04070f' };
+import { faqSchema, productionServiceSchema, softwareApplicationSchema } from '../lib/schema';
+import { JsonLd } from './json-ld';
 
 const siteUrl = siteOrigin();
-const organizationId = siteUrl + '/#organization';
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'Organization',
-      '@id': organizationId,
-      name: brand.legal,
-      url: siteUrl,
-      logo: new URL('/brand/logo-dark.png', siteUrl).toString(),
-      email: brand.email,
-      telephone: '+13524772788',
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: '5 Hillcrest Dr',
-        addressLocality: 'Downingtown',
-        addressRegion: 'PA',
-        postalCode: '19335',
-        addressCountry: 'US',
-      },
-      sameAs: brand.socials.map(([, , url]) => url),
-    },
-    {
-      '@type': 'WebSite',
-      '@id': siteUrl + '/#website',
-      name: brand.legal,
-      url: siteUrl,
-      publisher: { '@id': organizationId },
-    },
-    {
-      '@type': 'SoftwareApplication',
-      '@id': siteUrl + '/#app',
-      name: 'Hawk Horizon AI Mobile App Builder',
-      applicationCategory: 'BusinessApplication',
-      operatingSystem: 'Web',
-      url: new URL('/build', siteUrl).toString(),
-      description: 'Build a free, interactive mobile app for your small business without code.',
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'USD',
-        url: new URL('/build', siteUrl).toString(),
-      },
-      provider: { '@id': organizationId },
-    },
-  ],
+const organizationId = new URL('/#organization', siteUrl).toString();
+const pageTitle = 'Hawk Horizon Apps — AI Mobile App Builder for Small Businesses';
+const pageDescription = 'Describe your business in one sentence and watch a real, installable mobile app being built for it. Free, no code, 50 industries.';
+const homepageSchemas = [
+  softwareApplicationSchema({
+    id: new URL('/#app', siteUrl).toString(),
+    url: siteUrl,
+    organizationId,
+    description: pageDescription,
+  }),
+  productionServiceSchema({
+    id: new URL('/#production-service', siteUrl).toString(),
+    url: siteUrl,
+    organizationId,
+  }),
+  faqSchema(faqs),
+];
+
+export const metadata = {
+  title: { absolute: pageTitle },
+  description: pageDescription,
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    url: siteUrl,
+    siteName: brand.legal,
+    title: pageTitle,
+    description: pageDescription,
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Hawk Horizon AI mobile app builder for small businesses' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: pageTitle,
+    description: pageDescription,
+    images: ['/og.png'],
+  },
+  robots: { index: true, follow: true, 'max-image-preview': 'large' },
 };
+export const viewport = { themeColor: '#04070f' };
 
 const JOURNEY = [
   ['wand', 'Free', 'Your interactive app', 'Built in minutes from your answers. Tap every screen, share the link, install it.'],
@@ -92,7 +80,7 @@ function InstallTile() {
 export default function Home() {
   const ticker = GROUPS.flatMap(([, keys]) => keys);
   return <div className="hx">
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}/>
+    <JsonLd data={homepageSchemas}/>
     <SiteHeader/>
     <main id="top">
       {/* HERO */}
