@@ -20,5 +20,6 @@ A website and no-code app builder for small businesses. Visitors answer a few qu
 ## Where things live
 - `lib/templates.js` – the 50 industries, their relevant features, items and design families
 - `app/build/` – the builder; `app/app/` – generated app designs; `app/home/` – homepage
+- `app/robots.js` and `app/sitemap.js` – crawler rules and public sitemap
 - `app/admin/live.js` – live visitor alarm (sound, pop-ups, desktop notifications)
 - `public/media/c/` – category photos (`<industry>-1.jpg` hero, `-2..4` items)
