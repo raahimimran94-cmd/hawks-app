@@ -72,7 +72,8 @@
 .expert-success{padding:28px 8px;text-align:center}
 .expert-success-mark{display:grid;width:58px;height:58px;margin:0 auto 16px;place-items:center;border-radius:50%;background:#e8f7ef;color:#12805c;font-size:29px;font-weight:800}
 .expert-success p{max-width:470px;margin:10px auto 22px;color:var(--expert-muted);font-size:14px}
-.expert-success>div{display:flex;max-width:440px;margin:auto;gap:10px}
-.expert-success .expert-secondary{flex:1}
+.expert-success>div{display:flex;width:100%;max-width:440px;margin:auto;gap:10px}
+.expert-success>div .expert-submit{width:auto;min-width:0;flex:1;white-space:nowrap}
+.expert-success>div .expert-secondary{min-width:120px;min-height:50px;flex:none;padding-inline:16px;white-space:nowrap}
 @media(max-width:850px){.expert-grid{grid-template-columns:1fr}.expert-sidebar{display:grid;grid-template-columns:1fr 1fr}.expert-preview{grid-column:1/-1}}
-@media(max-width:600px){.expert-wrap{width:min(100% - 32px,1160px)}.expert-nav{height:64px}.expert-nav img{width:155px}.expert-nav-cta{padding:8px 10px;font-size:12px}.expert-hero{padding:42px 0 92px}.expert-hero>div>p{font-size:16px}.expert-grid{gap:14px;margin-top:-56px;padding-bottom:48px}.expert-form-card{padding:22px 17px}.expert-fields-row{grid-template-columns:1fr;gap:16px}.expert-sidebar{grid-template-columns:1fr}.expert-preview{grid-column:auto}.expert-faq{padding:44px 0}.expert-faq h2{font-size:27px}.expert-faq-grid{grid-template-columns:1fr}.expert-footer-inner{align-items:flex-start;flex-direction:column}.expert-success>div{flex-direction:column}}
+@media(max-width:600px){.expert-wrap{width:min(100% - 32px,1160px)}.expert-nav{height:64px}.expert-nav img{width:155px}.expert-nav-cta{padding:8px 10px;font-size:12px}.expert-hero{padding:42px 0 92px}.expert-hero>div>p{font-size:16px}.expert-grid{gap:14px;margin-top:-56px;padding-bottom:48px}.expert-form-card{padding:22px 17px}.expert-fields-row{grid-template-columns:1fr;gap:16px}.expert-sidebar{grid-template-columns:1fr}.expert-preview{grid-column:auto}.expert-faq{padding:44px 0}.expert-faq h2{font-size:27px}.expert-faq-grid{grid-template-columns:1fr}.expert-footer-inner{align-items:flex-start;flex-direction:column}.expert-success>div{flex-direction:column}.expert-success>div .expert-submit,.expert-success>div .expert-secondary{width:100%;min-height:50px}}
