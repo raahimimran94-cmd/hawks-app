@@ -1,12 +1,11 @@
 import { siteOrigin } from '../lib/site-url';
+import { examples } from '../lib/examples';
 
 const publicPaths = [
   '/',
   '/build',
   '/contact',
-  '/examples/coffee',
-  '/examples/roofing',
-  '/examples/studio',
+  ...Object.keys(examples).map(type => '/examples/' + type),
 ];
 
 export default function sitemap() {
