@@ -3,7 +3,7 @@ import MetaConsent from '../meta-consent';
 import { trackMetaConversion } from '../meta-pixel';
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../home/icons';
-import { isListedMeetingZone, meetingZoneLabel, meetingZones, validMeetingZone } from '../../lib/meeting-time';
+import { isListedMeetingZone, meetingDateWindow, meetingZoneLabel, meetingZones, validMeetingZone } from '../../lib/meeting-time';
 
 export default function MeetingDialog({ appCode, appName, businessType, onClose }) {
   const dialog = useRef(null);
@@ -16,6 +16,9 @@ export default function MeetingDialog({ appCode, appName, businessType, onClose 
     const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
     return validMeetingZone(detected) ? detected : 'UTC';
   });
+  const [timeZone, setTimeZone] = useState(localZone);
+  const [preferredDate, setPreferredDate] = useState('');
+  const dateWindow = meetingDateWindow(timeZone);
 
   const [otherZones] = useState(() => (Intl.supportedValuesOf?.('timeZone') || [])
     .filter(zone => zone !== localZone && !isListedMeetingZone(zone)));
@@ -62,11 +65,11 @@ export default function MeetingDialog({ appCode, appName, businessType, onClose 
       <label>Name<input name="name" maxLength={120} required autoFocus/></label>
       <label>Email<input name="email" type="email" maxLength={254} required/></label>
       <div className="en-meeting-when">
-        <label>Preferred date<input name="date" type="date" required/></label>
+        <label>Preferred date<input name="date" type="date" min={dateWindow.min} max={dateWindow.max} value={preferredDate} onChange={event => setPreferredDate(event.target.value)} required/><small>Only dates in the next 7 days are available.</small></label>
         <label>Preferred time<input name="time" type="time" step={60} required/></label>
       </div>
       <label>Time zone
-        <select name="timeZone" defaultValue={localZone} aria-describedby="en-meeting-zone-hint" required>
+        <select name="timeZone" value={timeZone} onChange={event => { setTimeZone(event.target.value); setPreferredDate(''); }} aria-describedby="en-meeting-zone-hint" required>
           {!isListedMeetingZone(localZone) && <option value={localZone}>{meetingZoneLabel(localZone)} (your device)</option>}
           {meetingZones.map(([group, zones]) => <optgroup key={group} label={group}>
             {zones.map(([id, label]) => <option key={id} value={id}>{label}</option>)}

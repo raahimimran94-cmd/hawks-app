@@ -2,7 +2,7 @@ import { conversionConfig, recordMetaConversion } from '../../../lib/meta-conver
 import { check, db, endpoint, HttpError, json, limit } from '../../../lib/hawks';
 import { decodeApp } from '../../../lib/templates';
 import { sendMeetingConfirmation } from '../../../lib/meeting-email';
-import { validMeetingZone } from '../../../lib/meeting-time';
+import { meetingDateWindow, validMeetingZone } from '../../../lib/meeting-time';
 
 const clean = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
 
@@ -27,6 +27,8 @@ export const POST = endpoint(async request => {
   }
   if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new HttpError(400, 'Choose a valid meeting time.');
   if (timeZone.length > 80 || !validMeetingZone(timeZone)) throw new HttpError(400, 'Choose a valid time zone.');
+  const dateWindow = meetingDateWindow(timeZone);
+  if (date < dateWindow.min || date > dateWindow.max) throw new HttpError(400, 'Choose a date within the next 7 days.');
   if (!purpose) throw new HttpError(400, 'Enter a meeting purpose.');
   const app = typeof appCode === 'string' && /^[A-Za-z0-9_-]{1,4000}$/.test(appCode) ? decodeApp(appCode) : null;
   if (!app) {
