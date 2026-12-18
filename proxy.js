@@ -5,7 +5,7 @@ import { secureCookies } from './lib/site-url';
 export async function proxy(request) {
   let response = NextResponse.next({ request });
   if (process.env.VERCEL === '1' && request.headers.get('x-vercel-ip-country') !== 'US') {
-    return new NextResponse('This app is only available in the United States.', {
+    return new NextResponse(null, {
       status: 403,
       headers: { 'Cache-Control': 'no-store' },
     });
