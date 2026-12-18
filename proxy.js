@@ -4,13 +4,18 @@ import { secureCookies } from './lib/site-url';
 
 export async function proxy(request) {
   let response = NextResponse.next({ request });
-  if (process.env.VERCEL === '1' && request.headers.get('x-vercel-ip-country') !== 'US') {
+  const path = request.nextUrl.pathname;
+  const adminPath = ['/admin', '/api/admin', '/login', '/api/login', '/api/logout']
+    .some(route => path === route || path.startsWith(route + '/'));
+  const assetPath = path.startsWith('/_next/') || /\.[^/]+$/.test(path);
+  const country = request.headers.get('x-vercel-ip-country');
+  const allowedCountry = country === 'US' || (adminPath && country === 'PK');
+  if (process.env.VERCEL === '1' && !allowedCountry && !assetPath) {
     return new NextResponse(null, {
       status: 403,
       headers: { 'Cache-Control': 'no-store' },
     });
   }
-  const path = request.nextUrl.pathname;
   const needsAuth = ['/admin', '/preview', '/generate'].some(route => path === route || path.startsWith(route + '/')) || path === '/api/preview';
   if (!needsAuth || !process.env.SUPABASE_URL) return response;
   const client = createServerClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
