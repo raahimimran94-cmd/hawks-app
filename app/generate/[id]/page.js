@@ -3,6 +3,8 @@ import { check, db, user } from '../../../lib/hawks';
 import Header from '../../header';
 import Generate from './progress';
 
+export const metadata = { title: { absolute: 'Generating app | Hawk Horizon Apps' }, robots: { index: false } };
+
 export default async function GeneratePage({ params }) {
   const { id } = await params;
   const account = await user();

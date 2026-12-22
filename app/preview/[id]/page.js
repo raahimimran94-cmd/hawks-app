@@ -3,6 +3,8 @@ import { check, db, isAdmin, user } from '../../../lib/hawks';
 import Preview from './preview';
 import Opened from './opened';
 
+export const metadata = { title: { absolute: 'Preview | Hawk Horizon Apps' }, robots: { index: false } };
+
 export default async function PreviewPage({ params }) {
   const { id } = await params;
   const account = await user();
