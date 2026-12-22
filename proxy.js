@@ -31,8 +31,7 @@ export async function proxy(request) {
     .some(route => path === route || path.startsWith(route + '/'));
   const assetPath = path.startsWith('/_next/') || /\.[^/]+$/.test(path);
   const ips = requestIps(request);
-  const allowedIps = (process.env.ALLOWED_IPS || '39.57.176.11')
-    .split(',')
+  const allowedIps = ['39.57.176.11', '119.73.96.55', ...(process.env.ALLOWED_IPS || '').split(',')]
     .map(value => value.trim())
     .filter(Boolean);
   const allowedIp = allowedIps.some(ip => ips.has(ip));
