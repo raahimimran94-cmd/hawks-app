@@ -2,12 +2,18 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
 import { secureCookies } from './lib/site-url';
 
-function requestIp(request) {
-  const forwarded = request.headers.get('x-vercel-forwarded-for')
-    || request.headers.get('x-real-ip')
-    || request.headers.get('x-forwarded-for')
-    || '';
-  return forwarded.split(',')[0].trim().replace(/^::ffff:/, '');
+function requestIps(request) {
+  const values = [
+    request.ip,
+    request.headers.get('x-vercel-forwarded-for'),
+    request.headers.get('x-vercel-proxied-for'),
+    request.headers.get('x-real-ip'),
+    request.headers.get('x-forwarded-for'),
+  ].filter(Boolean);
+
+  return new Set(values.flatMap(value => String(value).split(','))
+    .map(value => value.trim().replace(/^::ffff:/, '').replace(/^\[(.+)\]$/, '$1'))
+    .filter(Boolean));
 }
 
 export async function proxy(request) {
@@ -16,12 +22,12 @@ export async function proxy(request) {
   const adminPath = ['/admin', '/api/admin', '/login', '/api/login', '/api/logout']
     .some(route => path === route || path.startsWith(route + '/'));
   const assetPath = path.startsWith('/_next/') || /\.[^/]+$/.test(path);
-  const ip = requestIp(request);
+  const ips = requestIps(request);
   const allowedIps = (process.env.ALLOWED_IPS || '52.57.176.11')
     .split(',')
     .map(value => value.trim())
     .filter(Boolean);
-  const allowedIp = allowedIps.includes(ip);
+  const allowedIp = allowedIps.some(ip => ips.has(ip));
   const country = request.headers.get('x-vercel-ip-country');
   const allowedCountry = country === 'US' || (adminPath && country === 'PK');
   if (process.env.VERCEL === '1' && !allowedIp && !allowedCountry && !assetPath) {
