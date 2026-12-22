@@ -8,11 +8,19 @@ function requestIps(request) {
     request.headers.get('x-vercel-forwarded-for'),
     request.headers.get('x-vercel-proxied-for'),
     request.headers.get('x-real-ip'),
+    request.headers.get('x-client-ip'),
     request.headers.get('x-forwarded-for'),
+    request.headers.get('cf-connecting-ip'),
   ].filter(Boolean);
 
   return new Set(values.flatMap(value => String(value).split(','))
-    .map(value => value.trim().replace(/^::ffff:/, '').replace(/^\[(.+)\]$/, '$1'))
+    .map(value => {
+      let ip = value.trim().replace(/^::ffff:/, '');
+      const bracketed = ip.match(/^\[([^\]]+)\](?::\d+)?$/);
+      if (bracketed) ip = bracketed[1];
+      else if (ip.split(':').length === 2) ip = ip.split(':')[0];
+      return ip;
+    })
     .filter(Boolean));
 }
 
