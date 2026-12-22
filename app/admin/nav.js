@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Icon from '../home/icons';
-const items = [['/admin', 'chart', 'Dashboard'], ['/admin/leads', 'user', 'App builder leads'], ['/admin/enquiries', 'chat', 'Website enquiries'], ['/admin/expert-leads', 'headset', 'Talk to an expert']];
+const items = [['/admin', 'chart', 'Dashboard'], ['/admin/analytics', 'activity', 'Google Analytics'], ['/admin/leads', 'user', 'App builder leads'], ['/admin/enquiries', 'chat', 'Website enquiries'], ['/admin/expert-leads', 'headset', 'Talk to an expert']];
 export default function AdminNav({ badge = 0, expertBadge = 0 }) {
   const path = usePathname();
   return <nav className="ad-nav">{items.map(([href, icon, label]) => {

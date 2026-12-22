@@ -15,6 +15,8 @@ A website and no-code app builder for small businesses. Visitors answer a few qu
 3. Environment variables (Vercel → Settings → Environment Variables, then redeploy):
    - `HAWKS_URL` = `https://hawkhorizon.app`
    - `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+   - To show GA4 reports in `/admin/analytics`, set `GA4_PROPERTY_ID`, `GA4_OAUTH_CLIENT_ID`, `GA4_OAUTH_CLIENT_SECRET`, and `GA4_REFRESH_TOKEN`. Enable the Google Analytics Data API and authorize a Google account with Viewer access to the GA4 property. A Measurement ID alone cannot read reporting data. OAuth consent apps left in External testing mode issue refresh tokens that expire after 7 days.
+   - To generate `GA4_REFRESH_TOKEN` without sending the OAuth client secret to OAuth Playground, add `http://localhost:53682/oauth2callback` as an authorized redirect URI and run `node scripts/ga4-oauth-token.mjs` in a local terminal. The script prints the authorization URL and keeps the client secret input hidden.
 4. In Supabase → Authentication → URL Configuration set the Site URL to your domain and allow `<domain>/auth/callback`.
 5. `npm run dev` for local development, `npm run build && npm start` for production.
 
