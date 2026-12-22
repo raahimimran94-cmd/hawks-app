@@ -304,7 +304,10 @@ function Plans({ ctx, fk }) {
 
 // ---------- WORKOUTS ----------
 function Workouts({ ctx, fk }) {
-  const list = [['Upper Body', '6 exercises · 45 min', 'Bench press,Rows,Shoulder press,Pull-ups,Curls,Dips'], ['Leg Day', '5 exercises · 50 min', 'Squats,Deadlifts,Lunges,Leg press,Calf raises'], ['Core Burn', '4 exercises · 20 min', 'Plank,Crunches,Leg raises,Russian twists']];
+  const sports = ctx.cfg.i === 'sports';
+  const list = sports
+    ? [['Match Readiness', '5 drills · 60 min', 'Warm-up,Passing,Movement,Finishing,Team shape'], ['Speed & Agility', '6 drills · 45 min', 'Cone run,Ladder work,Sprints,Reaction,Jump,Recovery'], ['Skills Training', '4 drills · 50 min', 'Ball control,Passing,Turning,Shooting']]
+    : [['Upper Body', '6 exercises · 45 min', 'Bench press,Rows,Shoulder press,Pull-ups,Curls,Dips'], ['Leg Day', '5 exercises · 50 min', 'Squats,Deadlifts,Lunges,Leg press,Calf raises'], ['Core Burn', '4 exercises · 20 min', 'Plank,Crunches,Leg raises,Russian twists']];
   const [active, setActive] = useState(null), [done, setDone] = useState([]), [secs, setSecs] = useState(0);
   useEffect(() => { if (!active) return; const t = setInterval(() => setSecs(s => s + 1), 1000); return () => clearInterval(t); }, [active]);
   if (active) { const ex = active[2].split(','); return <>
@@ -330,6 +333,13 @@ function Progress({ ctx, fk }) {
       <div className="g-list">{grades.map(([s, g, v]) => <div key={s} className="g-row g-card"><div><b>{s}</b><i className="g-prog"><em style={{ width: v + '%' }}/></i></div><b className="g-grade">{g}</b></div>)}</div>
     </>;
   }
+  if (ctx.cfg.i === 'sports') return <>
+    <Title sub="This season">{ctx.L(fk)}</Title>
+    <div className="g-card g-gauge"><Ring value={94} size={170} stroke={16} color="var(--ac)"><b className="g-big">94%</b><small>Attendance</small></Ring></div>
+    <div className="g-card"><div className="g-row-sb"><p className="g-label">Training performance</p><small>Last 6 sessions</small></div><Line points={[48, 58, 55, 72, 78, 88]} color="var(--ac)"/></div>
+    <div className="g-row-2"><div className="g-card g-stat"><small>Training streak</small><b>12 weeks</b></div><div className="g-card g-stat"><small>Sessions</small><b>28</b></div></div>
+    <div className="g-card"><div className="g-row-sb"><p className="g-label">Match readiness</p><b>8.6</b></div><Bars values={[62, 74, 68, 82, 91, 86]} labels={['P', 'S', 'A', 'T', 'F', 'R']} color="var(--ac)" height={84}/></div>
+  </>;
   return <>
     <Title sub="This month">{ctx.L(fk)}</Title>
     <div className="g-card g-gauge"><Ring value={75} size={170} stroke={16} color="var(--ac)"><b className="g-big">75%</b><small>Recovery score</small></Ring></div>

@@ -110,13 +110,18 @@ function FitnessHome({ ctx }) {
   const { cfg, t } = ctx;
   const [day, setDay] = useState(2);
   const go = first(ctx, 'workouts', 'schedule') || cfg.f[0];
+  const gym = cfg.i === 'gym';
+  const coach = teamFor(cfg, 'coaches')[0];
   return <>
-    <div className="g-row-sb"><span className="g-row"><span className="g-av"><Img src="/media/coach.jpg"/></span><span><small>Welcome back</small><b className="g-h4">{cfg.first || 'Guest'}</b></span></span><em className="g-pill solid">Pro member</em></div>
+    <div className="g-fit-top"><span className="g-row"><span className="g-av"><Img src="/media/coach.jpg"/></span><span><small>{gym ? 'Welcome back' : 'Training centre'}</small><b className="g-h4">{cfg.first || (gym ? 'Athlete' : 'Player')}</b></span></span><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })} aria-label="Notifications"><Icon name="bell" size={15}/><em className="dot"/></button></div>
+    {gym && <div className="g-fit-status"><span><i/> <b>Gym open</b></span><small>Closes 10:00 PM</small></div>}
     <div className="g-dial">{nextDays(5, -2).map((d, i) => <button key={i} className={day === i ? 'on' : ''} onClick={() => setDay(i)}>{d.getDate()}{i === 2 && <small>TODAY</small>}</button>)}</div>
-    <button className="g-focus" onClick={() => ctx.go(go)}><Img src={heroImg(cfg)}/><div><small>{cfg.i === 'sports' ? 'Next session' : 'Today’s focus'}</small><b>{cfg.i === 'sports' ? t.items[0].n : 'Upper Body'}</b><em><Icon name="zap" size={12}/> {cfg.i === 'sports' ? t.items[0].m : '6 exercises · 45 min'}</em><span>Continue <i><Icon name="arrowRight" size={13}/></i></span></div></button>
-    <div className="g-fitgrid"><div className="g-card tall"><div className="g-row-sb"><small>Calories</small><Icon name="flame" size={15}/></div><b className="g-big">362<small> kcal</small></b></div><div className="g-card"><div className="g-row-sb"><small>Active time</small><Icon name="clock" size={14}/></div><b>48<small> min</small></b></div><div className="g-card"><div className="g-row-sb"><small>Avg. HR</small><Icon name="activity" size={14}/></div><b>124<small> bpm</small></b></div></div>
-    <Sec title={ctx.L(has(ctx, 'schedule') || cfg.f[0])} onMore={() => ctx.go(has(ctx, 'schedule') || cfg.f[0])}/>
-    <div className="g-list">{t.items.filter(x => x.p === 0).map((x, i) => <button key={x.n} className="g-row g-card g-class" onClick={() => ctx.go(has(ctx, 'schedule') || cfg.f[0])}><span className="g-thumb"><Img src={itemPic(cfg, i)}/></span><div><b>{x.n}</b><small>{x.d}</small></div><em className="g-pill solid">{x.m}</em></button>)}</div>
+    <button className="g-focus" onClick={() => ctx.go(go)}><Img src={gym ? itemPic(cfg, 0) : heroImg(cfg)}/><div><small>{gym ? 'Today’s workout' : 'Next training session'}</small><b>{gym ? 'Upper Body' : t.items[0].n}</b><em><Icon name={gym ? 'zap' : 'calendar'} size={12}/> {gym ? '6 exercises · 45 min' : t.items[0].d}</em><span>{gym ? 'Start workout' : 'View session'} <i><Icon name="arrowRight" size={13}/></i></span></div></button>
+    {gym ? <div className="g-fitgrid"><div className="g-card tall"><div className="g-row-sb"><small>Calories</small><Icon name="flame" size={15}/></div><b className="g-big">362<small> kcal</small></b><Bars values={[38, 52, 44, 76, 62, 88, 68]} height={42} color="var(--ac)" ghost={false}/></div><div className="g-card"><div className="g-row-sb"><small>Workout time</small><Icon name="clock" size={14}/></div><b>48<small> min</small></b></div><div className="g-card"><div className="g-row-sb"><small>Avg. heart rate</small><Icon name="activity" size={14}/></div><b>124<small> bpm</small></b></div></div>
+      : <div className="g-academy-grid"><div className="g-card"><small>Training streak</small><b>12 weeks</b></div><div className="g-card"><small>Attendance</small><b>94%</b></div><div className="g-card"><small>Next match</small><b>Sat 3 PM</b></div></div>}
+    {gym && <button className="g-coach-card" onClick={() => ctx.go(has(ctx, 'team') || cfg.f[0])}><span className="g-av"><Img src={coach.img}/></span><div><small>YOUR COACH</small><b>{coach.name}</b><em>{coach.role}</em></div><span className="g-round ac"><Icon name="chat" size={14}/></span></button>}
+    <Sec title={gym ? 'Upcoming classes' : 'Today’s programme'} onMore={() => ctx.go(has(ctx, 'schedule') || cfg.f[0])}/>
+    <div className="g-list">{t.items.filter((x, i) => i < 3).map((x, i) => <button key={x.n} className="g-row g-card g-class" onClick={() => ctx.go(has(ctx, 'schedule') || cfg.f[0])}><span className="g-thumb"><Img src={itemPic(cfg, i)}/></span><div><b>{x.n}</b><small>{gym ? x.d : x.d}</small></div><em className="g-pill solid">{gym ? x.m : 'Join'}</em></button>)}</div>
   </>;
 }
 

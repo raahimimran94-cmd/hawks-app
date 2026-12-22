@@ -2,15 +2,29 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
 import { secureCookies } from './lib/site-url';
 
+function requestIp(request) {
+  const forwarded = request.headers.get('x-vercel-forwarded-for')
+    || request.headers.get('x-real-ip')
+    || request.headers.get('x-forwarded-for')
+    || '';
+  return forwarded.split(',')[0].trim().replace(/^::ffff:/, '');
+}
+
 export async function proxy(request) {
   let response = NextResponse.next({ request });
   const path = request.nextUrl.pathname;
   const adminPath = ['/admin', '/api/admin', '/login', '/api/login', '/api/logout']
     .some(route => path === route || path.startsWith(route + '/'));
   const assetPath = path.startsWith('/_next/') || /\.[^/]+$/.test(path);
+  const ip = requestIp(request);
+  const allowedIps = (process.env.ALLOWED_IPS || '52.57.176.11')
+    .split(',')
+    .map(value => value.trim())
+    .filter(Boolean);
+  const allowedIp = allowedIps.includes(ip);
   const country = request.headers.get('x-vercel-ip-country');
   const allowedCountry = country === 'US' || (adminPath && country === 'PK');
-  if (process.env.VERCEL === '1' && !allowedCountry && !assetPath) {
+  if (process.env.VERCEL === '1' && !allowedIp && !allowedCountry && !assetPath) {
     return new NextResponse(null, {
       status: 403,
       headers: { 'Cache-Control': 'no-store' },

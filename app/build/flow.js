@@ -155,13 +155,7 @@ export default function BuildFlow({ seed }) {
   const col = useRef(null);
   const stick = useRef(true);
 
-  // Hold the conversation until the welcome screen is dismissed.
-  useEffect(() => {
-    if (sessionStorage.getItem('hh-intro')) { setStarted(true); return; }
-    const on = () => setStarted(true);
-    addEventListener('hh-intro', on);
-    return () => removeEventListener('hh-intro', on);
-  }, []);
+  useEffect(() => { setStarted(true); }, []);
   // Restore or start a session; seed from the homepage (?idea= or ?category=).
   useEffect(() => {
     let state;

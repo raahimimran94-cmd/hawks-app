@@ -495,6 +495,17 @@
 .g-fitness.g-dark .g-chips button,.g-fitness.g-dark .g-days button,.g-fitness.g-dark .g-times button{background:#1d1a26}
 .g-class .g-pill.solid{font-size:10px}
 .g-fitness.g-dark .g-timeline i{background:#17151f}
+.g-fit-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.g-fit-status{display:flex;align-items:center;justify-content:space-between;margin:-2px 0 10px;color:var(--muted);font-size:10px}
+.g-fit-status span{display:flex;align-items:center;gap:6px;color:var(--ink)}
+.g-fit-status i{width:7px;height:7px;border-radius:50%;background:#55d187;box-shadow:0 0 12px #55d187}
+.g-coach-card{width:100%;display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:18px;background:var(--card);text-align:left;color:var(--ink)}
+.g-coach-card>div{min-width:0;flex:1}.g-coach-card small{display:block;font-size:8px;letter-spacing:.12em;color:var(--muted)}
+.g-coach-card b{display:block;font-size:13px;margin:2px 0}.g-coach-card em{display:block;font-style:normal;font-size:10px;color:var(--muted)}
+.g-academy-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.g-academy-grid .g-card{min-width:0;border-radius:16px;padding:10px 8px}
+.g-academy-grid small{display:block;min-height:22px;font-size:8.5px;line-height:1.25;color:var(--muted)}
+.g-academy-grid b{display:block;font-size:12px;margin-top:4px}
 /* ======================= FAMILY: EDUCATION ======================= */
 .g-education{--bg:#fbf7f2;--line:#efe7dd}
 .g-edu-hero{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:150px;padding:18px;border-radius:28px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 80%,#fff),var(--ac));color:var(--on);text-align:left;overflow:hidden;flex:none}
