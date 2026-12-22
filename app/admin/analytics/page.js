@@ -34,8 +34,8 @@ function ReportTable({ title, subtitle, headers, rows, empty, render }) {
 
 export default async function Analytics({ searchParams }) {
   const query = await searchParams;
-  const requestedDays = Number(query?.days);
-  const days = [7, 30, 90].includes(requestedDays) ? requestedDays : 7;
+  const requestedDays = query?.days;
+  const days = requestedDays === 'today' ? 'today' : [7, 30, 90].includes(Number(requestedDays)) ? Number(requestedDays) : 7;
   let report;
   let error = false;
   try {
@@ -54,23 +54,51 @@ export default async function Analytics({ searchParams }) {
     <section className="ad-card"><h2>Could not load GA4 reports</h2><p className="ad-sub">Check that the Data API is enabled, the Google account authorized for the refresh token has Viewer access to this GA4 property, and the Vercel credentials are correct.</p></section>
   </>;
 
+  const rangeLabel = days === 'today' ? 'today' : `past ${days} days`;
   const kpis = [
-    ['user', 'Active users', report.totals.activeUsers, `${days} day report`],
+    ['user', 'Active users', report.totals.activeUsers, days === 'today' ? 'Today' : `${days} day report`],
     ['chart', 'Views', report.totals.views, 'Page and screen views'],
     ['activity', 'Sessions', report.totals.sessions, 'Visits to your website'],
     ['sparkles', 'Key events', report.totals.keyEvents, 'Events marked as key events'],
-    ['activity', 'Active now', report.totals.realtime, 'Users in the last 30 minutes'],
   ];
   const maxViews = Math.max(1, ...report.trend.map(row => row.views));
+  const minuteMap = new Map(report.realtimeMinutes.map(row => [row.minutesAgo, row.users]));
+  const minuteBars = Array.from({ length: 30 }, (_, index) => {
+    const minutesAgo = 29 - index;
+    return { minutesAgo, users: minuteMap.get(minutesAgo) || 0 };
+  });
+  const maxMinuteUsers = Math.max(1, ...minuteBars.map(row => row.users));
+  const maxCountryUsers = Math.max(1, ...report.realtimeCountries.map(row => row.users));
 
   return <>
     <header className="ad-head"><div><p className="ad-kicker">Analytics</p><h1>Google Analytics</h1></div>
-      <nav className="ad-ga-range" aria-label="Report date range">{[7, 30, 90].map(value => <Link key={value} href={'/admin/analytics?days=' + value} className={days === value ? 'on' : ''}>{value} days</Link>)}</nav>
+      <nav className="ad-ga-range" aria-label="Report date range">{[['today', 'Today'], [7, '7 days'], [30, '30 days'], [90, '90 days']].map(([value, label]) => <Link key={value} href={'/admin/analytics?days=' + value} className={days === value ? 'on' : ''}>{label}</Link>)}</nav>
     </header>
     <section className="ad-kpis ad-ga-kpis">{kpis.map(([icon, label, value, sub]) => <div key={label} className="ad-kpi"><span><Icon name={icon} size={18}/></span><p>{label}</p><b>{number(value)}</b><small>{sub}</small></div>)}</section>
+    <section className="ad-card ad-ga-realtime">
+      <div>
+        <p className="ad-ga-eyebrow">Active users in last 30 minutes</p>
+        <strong className="ad-ga-realtime-total">{number(report.totals.realtime)}</strong>
+        <p className="ad-ga-subhead">Active users per minute</p>
+        <div className="ad-ga-minute-chart" role="img" aria-label="Active users per minute over the last 30 minutes">
+          {minuteBars.map(row => <div key={row.minutesAgo} title={`${row.minutesAgo} min ago: ${number(row.users)} active users`}>
+            <i style={{ height: row.users ? Math.max(5, row.users / maxMinuteUsers * 100) + '%' : '0%' }}/>
+          </div>)}
+        </div>
+        <div className="ad-ga-minute-labels"><span>29 min ago</span><span>Now</span></div>
+      </div>
+      <div className="ad-ga-realtime-countries">
+        <h2>Countries</h2>
+        <div className="ad-ga-country-head"><span>Country</span><span>Active users</span></div>
+        {report.realtimeCountries.length ? report.realtimeCountries.map(row => <div className="ad-ga-country-row" key={row.name}>
+          <span>{row.name || '(not set)'}</span><b>{number(row.users)}</b>
+          <i><span style={{ width: row.users / maxCountryUsers * 100 + '%' }}/></i>
+        </div>) : <p className="ad-empty">No active users right now.</p>}
+      </div>
+    </section>
     <section className="ad-card">
-      <div><h2>Traffic trend</h2><p className="ad-sub">Daily views · past {days} days</p></div>
-      {report.trend.length ? <div className="ad-ga-chart" role="img" aria-label={'Daily views for the past ' + days + ' days'}>
+      <div><h2>Traffic trend</h2><p className="ad-sub">Daily views · {rangeLabel}</p></div>
+      {report.trend.length ? <div className="ad-ga-chart" role="img" aria-label={'Daily views for ' + rangeLabel}>
         {report.trend.map(row => <div key={row.date} title={`${dateLabel(row.date)}: ${number(row.views)} views, ${number(row.users)} users`}>
           <b>{number(row.views)}</b><i style={{ height: Math.max(4, row.views / maxViews * 100) + '%' }}/><small>{dateLabel(row.date)}</small>
         </div>)}
