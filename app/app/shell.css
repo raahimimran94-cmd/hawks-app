@@ -161,3 +161,9 @@ a.en-trigger:hover{border-color:#ffffff87}
 @media(max-width:360px){.en-meeting-when{grid-template-columns:1fr}}
 
 button.sh-new{font-family:inherit;cursor:pointer}
+
+@media (min-width:1051px) and (max-width:1500px){
+  .sh-main{grid-template-columns:minmax(0,1fr) 320px;gap:48px}
+  .sh-phone{width:320px;height:clamp(480px,calc(100dvh - 260px),640px);border-radius:48px}
+  .sh-screen{border-radius:40px}
+}
