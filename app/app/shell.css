@@ -166,4 +166,5 @@ button.sh-new{font-family:inherit;cursor:pointer}
   .sh-main{grid-template-columns:minmax(0,1fr) 320px;gap:48px}
   .sh-phone{width:320px;height:clamp(480px,calc(100dvh - 260px),640px);border-radius:48px}
   .sh-screen{border-radius:40px}
+  .sh-screen>.g{width:106.383%;height:106.383%;transform:scale(.94);transform-origin:top left}
 }
