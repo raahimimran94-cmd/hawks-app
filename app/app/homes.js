@@ -19,13 +19,14 @@ function FoodHome({ ctx }) {
   const order = first(ctx, 'order');
   const offer = has(ctx, 'offers');
   const personalizedMenu = cfg.i === 'restaurant' && cfg.detail?.length;
+  const cuisine = personalizedMenu ? cfg.detail[0] : '';
   const promo = { grocery: ['Fresh deals', 'every day'], coffee: ['Skip the', 'queue today'], bakery: ['Fresh bakes', 'every morning'] }[cfg.i] || ['Fast food', 'delivered fast'];
-  const head = { coffee: ['Good morning ☕', 'Your usual, ready when you arrive'], bakery: ['Fresh from the oven', 'Pre-order today’s bakes'], grocery: ['Fresh groceries', 'Delivered in under 60 minutes'] }[cfg.i] || ['Let’s find your', 'new favorite meal!'];
+  const head = personalizedMenu ? [`${cuisine} favourites`, 'Freshly prepared, ready to order'] : { coffee: ['Good morning ☕', 'Your usual, ready when you arrive'], bakery: ['Fresh from the oven', 'Pre-order today’s bakes'], grocery: ['Fresh groceries', 'Delivered in under 60 minutes'] }[cfg.i] || ['Let’s find your', 'new favorite meal!'];
   return <>
     <div className="g-food-head"><span className="g-av"><Img src="/media/av5.jpg"/></span><div><small>{cfg.first ? 'Welcome, ' + cfg.first : t.label}</small><b>{cfg.n}</b></div><button className="g-round ac" onClick={() => ctx.go('cart')}><Icon name="bag" size={15}/>{cart.count > 0 && <em>{cart.count}</em>}</button></div>
     <h2 className="g-display">{head[0]}<br/><span>{head[1]}</span></h2>
     <div className="g-pills">{cats.map(c => <button key={c} onClick={() => order && ctx.go(order, { category: c })} disabled={!order}><i>{emoji[c] || '✨'}</i>{c}</button>)}</div>
-    <button className="g-promo" onClick={() => offer || order ? ctx.go(offer || order) : ctx.openSheet({ type: 'item', item: t.items[0], i: 0 })}><div><b>{personalizedMenu ? 'From our kitchen' : promo[0]}</b>{!personalizedMenu && <b>{promo[1]}</b>}{offer && <em><b>15%</b>OFF on your first order</em>}</div><Img src={itemPic(cfg, 0)}/></button>
+    <button className="g-promo" onClick={() => offer || order ? ctx.go(offer || order) : ctx.openSheet({ type: 'item', item: t.items[0], i: 0 })}><div><b>{personalizedMenu ? `${cuisine} favourites` : promo[0]}</b>{!personalizedMenu && <b>{promo[1]}</b>}{offer && <em><b>15%</b>OFF on your first order</em>}</div><Img src={itemPic(cfg, 0)}/></button>
     <Sec title={cfg.i === 'grocery' ? 'Popular picks' : 'Popular near you'} onMore={order && (() => ctx.go(order))}/>
     <div className="g-hscroll">{t.items.map((x, i) => <button key={x.n} className="g-dish" onClick={() => ctx.openSheet({ type: 'item', item: x, i })}><Img src={itemPic(cfg, i)}/><em className="g-time"><Icon name="clock" size={11}/> 20–30 min</em><div><b>{x.n}</b><small>{x.d}</small><span className="g-row-sb"><b>{priceLabel(x)}</b><i className="g-add" onClick={e => { e.stopPropagation(); cart.add(x); }}><Icon name="plus" size={14}/></i></span></div></button>)}</div>
     {has(ctx, 'reserve') && <button className="g-band" onClick={() => ctx.go(has(ctx, 'reserve'))}><Icon name="calendar" size={18}/><div><b>Book a table tonight</b><small>Tables available from 18:30</small></div><Icon name="chevronRight" size={16}/></button>}
@@ -109,19 +110,22 @@ function BeautyHome({ ctx }) {
 function FitnessHome({ ctx }) {
   const { cfg, t } = ctx;
   const [day, setDay] = useState(2);
-  const go = first(ctx, 'workouts', 'schedule') || cfg.f[0];
   const gym = cfg.i === 'gym';
+  const sport = cfg.i === 'sports' ? t.sportLabel : '';
+  const facilityBooking = Boolean(t.facilityBooking);
+  const facilityName = t.bookingMode === 'tee time' ? 'tee time' : 'court';
+  const go = ((facilityBooking || gym) && first(ctx, 'booking')) || first(ctx, 'workouts', 'schedule') || cfg.f[0];
   const coach = teamFor(cfg, 'coaches')[0];
   return <>
-    <div className="g-fit-top"><span className="g-row"><span className="g-av"><Img src="/media/coach.jpg"/></span><span><small>{gym ? 'Welcome back' : 'Training centre'}</small><b className="g-h4">{cfg.first || (gym ? 'Athlete' : 'Player')}</b></span></span><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })} aria-label="Notifications"><Icon name="bell" size={15}/><em className="dot"/></button></div>
+    <div className="g-fit-top"><span className="g-row"><span className="g-av"><Img src="/media/coach.jpg"/></span><span><small>{gym ? t.gymLabel || 'Welcome back' : sport ? `${sport} training` : 'Training centre'}</small><b className="g-h4">{cfg.first || (gym ? 'Athlete' : sport ? `${sport} athlete` : 'Player')}</b></span></span><button className="g-round" onClick={() => ctx.openSheet({ type: 'notes' })} aria-label="Notifications"><Icon name="bell" size={15}/><em className="dot"/></button></div>
     {gym && <div className="g-fit-status"><span><i/> <b>Gym open</b></span><small>Closes 10:00 PM</small></div>}
     <div className="g-dial">{nextDays(5, -2).map((d, i) => <button key={i} className={day === i ? 'on' : ''} onClick={() => setDay(i)}>{d.getDate()}{i === 2 && <small>TODAY</small>}</button>)}</div>
-    <button className="g-focus" onClick={() => ctx.go(go)}><Img src={gym ? itemPic(cfg, 0) : heroImg(cfg)}/><div><small>{gym ? 'Today’s workout' : 'Next training session'}</small><b>{gym ? 'Upper Body' : t.items[0].n}</b><em><Icon name={gym ? 'zap' : 'calendar'} size={12}/> {gym ? '6 exercises · 45 min' : t.items[0].d}</em><span>{gym ? 'Start workout' : 'View session'} <i><Icon name="arrowRight" size={13}/></i></span></div></button>
+    <button className="g-focus" onClick={() => ctx.go(go)}><Img src={gym ? itemPic(cfg, 0) : heroImg(cfg)}/><div><small>{facilityBooking ? `Next ${facilityName} slot` : gym ? t.gymLabel ? 'Next class' : 'Today’s workout' : 'Next training session'}</small><b>{t.items[0].n}</b><em><Icon name={gym ? 'zap' : 'calendar'} size={12}/> {gym ? t.items[0].m : t.items[0].d}</em><span>{facilityBooking ? `Book a ${facilityName}` : gym ? 'Book a session' : 'View session'} <i><Icon name="arrowRight" size={13}/></i></span></div></button>
     {gym ? <div className="g-fitgrid"><div className="g-card tall"><div className="g-row-sb"><small>Calories</small><Icon name="flame" size={15}/></div><b className="g-big">362<small> kcal</small></b><Bars values={[38, 52, 44, 76, 62, 88, 68]} height={42} color="var(--ac)" ghost={false}/></div><div className="g-card"><div className="g-row-sb"><small>Workout time</small><Icon name="clock" size={14}/></div><b>48<small> min</small></b></div><div className="g-card"><div className="g-row-sb"><small>Avg. heart rate</small><Icon name="activity" size={14}/></div><b>124<small> bpm</small></b></div></div>
-      : <div className="g-academy-grid"><div className="g-card"><small>Training streak</small><b>12 weeks</b></div><div className="g-card"><small>Attendance</small><b>94%</b></div><div className="g-card"><small>Next match</small><b>Sat 3 PM</b></div></div>}
+      : <div className="g-academy-grid"><div className="g-card"><small>{facilityBooking ? `${sport} availability` : 'Training streak'}</small><b>{facilityBooking ? '18 open slots' : '12 weeks'}</b></div><div className="g-card"><small>Attendance</small><b>94%</b></div><div className="g-card"><small>{facilityBooking ? 'Next opening' : sport ? 'Sessions this month' : 'Next match'}</small><b>{facilityBooking ? 'Today · 4 PM' : sport ? '8 booked' : 'Sat 3 PM'}</b></div></div>}
     {gym && <button className="g-coach-card" onClick={() => ctx.go(has(ctx, 'team') || cfg.f[0])}><span className="g-av"><Img src={coach.img}/></span><div><small>YOUR COACH</small><b>{coach.name}</b><em>{coach.role}</em></div><span className="g-round ac"><Icon name="chat" size={14}/></span></button>}
-    <Sec title={gym ? 'Upcoming classes' : 'Today’s programme'} onMore={() => ctx.go(has(ctx, 'schedule') || cfg.f[0])}/>
-    <div className="g-list">{t.items.filter((x, i) => i < 3).map((x, i) => <button key={x.n} className="g-row g-card g-class" onClick={() => ctx.go(has(ctx, 'schedule') || cfg.f[0])}><span className="g-thumb"><Img src={itemPic(cfg, i)}/></span><div><b>{x.n}</b><small>{gym ? x.d : x.d}</small></div><em className="g-pill solid">{gym ? x.m : 'Join'}</em></button>)}</div>
+    <Sec title={facilityBooking ? t.labels.classes : gym ? 'Upcoming classes' : 'Today’s programme'} onMore={() => ctx.go((facilityBooking && first(ctx, 'booking')) || first(ctx, 'schedule') || cfg.f[0])}/>
+    <div className="g-list">{t.items.filter((x, i) => i < 3).map((x, i) => <button key={x.n + x.m} className="g-row g-card g-class" onClick={() => ctx.go((facilityBooking && first(ctx, 'booking')) || first(ctx, 'schedule') || cfg.f[0])}><span className="g-thumb"><Img src={itemPic(cfg, i)}/></span><div><b>{x.n}</b><small>{x.d}</small></div><em className="g-pill solid">{facilityBooking || gym ? x.m : 'Join'}</em></button>)}</div>
   </>;
 }
 
@@ -278,6 +282,7 @@ export function Splash({ ctx }) {
   const initial = cfg.n.trim()[0]?.toUpperCase() || 'A';
   if (arch === 'food' && cfg.detail?.length) return <div className="g-splash plain food"><span>{initial}</span><b>{cfg.n}</b><small>{t.tagline}</small><i/></div>;
   if (arch === 'food') return <div className="g-splash food"><h1>{cfg.i === 'grocery' ? <>Fresh<br/>groceries<br/><small>in 60 min</small></> : cfg.i === 'coffee' ? <>Coffee<br/><small>made</small><br/>your way</> : cfg.i === 'bakery' ? <>Fresh<br/><small>from the</small><br/>oven</> : <>Fast <small>food</small><br/>Delivered<br/><small>fast</small></>}</h1><em><b>15%</b>OFF your first order</em><Img src={itemPic(cfg, 0)}/></div>;
+  if (arch === 'fitness' && ctx.t.facilityBooking) return <div className="g-splash fit"><Img src={heroImg(cfg)}/><h1>Book<br/>your<br/>{ctx.t.bookingMode === 'tee time' ? 'tee time' : 'court'}</h1><small>{ctx.t.sportLabel} · coaching & open play</small></div>;
   if (arch === 'fitness') return <div className="g-splash fit"><Img src={heroImg(cfg)}/><h1>Meet<br/>your<br/>coach,</h1><small>start your journey</small></div>;
   if (arch === 'property' || arch === 'travel' || arch === 'beauty') return <div className={'g-splash photo ' + arch}><Img src={heroImg(cfg)}/><div><b>{cfg.n}</b><small>{t.tagline}</small></div></div>;
   return <div className={'g-splash plain ' + arch}><span>{initial}</span><b>{cfg.n}</b><small>{t.tagline}</small><i/></div>;

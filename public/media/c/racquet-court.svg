@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" fill="none">
+  <defs>
+    <linearGradient id="glass" x1="90" y1="48" x2="810" y2="552" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#133b55"/>
+      <stop offset="1" stop-color="#071924"/>
+    </linearGradient>
+    <linearGradient id="court" x1="160" y1="90" x2="740" y2="510" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#20a879"/>
+      <stop offset="1" stop-color="#087455"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="600" rx="36" fill="url(#glass)"/>
+  <rect x="82" y="42" width="736" height="516" rx="28" fill="#9bb6c1" fill-opacity=".12" stroke="#d7eff2" stroke-opacity=".72" stroke-width="8"/>
+  <rect x="112" y="72" width="676" height="456" rx="12" fill="url(#court)" stroke="#f4fbf8" stroke-width="6"/>
+  <path d="M450 75v450M115 300h670M270 75v225m360-225v225m-360 0v225m360-225v225" stroke="#f4fbf8" stroke-width="5"/>
+  <path d="M112 300h676" stroke="#d8e6e5" stroke-width="12"/>
+  <path d="M270 75v225m360-225v225" stroke="#f4fbf8" stroke-width="5" stroke-dasharray="10 10"/>
+  <rect x="100" y="58" width="700" height="484" rx="18" stroke="#dff6f4" stroke-opacity=".25" stroke-width="3"/>
+</svg>

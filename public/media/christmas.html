@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Merry Christmas from Hawk Horizon</title>
-<meta name="claude:search" content="A digital Christmas card from Hawk Horizon Apps to a client. The reader taps a red envelope on a snowy night, plays a 15 second animated film, reads a short Christmas letter, scratches a phone to unwrap an app idea, and sees customer reviews with ratings hung as ornaments. Red, evergreen and navy. Also known as an interactive holiday e-card or greeting.">
+<meta name="claude:search" content="A digital Christmas card from Hawk Horizon Apps to a client. The reader taps a red envelope on a snowy night, plays a short animated film, reads a Christmas letter, explores a real generated business app, and sees customer reviews with ratings hung as ornaments. Red, evergreen and navy. Also known as an interactive holiday e-card or greeting.">
 <meta name="description" content="A Christmas card for you, with a little gift inside.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#04102e">
@@ -143,44 +143,23 @@ h2{font-weight:300;font-size:clamp(32px,6vw,52px);line-height:1.1;letter-spacing
   <p class="sig">With warm wishes,<br>The Hawk Horizon Apps team</p>
 </div></section>
 
-<!-- 3. Scratch -->
+<!-- 3. A real app preview -->
 <style>
 #reveal{background:linear-gradient(#17634a,#0c3c2c);color:#fff}
 #reveal .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:48px;align-items:center}
 #reveal .say{display:grid;gap:20px;justify-items:start}
 #reveal .say p{max-width:42ch;color:#e2f3ea}
-.phone{position:relative;width:292px;height:590px;margin:auto;padding:10px;border-radius:48px;background:#050b1c;box-shadow:inset 0 0 0 2px #3b4b74,0 40px 70px #001a1080}
-.scr{position:relative;height:100%;border-radius:38px;overflow:hidden;background:#f5f7fb;color:#10182c;font-size:13px;line-height:1.35;--a:#1149d6;--t:#dfe9ff}
-#foil{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .7s}
-#foil.gone{opacity:0;pointer-events:none}
-.stat{display:flex;justify-content:space-between;padding:12px 24px 6px;font-weight:500}
-.stat i{width:22px;height:11px;border-radius:3px;background:#10182c;margin-top:3px}
-.app{padding:8px 16px;display:grid;gap:13px}
-.app .top{display:flex;gap:10px;align-items:center}
-.app .av{flex:none;width:38px;height:38px;border-radius:12px;background:var(--a);color:#fff;display:grid;place-items:center;font-weight:600;font-size:17px}
-.app .nm{font-weight:600;font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.hero{position:relative;overflow:hidden;border-radius:20px;background:var(--a);color:#fff;padding:18px;min-height:148px;display:grid;align-content:space-between;justify-items:start}
-.hero b{font-weight:500;font-size:20px;line-height:1.2;max-width:8.5em;position:relative}
-.hero svg{position:absolute;right:-26px;bottom:-26px;width:136px;opacity:.3;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.hero span{position:relative;background:#fff;color:#10182c;border-radius:99px;padding:7px 15px;font-weight:500}
-.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.chips span{background:var(--t);border-radius:14px;padding:11px 4px;text-align:center;font-weight:500}
-.app h3{margin:0;font-size:14px;font-weight:600}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:11px 13px}
-.row b{font-weight:500}.row em{font-style:normal;color:var(--a);font-weight:600;white-space:nowrap}
-.tabs{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;padding:11px 8px 18px;text-align:center;font-weight:500;color:#5c6680}
-.tabs :first-child{color:var(--a)}
+.app-preview{display:block;width:min(292px,100%);height:590px;margin:auto;border:0;background:transparent}
 #reveal small{font-size:14px;color:#cfe8dc}
 </style>
 <section class="band" id="reveal"><div class="in">
   <div class="say">
-    <h2 id="sTitle">Scratch to unwrap your gift</h2>
-    <p id="sText">There’s something under the silver with your name on it. Rub the phone with your finger or mouse.</p>
-    <button class="btn quiet" id="show">Unwrap it for me</button>
-    <a class="btn" id="go" href="https://hawkhorizon.app/build" style="background:#fff;color:#0c3c2c" hidden>Build it free</a>
-    <small>A concept with sample content. The preview app is free to build. Launching it in the app stores is a separate service.</small>
+    <h2 id="sTitle">Your own app</h2>
+    <p id="sText">Here’s a working app preview, built for your business. Explore the real screens and build your own version free.</p>
+    <a class="btn" id="go" href="https://hawkhorizon.app/build" style="background:#fff;color:#0c3c2c">Build it free</a>
+    <small>Interactive sample app. Your own version is free to build; launching it in the app stores is a separate service.</small>
   </div>
-  <div class="phone"><div class="scr" id="scr"><div id="mock"></div><canvas id="foil" aria-hidden="true"></canvas></div></div>
+  <iframe class="app-preview" id="app-preview" title="Interactive sample business app preview" loading="eager"></iframe>
 </div></section>
 
 <!-- 4. Ratings and reviews. Figures checked 24 December 2026: update them here when they change. -->
@@ -306,48 +285,19 @@ wedding|Wedding planning|event
 entertainment|Entertainment|event
 news|News and media|news
 nonprofit|Nonprofit and charity|give`.split('\n').map(l=>l.split('|'));
-const IC={cup:'M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h2a2.5 2.5 0 0 1 0 5h-2M8 2v3M12 2v3',bag:'M5 8h14l1 13H4zM8.5 10V7a3.5 3.5 0 0 1 7 0v3',heart:'M12 20S3 14.5 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 14.5 12 20 12 20z',star:'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z',bolt:'M13 2 4 14h7l-1 8 9-12h-7z',book:'M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14',home:'M3 11 12 3l9 8M5 10v11h14V10M10 21v-7h4v7',chat:'M4 4h16v12H11l-5 5v-5H4z',sun:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v2M12 21v2M1 12h2M21 12h2M4 4l2 2M18 18l2 2M20 4l-2 2M6 18l-2 2',car:'M3 16v-4l3-6h12l3 6v4zM3 12h18M6 16v3M18 16v3',box:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10',tool:'M14 6a5 5 0 0 1 7-1l-4 4 0 0-2-2M14 6a5 5 0 0 0 1 6L6 21l-3-3 9-9a5 5 0 0 0 2-3z',ticket:'M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 7v10',news:'M4 4h13v16H4zM17 9h3v11h-3M7 8h7M7 12h7M7 16h4'};
-/* accent, tint, icon, headline, button, 3 shortcuts, list title, 3 rows, tabs */
-const L={
-food:['#b3321c','#fbe3dc','cup','Order ahead, skip the line','Order now',['Menu','Tables','Rewards'],'Popular today',[['House special','$14'],['Seasonal pick','$11'],['Family bundle','$38']],['Home','Menu','Orders','Me']],
-shop:['#0f5c63','#d8eeee','bag','New in this week','Shop now',['New','Offers','Saved'],'Best sellers',[['Customer favorite','$48'],['New arrival','$32'],['Gift set','$65']],['Home','Shop','Cart','Me']],
-care:['#0d6fb8','#dceefb','heart','Book your next visit','Book now',['Visits','Our team','Records'],'Next openings',[['Check-up','9:30 AM'],['Consultation','11:00 AM'],['Follow-up','2:15 PM']],['Home','Book','Chat','Me']],
-vet:['#2c6e49','#dcefe3','heart','Care for every companion','Book a visit',['Visits','My pets','Vaccines'],'Next openings',[['Wellness exam','9:30 AM'],['Vaccination','11:00 AM'],['Dental clean','2:15 PM']],['Home','Book','Pets','Me']],
-beauty:['#a3315f','#fbe1ea','star','Your time to unwind','Book now',['Services','Stylists','Rewards'],'Most booked',[['Signature treatment','$85'],['Express session','$45'],['Full package','$140']],['Home','Book','Looks','Me']],
-fit:['#c2410c','#fde6d8','bolt','Ready for today’s session?','Join a class',['Classes','Plans','Progress'],'Up next',[['Strength','6:30 AM'],['Conditioning','12:15 PM'],['Open session','5:45 PM']],['Home','Classes','Plans','Me']],
-learn:['#4338a8','#e5e3fb','book','Pick up where you left off','Continue',['Courses','Schedule','Grades'],'Today',[['Morning lesson','9:00 AM'],['Workshop','11:30 AM'],['Study group','3:00 PM']],['Home','Learn','Calendar','Me']],
-home:['#1d5a4a','#dcefe8','home','Find the place that fits','Browse homes',['Buy','Rent','Viewings'],'Just listed',[['3 bed house','$420k'],['2 bed apartment','$285k'],['Studio loft','$190k']],['Home','Search','Saved','Me']],
-pro:['#1c3f94','#e0e8fb','chat','Expert help, close to hand','Book a call',['Services','Messages','Files'],'Next openings',[['Intro call','10:00 AM'],['Strategy session','1:30 PM'],['Review','4:00 PM']],['Home','Book','Chat','Me']],
-trip:['#0b7285','#d8f0f4','sun','Your next stay starts here','Check dates',['Stays','Dining','Offers'],'Guest favorites',[['Weekend escape','$240'],['Ocean view','$310'],['Family stay','$380']],['Home','Explore','Trips','Me']],
-ride:['#1f2f57','#e1e6f3','car','Where to today?','Book a ride',['Ride','Rent','Trips'],'Choose a car',[['Standard','$24'],['Comfort','$32'],['Large','$41']],['Home','Book','Trips','Me']],
-parcel:['#9a4b00','#fbe8d3','box','Track every delivery live','Track a parcel',['Send','Track','Quotes'],'On the move',[['Parcel 1042','Today'],['Parcel 1043','Friday'],['Parcel 1044','Monday']],['Home','Track','Send','Me']],
-trade:['#0b57a4','#dceafb','tool','Get it fixed this week','Get a quote',['Quotes','Book','My jobs'],'Popular services',[['Site inspection','Free'],['Standard service','$129'],['Urgent call-out','Same day']],['Home','Services','Jobs','Me']],
-auto:['#26406e','#e0e8f5','car','Book in, drive out happy','Book a slot',['Services','Vehicles','Offers'],'Popular services',[['Express','$25'],['Full service','$89'],['Premium care','$149']],['Home','Book','Garage','Me']],
-event:['#7a2e8a','#f2e0f6','ticket','Make the day unforgettable','Check your date',['Gallery','Packages','Dates'],'Packages',[['Essential','$900'],['Signature','$1,800'],['Full day','$2,600']],['Home','Gallery','Book','Me']],
-news:['#9b1c31','#fae0e4','news','Today’s stories, first','Read now',['Latest','Topics','Saved'],'Top stories',[['Morning briefing','3 min'],['The big read','8 min'],['Weekend guide','5 min']],['Home','Topics','Listen','Me']],
-give:['#1c6b57','#dbf0ea','heart','Small gifts, real change','Donate',['Causes','Volunteer','Impact'],'Get involved',[['Monthly giving','$10'],['Volunteer day','Saturday'],['Fundraiser','Join']],['Home','Causes','Events','Me']]};
-
 const q=new URLSearchParams(location.search);
 let client=(q.get('to')||'').trim().slice(0,48), cat=CATS.some(c=>c[0]===q.get('for'))?q.get('for'):'';
-const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-
-function mock(){
-  const c=CATS.find(c=>c[0]===cat), [a,t,ic,head,cta,chips,lt,rows,tabs]=L[c?c[2]:'pro'], name=client||'Your Business';
-  const s=$('scr');s.style.setProperty('--a',a);s.style.setProperty('--t',t);
-  const st=el('div','stat','9:41');st.append(el('i'));
-  const app=el('div','app'),top=el('div','top');top.append(el('span','av',[...name][0].toUpperCase()),el('span','nm',name));
-  const h=el('div','hero');h.innerHTML=`<svg viewBox="0 0 24 24"><path d="${IC[ic]}"/></svg>`;h.append(el('b','',head),el('span','',cta));
-  const ch=el('div','chips');chips.forEach(x=>ch.append(el('span','',x)));
-  app.append(top,h,ch,el('h3','',lt));
-  rows.forEach(([n,v])=>{const r=el('div','row');r.append(el('b','',n),el('em','',v));app.append(r)});
-  const tb=el('div','tabs');tabs.forEach(x=>tb.append(el('span','',x)));
-  $('mock').replaceChildren(st,app,tb);
+function preview(){
+  const params=new URLSearchParams({industry:cat||'restaurant'});
+  if(client)params.set('name',client);
+  $('app-preview').src='/christmas-preview?'+params;
 }
 function names(){
   all('[data-client]',e=>e.textContent=client||'your business');
   all('[data-client-for]',e=>e.textContent=client?'For '+client:'For you and yours');
   all('[data-client-to]',e=>e.textContent=client?'to everyone at '+client:'to you and yours');
   all('[data-client-dear]',e=>e.textContent=client?'Dear '+client+',':'Hello,');
+  $('sTitle').textContent=client?'The '+client+' app':'Your own app';
 }
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function reply(){
@@ -357,37 +307,17 @@ function reply(){
 }
 const opts=()=>[new Option('Choose one',''),...CATS.map(c=>new Option(c[1],c[0]))];
 $('m-cat').append(...opts());
-names();mock();reply();
+names();preview();reply();
 
 /* Envelope */
 /* Everything below the envelope stays out of the page until it is opened, so there is nothing to scroll to */
 document.documentElement.classList.add('sealed');history.scrollRestoration='manual';scrollTo(0,0);
-const openIt=()=>{if(!document.documentElement.classList.contains('sealed'))return;document.documentElement.classList.remove('sealed');$('open').classList.add('is-open');$('seal').disabled=true;if(!done&&!moves)foil()};
+const openIt=()=>{if(!document.documentElement.classList.contains('sealed'))return;document.documentElement.classList.remove('sealed');$('open').classList.add('is-open');$('seal').disabled=true};
 $('env').onclick=openIt;
 
 /* Film: one tap plays it with sound, then the browser's own controls take over */
 $('play').onclick=()=>{const v=$('vid');v.controls=true;$('play').hidden=true;v.play().catch(()=>{});v.focus()};
 $('vid').onended=()=>{$('vid').controls=false;$('play').hidden=false};
-/* Scratch foil */
-const f=$('foil'),g=f.getContext('2d');let last=null,done=false,moves=0;
-let bird=null;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#b3152c';x.fillRect(0,0,c.width,c.height);bird=c;if(!moves)foil()};im.src=getComputedStyle(document.documentElement).getPropertyValue('--hawk').trim().replace(/^url\(["']?|["']?\)$/g,'');
-
-function foil(){
-  const w=f.clientWidth,h=f.clientHeight,d=Math.min(devicePixelRatio||1,2);f.width=w*d;f.height=h*d;g.setTransform(d,0,0,d,0,0);
-  const gr=g.createLinearGradient(0,0,w,h);[['0','#e9f1fb'],['.3','#a9bdd9'],['.52','#f4f8fd'],['.75','#9fb5d4'],['1','#dde8f6']].forEach(([o,c])=>gr.addColorStop(+o,c));
-  g.globalCompositeOperation='source-over';g.fillStyle=gr;g.fillRect(0,0,w,h);
-  if(bird)g.drawImage(bird,w/2-35,h/2-104,69,80);
-  g.fillStyle='#0a1738';g.textAlign='center';g.font='500 19px Poppins,sans-serif';g.fillText('Scratch here',w/2,h/2+8);
-}
-function finish(){if(done)return;done=true;f.classList.add('gone');$('show').hidden=true;$('go').hidden=false;$('sTitle').textContent=client?'The '+client+' app':'Your own app';$('sText').textContent='A first idea of how your business could look on your customers’ phones. If you like it, you can build your own version free, any time in the new year.'}
-function cleared(){const p=g.getImageData(0,0,f.width,f.height).data;let n=0,t=0;for(let i=3;i<p.length;i+=4*97){t++;if(p[i]<40)n++}return n/t}
-const at=e=>{const r=f.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-f.onpointerdown=e=>{f.setPointerCapture(e.pointerId);last=at(e);rub(e)};
-f.onpointermove=e=>last&&rub(e);
-f.onpointerup=f.onpointercancel=()=>{last=null;if(cleared()>.4)finish()};
-function rub(e){const p=at(e);g.globalCompositeOperation='destination-out';g.lineWidth=46;g.lineCap='round';g.beginPath();g.moveTo(...last);g.lineTo(p[0]+.1,p[1]);g.stroke();last=p;if(++moves%14===0&&cleared()>.5)finish()}
-$('show').onclick=finish;foil();document.fonts?.ready.then(()=>{if(!moves)foil()});
-
 /* Snow only animates while each section is on screen */
 function makeSnow(canvas,section){
   const context=canvas.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -417,7 +347,7 @@ function out(){
 }
 ['m-to','m-cat','m-base'].forEach(i=>$(i).oninput=out);
 $('m-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('m-out').value);$('m-copy').textContent='Copied'}catch{$('m-out').select();$('m-copy').textContent='Press Ctrl+C or Cmd+C'}setTimeout(()=>$('m-copy').textContent='Copy message',2200)};
-$('m-see').onclick=()=>{client=$('m-to').value.trim();cat=$('m-cat').value;names();mock();reply();$('maker').close();scrollTo(0,0)};
+$('m-see').onclick=()=>{client=$('m-to').value.trim();cat=$('m-cat').value;names();preview();reply();$('maker').close();document.documentElement.classList.remove('sealed');$('open').classList.add('is-open');$('seal').disabled=true;$('reveal').scrollIntoView({behavior:'smooth'})};
 const maker=()=>{if(location.hash==='#link-maker'&&!$('maker').open){$('m-to').value=client;$('m-cat').value=cat;out();$('maker').showModal()}};
 $('maker').onclose=()=>history.replaceState(null,'',location.pathname+location.search);
 addEventListener('hashchange',maker);maker();

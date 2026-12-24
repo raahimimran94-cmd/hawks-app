@@ -11,7 +11,7 @@ import { brand } from '../home/content';
 import { contrastWhite, shades, paletteMoods } from './parts';
 import {
   ARCHETYPES, COLORS, DISCOVERY, FEATURES, GROUPS, INDUSTRIES, INTENTS, POPULAR, STYLES,
-  decodeApp, featureLabel, inferIndustry, meta, normalizeApp, recommended, resolveIndustry,
+  decodeApp, featureLabel, featureLabelForConfig, inferIndustry, meta, normalizeApp, recommended, resolveIndustry,
 } from '../../lib/templates';
 
 const KEY = 'hh-build-v3';
@@ -78,7 +78,7 @@ function transcript(s, smsOn = true) {
   }
   if (at('features')) bot('What should customers be able to do in ' + a.business + '? I’ve pre-selected what works best for a ' + t.noun + '.');
   if (after(s, 'features')) {
-    me(list(a.features.map(k => featureLabel(ind, k))));
+    me(list(a.features.map(k => featureLabelForConfig({ i: ind, detail: a.detail }, k))));
     bot('That’s ' + (a.features.length + 1) + ' connected screens, all linked together. Every screen makes the next action clear.');
   }
   if (at('style')) bot('Now let’s choose the visual direction. Which look feels right for ' + a.business + '?');
@@ -356,7 +356,7 @@ export default function BuildFlow({ seed }) {
     if (s.step === 'features') card = <div className="ch-card">
       {head('Your app', 'Screens that work best for a ' + t.noun)}
       <div className="ch-feats">{t.f.map(k => { const on = picked.includes(k); return <button key={k} aria-pressed={on} className={on ? 'on' : ''} onClick={() => setPicked(on ? picked.filter(x => x !== k) : picked.length >= 6 ? picked : [...picked, k])}>
-        <span className="ch-fi"><Icon name={FEATURES[k].icon} size={15}/></span><span><b>{featureLabel(ind, k)}</b><small>{FEATURES[k].hint}</small></span><i>{on && <Icon name="check" size={11}/>}</i></button>; })}</div>
+        <span className="ch-fi"><Icon name={FEATURES[k].icon} size={15}/></span><span><b>{featureLabelForConfig({ i: ind, detail: a.detail }, k)}</b><small>{FEATURES[k].hint}</small></span><i>{on && <Icon name="check" size={11}/>}</i></button>; })}</div>
       <button className="ch-primary" disabled={!picked.length} onClick={() => go('style', { features: picked }, 'features')}>Continue with {picked.length} feature{picked.length === 1 ? '' : 's'} <Icon name="arrowRight" size={14}/></button></div>;
     if (s.step === 'style') {
       const moods = paletteMoods(t.color);

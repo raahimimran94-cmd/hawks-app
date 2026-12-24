@@ -2,7 +2,7 @@
 // The generated app. One design family per business type (see lib/templates.js ARCHETYPES),
 // one interactive screen per feature kind (screens.js), one home layout per family (homes.js).
 import { useEffect, useMemo, useState } from 'react';
-import { ARCHETYPES, FEATURES, INDUSTRIES, featureLabel } from '../../lib/templates';
+import { ARCHETYPES, FEATURES, INDUSTRIES, featureLabel, gymProfile, sportsProfile } from '../../lib/templates';
 import { Icon, Img, Qr, Stars, heroImg, itemPic, money, onColor, priceLabel, shortDate } from './kit';
 import { SCREENS, Cart, Cta } from './screens';
 import { HOMES, Splash } from './homes';
@@ -11,7 +11,14 @@ import { restaurantMenu } from '../../lib/restaurant-menu';
 export default function GeneratedApp({ cfg, compact = false, goto, splash = !compact, engineer }) {
   const template = INDUSTRIES[cfg.i] || INDUSTRIES.other;
   const menu = useMemo(() => restaurantMenu(cfg), [cfg]);
-  const t = menu ? { ...template, items: menu, tagline: cfg.detail.join(' · ') } : template;
+  const sports = useMemo(() => sportsProfile(cfg), [cfg]);
+  const gym = useMemo(() => gymProfile(cfg), [cfg]);
+  const fitness = sports || gym;
+  const t = menu
+    ? { ...template, items: menu, tagline: cfg.detail.join(' · ') }
+    : fitness
+      ? { ...template, ...fitness, labels: { ...template.labels, ...fitness.labels } }
+      : template;
   const arch = t.arch;
   const A = ARCHETYPES[arch];
   const [view, setView] = useState('home');
@@ -49,12 +56,12 @@ export default function GeneratedApp({ cfg, compact = false, goto, splash = !com
     reserved, addReserved: n => setReserved(r => [...r, n]),
   };
   const ac = cfg.c, on = onColor(ac);
-  const ctx = { cfg, t, arch, ac, on, params, go, flash, cart, store, openSheet: setSheet, closeSheet: () => setSheet(null), done: d => { setDone(d); setSheet(null); }, L: k => featureLabel(cfg.i, k) };
+  const ctx = { cfg, t, arch, ac, on, params, go, flash, cart, store, openSheet: setSheet, closeSheet: () => setSheet(null), done: d => { setDone(d); setSheet(null); }, L: k => t.labels?.[k] || featureLabel(cfg.i, k) };
   const tabs = useMemo(() => ['home', ...cfg.f.filter(k => k !== 'contact').slice(0, 3)], [cfg.f]);
   const sells = cfg.f.some(k => FEATURES[k].kind === 'order');
   const Home = HOMES[arch] || HOMES.professional;
   const Screen = view !== 'home' && FEATURES[view] ? SCREENS[FEATURES[view].kind] : null;
-  const title = view === 'cart' ? 'Basket' : view === 'profile' ? 'My account' : FEATURES[view] ? featureLabel(cfg.i, view) : cfg.n;
+  const title = view === 'cart' ? 'Basket' : view === 'profile' ? 'My account' : FEATURES[view] ? ctx.L(view) : cfg.n;
 
   let body;
   if (done) body = <Done d={done} ctx={ctx}/>;

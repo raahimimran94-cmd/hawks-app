@@ -165,28 +165,55 @@ function Quote({ ctx, fk }) {
 function Booking({ ctx, fk }) {
   const { cfg, t } = ctx;
   const viewing = fk === 'viewings';
+  const facilityBooking = Boolean(t.facilityBooking);
+  const facilityType = t.bookingMode === 'tee time' ? 'Tee time' : 'Court';
   const svc = t.items.filter(i => i.m !== 'Quote' && (viewing || isService(i)));
   const list = svc.length ? svc : t.items.filter(i => i.m !== 'Quote');
   const team = teamFor(cfg);
   const [st, setSt] = useState({ step: ctx.params?.item ? 1 : 0, item: ctx.params?.item || null, who: null, day: null, time: null });
   const set = p => setSt(s => ({ ...s, ...p }));
+  const completeBooking = () => {
+    const when = new Date(st.day).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + st.time;
+    ctx.store.addBooking({ item: st.item.n, when });
+    if (cfg.f.includes('loyalty')) ctx.store.setStamps(s => Math.min(10, s + 1));
+    ctx.done({
+      title: viewing ? 'Viewing booked!' : facilityBooking ? `${facilityType} booking confirmed!` : 'You’re booked in!',
+      text: facilityBooking ? 'Demo payment complete. No real money was charged.' : 'A confirmation is on its way to your phone.',
+      rows: [
+        [viewing ? 'Property' : facilityBooking ? facilityType : 'Service', st.item.n],
+        ['When', when],
+        ...(facilityBooking ? [['Demo payment', priceLabel(st.item)]] : []),
+        ...(st.who ? [['With', st.who]] : []),
+      ],
+    });
+  };
+  const bookingSteps = facilityBooking ? ['Choose', 'Date & time', 'Details', 'Payment'] : ['Choose', 'Date & time', 'Details'];
   return <>
     <Title>{ctx.L(fk)}</Title>
-    <div className="g-steps">{['Choose', 'Date & time', 'Details'].map((s, i) => <span key={s} className={st.step >= i ? 'on' : ''}><i/><small>{s}</small></span>)}</div>
+    <div className="g-steps">{bookingSteps.map((s, i) => <span key={s} className={st.step >= i ? 'on' : ''}><i/><small>{s}</small></span>)}</div>
     {st.step === 0 && <div className="g-list">{list.map(x => { const i = t.items.indexOf(x); return <button key={x.n} className="g-row g-card" onClick={() => set({ item: x, step: 1 })}><span className="g-thumb"><Img src={itemPic(cfg, i)}/></span><div><b>{viewing ? x.n : x.n}</b><small>{viewing ? x.m : x.m + ' · ' + priceLabel(x)}</small></div><Icon name="chevronRight" size={16}/></button>; })}</div>}
     {st.step === 1 && <>
       <button className="g-chosen" onClick={() => set({ step: 0 })}><b>{st.item.n}</b><span>Change</span></button>
-      {!viewing && ['health', 'beauty', 'pets', 'fitness'].includes(ctx.arch) && <><p className="g-label">With</p><div className="g-hscroll">{team.map(p => <button key={p.name} className={'g-who' + (st.who === p.name ? ' on' : '')} onClick={() => set({ who: p.name })}><span className="g-av"><Img src={p.img}/></span><small>{p.name.split(' ').slice(-1)}</small></button>)}</div></>}
+      {!viewing && !facilityBooking && ['health', 'beauty', 'pets', 'fitness'].includes(ctx.arch) && <><p className="g-label">With</p><div className="g-hscroll">{team.map(p => <button key={p.name} className={'g-who' + (st.who === p.name ? ' on' : '')} onClick={() => set({ who: p.name })}><span className="g-av"><Img src={p.img}/></span><small>{p.name.split(' ').slice(-1)}</small></button>)}</div></>}
       <p className="g-label">Day</p><Days value={st.day} onChange={day => set({ day })}/>
       <p className="g-label">Available times</p><Times value={st.time} onChange={time => set({ time })}/>
       <Cta disabled={!st.day || !st.time} onClick={() => set({ step: 2 })}>Continue</Cta>
     </>}
-    {st.step === 2 && <form className="g-form" onSubmit={e => { e.preventDefault(); const when = new Date(st.day).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + st.time; ctx.store.addBooking({ item: st.item.n, when }); if (cfg.f.includes('loyalty')) ctx.store.setStamps(s => Math.min(10, s + 1)); ctx.done({ title: viewing ? 'Viewing booked!' : 'You’re booked in!', text: 'A confirmation is on its way to your phone.', rows: [[viewing ? 'Property' : 'Service', st.item.n], ['When', when], ...(st.who ? [['With', st.who]] : [])] }); }}>
+    {st.step === 2 && <form className="g-form" onSubmit={e => { e.preventDefault(); if (facilityBooking) set({ step: 3 }); else completeBooking(); }}>
       <label>Your name<input required placeholder="Jane Smith"/></label>
       <label>Phone<input required type="tel" placeholder="(555) 123 4567"/></label>
-      <div className="g-summary"><div><span>{viewing ? 'Property' : 'Service'}</span><b>{st.item.n}</b></div><div><span>When</span><b>{shortDate(new Date(st.day))} · {st.time}</b></div>{!viewing && <div><span>Price</span><b>{priceLabel(st.item)}</b></div>}</div>
-      <Cta type="submit">Confirm booking</Cta>
+      <div className="g-summary"><div><span>{viewing ? 'Property' : facilityBooking ? facilityType : 'Service'}</span><b>{st.item.n}</b></div><div><span>When</span><b>{shortDate(new Date(st.day))} · {st.time}</b></div>{!viewing && <div><span>Price</span><b>{priceLabel(st.item)}</b></div>}</div>
+      <Cta type="submit">{facilityBooking ? 'Continue to payment' : 'Confirm booking'}</Cta>
     </form>}
+    {st.step === 3 && facilityBooking && <div className="g-form">
+      <div className="g-card"><b>Demo checkout</b><p className="g-muted">This simulates payment only. No card details are needed and no money will be charged.</p></div>
+      <div className="g-summary">
+        <div><span>{facilityType}</span><b>{st.item.n}</b></div>
+        <div><span>When</span><b>{shortDate(new Date(st.day))} · {st.time}</b></div>
+        <div className="tot"><span>Total</span><b>{priceLabel(st.item)}</b></div>
+      </div>
+      <Cta onClick={completeBooking}>Pay {priceLabel(st.item)} · Demo</Cta>
+    </div>}
   </>;
 }
 
@@ -281,12 +308,13 @@ function Schedule({ ctx, fk }) {
   const { t } = ctx;
   const [day, setDay] = useState(nextDays(1, 0)[0].toDateString());
   const school = ctx.arch === 'education';
-  const sessions = (school ? t.items.slice(0, 3).concat([{ n: 'Lunch & clubs', m: '', d: 'Canteen · Sports hall' }]) : t.items.filter(x => x.p === 0)).map((x, i) => ({ ...x, time: ['08:30', '10:00', '12:30', '15:00'][i], spots: [6, 2, 0, 9][i] }));
+  const facilityBooking = Boolean(t.facilityBooking);
+  const sessions = (school ? t.items.slice(0, 3).concat([{ n: 'Lunch & clubs', m: '', d: 'Canteen · Sports hall' }]) : t.items.filter(isService)).map((x, i) => ({ ...x, time: ['08:30', '10:00', '12:30', '15:00'][i % 4], spots: [6, 2, 0, 9][i % 4] }));
   return <>
-    <Title sub={school ? 'Today’s lessons' : 'Reserve your spot'}>{ctx.L(fk)}</Title>
+    <Title sub={school ? 'Today’s lessons' : facilityBooking ? `Choose a ${t.bookingMode} and open time` : 'Reserve your spot'}>{ctx.L(fk)}</Title>
     <div className="g-days">{nextDays(7, 0).map(d => { const k = d.toDateString(); return <button key={k} className={day === k ? 'on' : ''} onClick={() => setDay(k)}><small>{dayName(d)}</small><b>{d.getDate()}</b></button>; })}</div>
-    <div className="g-sched">{sessions.map((s, i) => { const booked = ctx.store.reserved.includes(s.n); return <div key={s.n} className={'g-sess c' + (i % 3)}><span className="g-sess-t">{s.time}</span><div><b>{s.n}</b><small>{school ? s.d : s.m + ' · ' + (s.spots ? s.spots + ' spots left' : 'Waitlist')}</small></div>
-      {!school && <button className={booked ? 'done' : ''} onClick={() => { if (!booked) { ctx.store.addReserved(s.n); ctx.flash(s.spots ? 'Spot reserved: ' + s.n : 'Added to waitlist'); } }}>{booked ? '✓' : s.spots ? 'Reserve' : 'Waitlist'}</button>}</div>; })}</div>
+    <div className="g-sched">{sessions.map((s, i) => { const booked = ctx.store.reserved.includes(s.n); return <div key={s.n} className={'g-sess c' + (i % 3)}><span className="g-sess-t">{s.time}</span><div><b>{s.n}</b><small>{school ? s.d : facilityBooking ? `${s.m} · ${s.d}` : s.m + ' · ' + (s.spots ? s.spots + ' spots left' : 'Waitlist')}</small></div>
+      {!school && <button className={booked ? 'done' : ''} onClick={() => { if (facilityBooking) { ctx.go('booking', { item: s }); } else if (!booked) { ctx.store.addReserved(s.n); ctx.flash(s.spots ? 'Spot reserved: ' + s.n : 'Added to waitlist'); } }}>{booked ? '✓' : facilityBooking ? 'Book' : s.spots ? 'Reserve' : 'Waitlist'}</button>}</div>; })}</div>
   </>;
 }
 
@@ -305,9 +333,9 @@ function Plans({ ctx, fk }) {
 // ---------- WORKOUTS ----------
 function Workouts({ ctx, fk }) {
   const sports = ctx.cfg.i === 'sports';
-  const list = sports
+  const list = ctx.t.workouts || (sports
     ? [['Match Readiness', '5 drills · 60 min', 'Warm-up,Passing,Movement,Finishing,Team shape'], ['Speed & Agility', '6 drills · 45 min', 'Cone run,Ladder work,Sprints,Reaction,Jump,Recovery'], ['Skills Training', '4 drills · 50 min', 'Ball control,Passing,Turning,Shooting']]
-    : [['Upper Body', '6 exercises · 45 min', 'Bench press,Rows,Shoulder press,Pull-ups,Curls,Dips'], ['Leg Day', '5 exercises · 50 min', 'Squats,Deadlifts,Lunges,Leg press,Calf raises'], ['Core Burn', '4 exercises · 20 min', 'Plank,Crunches,Leg raises,Russian twists']];
+    : [['Upper Body', '6 exercises · 45 min', 'Bench press,Rows,Shoulder press,Pull-ups,Curls,Dips'], ['Leg Day', '5 exercises · 50 min', 'Squats,Deadlifts,Lunges,Leg press,Calf raises'], ['Core Burn', '4 exercises · 20 min', 'Plank,Crunches,Leg raises,Russian twists']]);
   const [active, setActive] = useState(null), [done, setDone] = useState([]), [secs, setSecs] = useState(0);
   useEffect(() => { if (!active) return; const t = setInterval(() => setSecs(s => s + 1), 1000); return () => clearInterval(t); }, [active]);
   if (active) { const ex = active[2].split(','); return <>
@@ -336,9 +364,9 @@ function Progress({ ctx, fk }) {
   if (ctx.cfg.i === 'sports') return <>
     <Title sub="This season">{ctx.L(fk)}</Title>
     <div className="g-card g-gauge"><Ring value={94} size={170} stroke={16} color="var(--ac)"><b className="g-big">94%</b><small>Attendance</small></Ring></div>
-    <div className="g-card"><div className="g-row-sb"><p className="g-label">Training performance</p><small>Last 6 sessions</small></div><Line points={[48, 58, 55, 72, 78, 88]} color="var(--ac)"/></div>
+    <div className="g-card"><div className="g-row-sb"><p className="g-label">{ctx.t.sportLabel ? `${ctx.t.sportLabel} training` : 'Training performance'}</p><small>Last 6 sessions</small></div><Line points={[48, 58, 55, 72, 78, 88]} color="var(--ac)"/></div>
     <div className="g-row-2"><div className="g-card g-stat"><small>Training streak</small><b>12 weeks</b></div><div className="g-card g-stat"><small>Sessions</small><b>28</b></div></div>
-    <div className="g-card"><div className="g-row-sb"><p className="g-label">Match readiness</p><b>8.6</b></div><Bars values={[62, 74, 68, 82, 91, 86]} labels={['P', 'S', 'A', 'T', 'F', 'R']} color="var(--ac)" height={84}/></div>
+    <div className="g-card"><div className="g-row-sb"><p className="g-label">{ctx.t.sportLabel ? 'Training readiness' : 'Match readiness'}</p><b>8.6</b></div><Bars values={[62, 74, 68, 82, 91, 86]} labels={['P', 'S', 'A', 'T', 'F', 'R']} color="var(--ac)" height={84}/></div>
   </>;
   return <>
     <Title sub="This month">{ctx.L(fk)}</Title>

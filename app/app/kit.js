@@ -2,7 +2,7 @@
 // Shared building blocks for generated apps.
 import { useState } from 'react';
 import Icon from '../home/icons';
-import { INDUSTRIES, itemImg, img } from '../../lib/templates';
+import { INDUSTRIES, itemImg, img, gymProfile, sportsProfile } from '../../lib/templates';
 
 import { restaurantMenu } from '../../lib/restaurant-menu';
 
@@ -18,10 +18,13 @@ export const money = (n, big) => n === 0 ? 'Free' : '$' + (big || n >= 10000 ? M
 const DUR = /\d+\s?(min|hr|hrs|hour|hours|day|days|week|weeks)\b|half day|per (visit|hour|day|session)|Grooming|Quote/i;
 export const isService = item => DUR.test(item.m);
 export const priceLabel = item => item.m === 'Quote' || (item.p === 0 && /Quote/.test(item.m)) ? 'Quote' : item.p === 0 && !/min|hr|week|day|month|term|year/.test(item.m) ? 'Enquire' : money(item.p);
-export const heroImg = cfg => img(cfg.i, 1);
+const fitnessProfile = cfg => sportsProfile(cfg) || gymProfile(cfg);
+export const heroImg = cfg => fitnessProfile(cfg)?.heroImage || img(cfg.i, 1);
 export const itemPic = (cfg, i) => {
   const menu = restaurantMenu(cfg);
-  return menu ? menu[i]?.image : itemImg(cfg.i, i % 4);
+  if (menu) return menu[i % menu.length]?.image || itemImg(cfg.i, i % 4);
+  const fitness = fitnessProfile(cfg);
+  return fitness ? fitness.itemImages[i % fitness.itemImages.length] : itemImg(cfg.i, i % 4);
 };
 export const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
 export const nextDays = (n = 7, offset = 0) => Array.from({ length: n }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i + offset); return d; });

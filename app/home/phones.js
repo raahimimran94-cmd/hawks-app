@@ -12,7 +12,7 @@ export function Phone({ children, className = '' }) {
 
 // A real generated app, scaled into the 280×566 marketing phone frame.
 // It only mounts once the phone is near the viewport, to keep the page light.
-export function AppPhone({ industry, color, className = '', eager = false }) {
+export function AppPhone({ industry, color, name = '', detail = [], className = '', eager = false }) {
   const ref = useRef(null);
   const [show, setShow] = useState(eager);
   useEffect(() => {
@@ -23,7 +23,7 @@ export function AppPhone({ industry, color, className = '', eager = false }) {
   }, [show]);
   return <div ref={ref} className="hx-phone-wrap">
     <Phone className={className}>
-      <div className="hx-app-fit">{show ? <GeneratedApp key={industry + (color || '')} cfg={normalizeApp({ i: industry, c: color })} splash={false} compact/> : <div className="hx-app-skel"/>}</div>
+      <div className="hx-app-fit">{show ? <GeneratedApp key={industry + (color || '') + name + detail.join(',')} cfg={normalizeApp({ i: industry, c: color, n: name, detail })} splash={false} compact/> : <div className="hx-app-skel"/>}</div>
     </Phone>
   </div>;
 }
