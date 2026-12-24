@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Merry Christmas from Hawk Horizon</title>
-<meta name="claude:search" content="A digital Christmas card from Hawk Horizon Apps to a client. The reader taps a red envelope on a snowy night, plays a short animated film, reads a Christmas letter, explores a real generated business app, and sees customer reviews with ratings hung as ornaments. Red, evergreen and navy. Also known as an interactive holiday e-card or greeting.">
+<meta name="claude:search" content="A digital Christmas card from Hawk Horizon Apps to a client. The reader taps a red envelope on a snowy night, plays a short animated film, reads a Christmas letter, scratches to reveal a real generated business app, and sees customer reviews with ratings hung as ornaments. Red, evergreen and navy. Also known as an interactive holiday e-card or greeting.">
 <meta name="description" content="A Christmas card for you, with a little gift inside.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#04102e">
@@ -118,6 +118,7 @@ h2{font-weight:300;font-size:clamp(32px,6vw,52px);line-height:1.1;letter-spacing
 #film .in{display:grid;gap:32px;justify-items:center;text-align:center}
 .reel{position:relative;width:min(100%,360px,calc(80svh*.5625));aspect-ratio:9/16;border:10px solid #fff;border-radius:28px;overflow:hidden;background:#04102e;box-shadow:0 34px 60px #3a020c80}
 .reel video{display:block;width:100%;height:100%;object-fit:cover}
+#film .video-status{min-height:1.5em;color:#ffe3e3;font-size:14px}
 #play{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:end center;padding-bottom:20%}
 #play span{display:grid;place-items:center;width:88px;height:88px;border-radius:50%;background:#fff;box-shadow:0 10px 26px #00081c80;transition:transform .2s}#play:hover span{transform:scale(1.07)}
 #play svg{width:34px;margin-left:7px;fill:var(--blue)}#play:focus-visible{outline-offset:-8px}
@@ -149,17 +150,25 @@ h2{font-weight:300;font-size:clamp(32px,6vw,52px);line-height:1.1;letter-spacing
 #reveal .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:48px;align-items:center}
 #reveal .say{display:grid;gap:20px;justify-items:start}
 #reveal .say p{max-width:42ch;color:#e2f3ea}
-.app-preview{display:block;width:min(292px,100%);height:590px;margin:auto;border:0;background:transparent}
+.app-preview-phone{position:relative;width:min(292px,100%);height:590px;margin:auto;padding:10px;border-radius:48px;background:#050b1c;box-shadow:inset 0 0 0 2px #3b4b74,0 40px 70px #001a1080}
+.app-preview-screen{position:relative;height:100%;border-radius:38px;overflow:hidden;background:#f5f7fb}
+.app-preview{display:block;width:100%;height:100%;border:0}
+#foil{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .7s}
+#foil.gone{opacity:0;pointer-events:none}
 #reveal small{font-size:14px;color:#cfe8dc}
 </style>
 <section class="band" id="reveal"><div class="in">
   <div class="say">
-    <h2 id="sTitle">Your own app</h2>
-    <p id="sText">Here’s a working app preview, built for your business. Explore the real screens and build your own version free.</p>
-    <a class="btn" id="go" href="https://hawkhorizon.app/build" style="background:#fff;color:#0c3c2c">Build it free</a>
-    <small>Interactive sample app. Your own version is free to build; launching it in the app stores is a separate service.</small>
+    <h2 id="sTitle">Scratch to unwrap your gift</h2>
+    <p id="sText">There’s something under the silver with your name on it. Rub the phone with your finger or mouse.</p>
+    <button class="btn quiet" id="show">Unwrap it for me</button>
+    <a class="btn" id="go" href="https://hawkhorizon.app/build" style="background:#fff;color:#0c3c2c" hidden>Build it free</a>
+    <small>A working app preview is under the scratch layer. Your own version is free to build; launching it in the app stores is a separate service.</small>
   </div>
-  <iframe class="app-preview" id="app-preview" title="Interactive sample business app preview" loading="eager"></iframe>
+  <div class="app-preview-phone"><div class="app-preview-screen">
+    <iframe class="app-preview" id="app-preview" title="Interactive sample business app preview" loading="eager"></iframe>
+    <canvas id="foil" aria-hidden="true"></canvas>
+  </div></div>
 </div></section>
 
 <!-- 4. Ratings and reviews. Figures checked 24 December 2026: update them here when they change. -->
@@ -297,7 +306,6 @@ function names(){
   all('[data-client-for]',e=>e.textContent=client?'For '+client:'For you and yours');
   all('[data-client-to]',e=>e.textContent=client?'to everyone at '+client:'to you and yours');
   all('[data-client-dear]',e=>e.textContent=client?'Dear '+client+',':'Hello,');
-  $('sTitle').textContent=client?'The '+client+' app':'Your own app';
 }
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function reply(){
@@ -312,12 +320,67 @@ names();preview();reply();
 /* Envelope */
 /* Everything below the envelope stays out of the page until it is opened, so there is nothing to scroll to */
 document.documentElement.classList.add('sealed');history.scrollRestoration='manual';scrollTo(0,0);
-const openIt=()=>{if(!document.documentElement.classList.contains('sealed'))return;document.documentElement.classList.remove('sealed');$('open').classList.add('is-open');$('seal').disabled=true};
+const openIt=()=>{if(!document.documentElement.classList.contains('sealed'))return;document.documentElement.classList.remove('sealed');$('open').classList.add('is-open');$('seal').disabled=true;requestAnimationFrame(drawFoil)};
 $('env').onclick=openIt;
 
 /* Film: one tap plays it with sound, then the browser's own controls take over */
-$('play').onclick=()=>{const v=$('vid');v.controls=true;$('play').hidden=true;v.play().catch(()=>{});v.focus()};
-$('vid').onended=()=>{$('vid').controls=false;$('play').hidden=false};
+const video=$('vid'),play=$('play'),videoStatus=document.createElement('p');
+videoStatus.className='video-status';videoStatus.setAttribute('role','status');videoStatus.hidden=true;
+video.parentElement.insertAdjacentElement('afterend',videoStatus);
+video.addEventListener('error',()=>{videoStatus.textContent='The Christmas film could not load. Please try again.';videoStatus.hidden=false});
+video.src='/media/card-video.mp4';video.load();
+play.onclick=async()=>{videoStatus.hidden=true;video.controls=true;play.hidden=true;try{await video.play()}catch(error){video.controls=false;play.hidden=false;videoStatus.textContent='The Christmas film could not start. Tap play to try again.';videoStatus.hidden=false;console.error('Christmas film playback failed',error)}video.focus()};
+video.onended=()=>{video.controls=false;play.hidden=false};
+/* Scratch the foil to reveal the live app underneath */
+const foil=$('foil'),foilContext=foil.getContext('2d',{willReadFrequently:true}),show=$('show'),appLink=$('go');
+let scratched=false,last=null,moves=0,bird=null;
+function drawFoil(){
+  const width=foil.clientWidth,height=foil.clientHeight;
+  if(!width||!height)return;
+  const scale=Math.min(devicePixelRatio||1,2);
+  foil.width=width*scale;foil.height=height*scale;foilContext.setTransform(scale,0,0,scale,0,0);
+  const gradient=foilContext.createLinearGradient(0,0,width,height);
+  [['0','#e9f1fb'],['.3','#a9bdd9'],['.52','#f4f8fd'],['.75','#9fb5d4'],['1','#dde8f6']].forEach(([stop,color])=>gradient.addColorStop(+stop,color));
+  foilContext.globalCompositeOperation='source-over';foilContext.fillStyle=gradient;foilContext.fillRect(0,0,width,height);
+  if(bird)foilContext.drawImage(bird,width/2-35,height/2-104,69,80);
+  foilContext.fillStyle='#0a1738';foilContext.textAlign='center';foilContext.font='500 19px Poppins,sans-serif';foilContext.fillText('Scratch here',width/2,height/2+8);
+}
+function clearedRatio(){
+  if(!foil.width||!foil.height)return 0;
+  const pixels=foilContext.getImageData(0,0,foil.width,foil.height).data;
+  let clear=0,total=0;
+  for(let i=3;i<pixels.length;i+=4*97){total++;if(pixels[i]<40)clear++}
+  return total?clear/total:0;
+}
+function revealApp(){
+  if(scratched)return;
+  scratched=true;foil.classList.add('gone');show.hidden=true;appLink.hidden=false;
+  $('sTitle').textContent=client?'The '+client+' app':'Your own app';
+  $('sText').textContent='A working app preview, built for your business. Explore the real screens and build your own version free.';
+}
+function resetScratch(){
+  scratched=false;last=null;moves=0;foil.classList.remove('gone');show.hidden=false;appLink.hidden=true;
+  $('sTitle').textContent='Scratch to unwrap your gift';
+  $('sText').textContent='There’s something under the silver with your name on it. Rub the phone with your finger or mouse.';
+  requestAnimationFrame(drawFoil);
+}
+const scratchPoint=event=>{const rect=foil.getBoundingClientRect();return[event.clientX-rect.left,event.clientY-rect.top]};
+function rub(event){
+  const point=scratchPoint(event);
+  foilContext.globalCompositeOperation='destination-out';foilContext.lineWidth=46;foilContext.lineCap='round';
+  foilContext.beginPath();foilContext.moveTo(...last);foilContext.lineTo(point[0]+.1,point[1]);foilContext.stroke();
+  last=point;
+  if(++moves%14===0&&clearedRatio()>.5)revealApp();
+}
+foil.onpointerdown=event=>{if(scratched)return;foil.setPointerCapture(event.pointerId);last=scratchPoint(event);rub(event)};
+foil.onpointermove=event=>{if(last&&!scratched)rub(event)};
+foil.onpointerup=foil.onpointercancel=()=>{last=null;if(clearedRatio()>.4)revealApp()};
+show.onclick=revealApp;
+const hawkImage=new Image();
+hawkImage.onload=()=>{const mask=document.createElement('canvas');mask.width=hawkImage.width;mask.height=hawkImage.height;const maskContext=mask.getContext('2d');maskContext.drawImage(hawkImage,0,0);maskContext.globalCompositeOperation='source-in';maskContext.fillStyle='#b3152c';maskContext.fillRect(0,0,mask.width,mask.height);bird=mask;if(!moves)drawFoil()};
+hawkImage.src=getComputedStyle(document.documentElement).getPropertyValue('--hawk').trim().replace(/^url\(["']?|["']?\)$/g,'');
+addEventListener('resize',()=>{if(!moves)drawFoil()});
+resetScratch();
 /* Snow only animates while each section is on screen */
 function makeSnow(canvas,section){
   const context=canvas.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -347,7 +410,7 @@ function out(){
 }
 ['m-to','m-cat','m-base'].forEach(i=>$(i).oninput=out);
 $('m-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('m-out').value);$('m-copy').textContent='Copied'}catch{$('m-out').select();$('m-copy').textContent='Press Ctrl+C or Cmd+C'}setTimeout(()=>$('m-copy').textContent='Copy message',2200)};
-$('m-see').onclick=()=>{client=$('m-to').value.trim();cat=$('m-cat').value;names();preview();reply();$('maker').close();document.documentElement.classList.remove('sealed');$('open').classList.add('is-open');$('seal').disabled=true;$('reveal').scrollIntoView({behavior:'smooth'})};
+$('m-see').onclick=()=>{client=$('m-to').value.trim();cat=$('m-cat').value;names();preview();reply();resetScratch();$('maker').close();document.documentElement.classList.remove('sealed');$('open').classList.add('is-open');$('seal').disabled=true;$('reveal').scrollIntoView({behavior:'smooth'})};
 const maker=()=>{if(location.hash==='#link-maker'&&!$('maker').open){$('m-to').value=client;$('m-cat').value=cat;out();$('maker').showModal()}};
 $('maker').onclose=()=>history.replaceState(null,'',location.pathname+location.search);
 addEventListener('hashchange',maker);maker();
