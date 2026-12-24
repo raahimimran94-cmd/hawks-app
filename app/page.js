@@ -11,6 +11,7 @@ import './app/generated.css';
 import Icon from './home/icons';
 import { GROUPS, INDUSTRIES, INDUSTRY_META } from '../lib/templates';
 import { SiteHeader, HeroForm, Reveal, FadeIn, Faq, ContactForm, Explorer, AppRail, HeroPhone, HowItWorks, BookingTile, LeadsTile, BrandTile } from './home/interactive';
+import Snowfall from './home/snowfall';
 import { brand, stats, services, faqs, footerColumns } from './home/content';
 import { siteOrigin } from '../lib/site-url';
 import { faqSchema, productionServiceSchema, softwareApplicationSchema } from '../lib/schema';
@@ -86,6 +87,7 @@ export default function Home() {
       {/* HERO */}
       <section className="hx-hero split" data-header="dark">
         <div className="hx-wave" aria-hidden="true"><div className="hx-wave-img"/><div className="hx-wave-shade"/><div className="hx-wave-sheen"/></div>
+        <Snowfall/>
         <div className="hx-hero-grid">
           <div className="hx-hero-text">
             <FadeIn as="p" className="hx-hero-kicker"><span>New</span>50 industries · 12 design families</FadeIn>

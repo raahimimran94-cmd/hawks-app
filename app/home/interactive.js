@@ -53,11 +53,13 @@ export function FadeIn({ children, className = '', as: Tag = 'div', delay = 0, .
   return <Tag ref={ref} className={'hx-fade ' + (shown ? 'in ' : '') + className} style={{ transitionDelay: delay + 'ms' }} {...rest}>{children}</Tag>;
 }
 
-export function SiteHeader() {
-  const [dark, setDark] = useState(true);
+export function SiteHeader({ variant = 'home' }) {
+  const blogMode = variant === 'blog';
+  const [dark, setDark] = useState(!blogMode);
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const check = () => {
+      if (blogMode) { setDark(false); return; }
       const probe = 30;
       setDark([...document.querySelectorAll('[data-header="dark"]')].some(el => { const r = el.getBoundingClientRect(); return r.top <= probe && r.bottom > probe; }));
     };
@@ -65,20 +67,33 @@ export function SiteHeader() {
     addEventListener('scroll', check, { passive: true });
     addEventListener('resize', check);
     return () => { removeEventListener('scroll', check); removeEventListener('resize', check); };
-  }, []);
+  }, [blogMode]);
   return <header className={'hx-header' + (dark ? ' dark' : '') + (open ? ' open' : '')}>
     <div className="hx-hrow">
       <div className="hx-hleft">
-        <a className="hx-pill hx-brand" href="#top" aria-label={brand.name + ' home'}><Logo light={dark}/></a>
-        <nav className="hx-pill hx-nav" aria-label="Main navigation"><a href="#how">How it works</a><a href="#industries">Industries</a><a href="#examples">Examples</a><a href="#faq">FAQ</a></nav>
+        <a className="hx-pill hx-brand" href={blogMode ? '/' : '#top'} aria-label={brand.name + ' home'}><Logo light={dark}/></a>
+        <nav className="hx-pill hx-nav" aria-label="Main navigation">
+          {blogMode ? <>
+            <Link href="/#how">How it works</Link><Link href="/#examples">Examples</Link><Link href="/blog">Blog</Link>
+          </> : <>
+            <a href="#how">How it works</a><a href="#industries">Industries</a><a href="#examples">Examples</a><a href="#faq">FAQ</a><Link href="/blog">Blog</Link>
+          </>}
+        </nav>
       </div>
       <div className="hx-hright">
         <a className="hx-pill hx-call" href={brand.phoneHref}><Icon name="headset" size={24}/><span><small>{brand.phoneLabel}</small><b>{brand.phone}</b></span></a>
-        <Link className="hx-cta" href="/build">Build my app</Link>
+        <Link className="hx-cta" href="/build" data-cta={blogMode ? 'blog_header_build' : undefined}>Build my app</Link>
         <button className="hx-pill hx-burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name={open ? 'x' : 'menu'} size={16}/></button>
       </div>
     </div>
-    {open && <div className="hx-mobile" onClick={() => setOpen(false)}><a href="#how">How it works</a><a href="#industries">Industries</a><a href="#examples">Examples</a><a href="#faq">FAQ</a><a href={brand.phoneHref}>{brand.phoneLabel}: {brand.phone}</a><Link href="/build">Build my app</Link></div>}
+    {open && <div className="hx-mobile" onClick={() => setOpen(false)}>
+      {blogMode ? <>
+        <Link href="/#how">How it works</Link><Link href="/#examples">Examples</Link><Link href="/blog">Blog</Link>
+      </> : <>
+        <a href="#how">How it works</a><a href="#industries">Industries</a><a href="#examples">Examples</a><a href="#faq">FAQ</a><Link href="/blog">Blog</Link>
+      </>}
+      <a href={brand.phoneHref}>{brand.phoneLabel}: {brand.phone}</a><Link href="/build" data-cta={blogMode ? 'blog_mobile_build' : undefined}>Build my app</Link>
+    </div>}
   </header>;
 }
 

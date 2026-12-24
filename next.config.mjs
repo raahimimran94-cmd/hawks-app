@@ -4,4 +4,9 @@ export default {
   async redirects() {
     return [{ source: '/chat', destination: '/build', permanent: true }];
   },
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: '/christmas', destination: '/media/christmas.html' }],
+    };
+  },
 };

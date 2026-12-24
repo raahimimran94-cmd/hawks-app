@@ -75,5 +75,5 @@ export const faqs = [
 export const footerColumns = [
   ['Product', [['How it works', '#how'], ['Examples', '#examples'], ['Industries', '#industries'], ['FAQ', '#faq']]],
   ['Popular with', [['Clinics & salons', '/build?category=salon'], ['Cafés & takeaways', '/build?category=coffee'], ['Studios & gyms', '/build?category=gym'], ['Trades & services', '/build?category=plumbing']]],
-  ['Company', [['Talk to an expert', '/contact'], ['From prototype to production', '#engineering'], ['Build my app', '/build']]],
+  ['Company', [['Talk to an expert', '/contact'], ['From prototype to production', '#engineering'], ['Blog', '/blog'], ['No-code app builder guide', '/blog/best-no-code-app-builders'], ['Build my app', '/build']]],
 ];
