@@ -1,6 +1,5 @@
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/space-grotesk';
-import { GoogleTagManager } from '@next/third-parties/google';
 import './style.css';
 import './email-link.css';
 import { siteOrigin } from '../lib/site-url';
@@ -8,6 +7,7 @@ import { organizationSchema, websiteSchema } from '../lib/schema';
 import { brand } from './home/content';
 import { JsonLd } from './json-ld';
 import MetaPixel from './meta-pixel';
+import SiteGoogleTagManager from './google-tag-manager';
 
 const siteUrl = siteOrigin();
 const organizationId = new URL('/#organization', siteUrl).toString();
@@ -48,7 +48,7 @@ export default function Layout({ children }) {
   const pixelId = process.env.META_PIXEL_ID;
   return (
     <html lang="en">
-      <GoogleTagManager gtmId="GTM-WBK99N7G"/>
+      <SiteGoogleTagManager/>
       <body>
         <JsonLd data={globalSchemas}/>
         {children}
