@@ -14,14 +14,14 @@ import {
   decodeApp, featureLabel, featureLabelForConfig, inferIndustry, meta, normalizeApp, recommended, resolveIndustry,
 } from '../../lib/templates';
 
-const KEY = 'hh-build-v3';
-const STEPS = ['industry', 'confirm', 'intent', 'first', 'business', 'email', 'detail', 'features', 'style', 'discover', 'logo', 'preparing', 'phone', 'verify', 'building', 'done'];
+const KEY = 'hh-build-v4';
+const STEPS = ['industry', 'confirm', 'intent', 'detail', 'business', 'features', 'style', 'first', 'discover', 'contact', 'email', 'phone', 'verify', 'building', 'done'];
 const STAGES = [
-  ['Your business', 'compass', ['industry', 'confirm', 'intent']],
-  ['About you', 'user', ['first', 'business', 'email']],
-  ['Your app', 'layers', ['detail', 'features']],
-  ['Look & feel', 'palette', ['style']],
-  ['Launch', 'rocket', ['discover', 'logo', 'preparing', 'phone', 'verify', 'building', 'done']],
+ ['Your business', 'compass', ['industry', 'confirm', 'intent', 'detail', 'business']],
+ ['Your app', 'layers', ['features']],
+ ['Look & feel', 'palette', ['style']],
+ ['About you', 'user', ['first', 'discover', 'contact', 'email']],
+ ['Launch', 'rocket', ['phone', 'verify', 'building', 'done']],
 ];
 const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
 const fresh = () => ({ id: crypto.randomUUID(), token: hex(24), step: 'industry', a: {}, at: Date.now() });
@@ -45,68 +45,36 @@ function prepareApp(answers) {
 }
 
 // The conversation so far, rebuilt from the answers (so a reload restores it exactly).
-function transcript(s, smsOn = true) {
-  const a = s.a, ind = resolveIndustry(a.industry), t = INDUSTRIES[ind], m = meta(ind);
-  const at = k => idx(s.step) >= idx(k);
-  const out = [{ kind: 'bot', text: 'Hi, I’m Hawk 👋 Tell me about your business and I’ll build an interactive mobile app you can install and try on your phone, in about three minutes.' }];
-  const bot = text => out.push({ kind: 'bot', text });
-  const me = (text, icon) => out.push({ kind: 'me', text, icon });
-  bot('What kind of business is it?');
-  if (after(s, 'industry')) me(a.idea || t.label, a.idea ? null : m.icon);
-  if (a.inferred && at('confirm')) { bot('Sounds like a **' + t.label + '**. Shall I design it as one?'); if (after(s, 'confirm')) me('Yes, that’s right'); }
-  if (at('intent')) {
-    bot('Got it. We’re building:\n**' + m.pitch.charAt(0).toUpperCase() + m.pitch.slice(1) + '**');
-    bot('What are you hoping to do with the app?');
-  }
-  if (after(s, 'intent')) { const it = INTENTS.find(([k]) => k === a.intent) || INTENTS[1]; me(it[1].replace(/^\S+\s/, '')); bot(it[2]); }
-  if (at('first')) bot('One thing before we go further. What should I call you?');
-  if (after(s, 'first')) {
-    me(a.first || 'Skip for now');
-    bot((a.first ? 'Nice to meet you, ' + a.first + '.' : 'No problem.') + '\nLet’s fine-tune how your app should work.');
-  }
-  if (at('business')) bot('What should we call the business? I’ll use it on the splash screen, navigation and key customer screens.');
-  if (after(s, 'business')) {
-    me(a.business);
-    bot('**' + a.business + '**. Got it.\nI’m now applying proven patterns for successful ' + t.noun + ' apps.');
-  }
-  if (at('email')) bot('Your app is taking shape. What’s your email? I’ll save the project so your progress stays with you.');
-  if (after(s, 'email')) { me(a.email); bot('Saved ✓\nNow let’s make the app commercially stronger.'); }
-  if (at('detail')) bot(m.ask.q);
-  if (after(s, 'detail')) {
-    me(list(a.detail || []));
-    bot('Got it. I’ll shape the screens around ' + list((a.detail || []).map(x => x.toLowerCase())) + '.');
-  }
-  if (at('features')) bot('What should customers be able to do in ' + a.business + '? I’ve pre-selected what works best for a ' + t.noun + '.');
-  if (after(s, 'features')) {
-    me(list(a.features.map(k => featureLabelForConfig({ i: ind, detail: a.detail }, k))));
-    bot('That’s ' + (a.features.length + 1) + ' connected screens, all linked together. Every screen makes the next action clear.');
-  }
-  if (at('style')) bot('Now let’s choose the visual direction. Which look feels right for ' + a.business + '?');
-  if (after(s, 'style')) {
-    me((a.colorName || colorName(a.color)) + ' · ' + (STYLES.find(([k]) => k === a.style) || STYLES[0])[1]);
-    bot('Your brand color and style are saved.');
-  }
-  if (at('discover')) bot('How do customers usually discover ' + a.business + ' today?');
-  if (after(s, 'discover')) {
-    me(list(a.discover || []));
-    bot('Those channels are saved with your launch details.');
-  }
-  if (at('logo')) bot('Last one. Do you already have a logo?');
-  if (after(s, 'logo')) {
-    me(a.logo === 'yes' ? 'Yes, I have one' : 'Not yet');
-    bot(a.logo === 'yes' ? 'Great. Our team will add it in the full build. For now I’ll keep the design clean around your name.' : 'No problem. I’m keeping the design clean and consistent so branding can be added later.');
-  }
-  if (at('preparing')) bot('I’m preparing **' + a.business + '** with your choices.');
-  if (at('phone')) {
-    bot('What’s your mobile number? ' + (smsOn ? 'Verify it by SMS to open your app.' : 'Enter it to open your app.'));
-  }
-  if (after(s, 'phone')) me(a.phone);
-  if (s.sms && at('verify')) bot('Code sent 📲 Enter the 6-digit code I just texted to ' + a.phone + '.');
-  if (at('building')) {
-    if (s.sms) { me('Code entered'); bot('Verified ✓'); }
-  }
-  if (at('done')) bot('🎉 **' + a.business + '** is ready to open and install.');
-  return out;
+function transcript(s) {
+ const a=s.a, ind=resolveIndustry(a.industry), t=INDUSTRIES[ind], m=meta(ind);
+ const at=k=>idx(s.step)>=idx(k);
+ const out=[{kind:'bot',text:'Hi, I’m Hawk. Let’s build your app. What kind of business is it?'}];
+ const bot=text=>out.push({kind:'bot',text});
+ const me=text=>out.push({kind:'me',text});
+ if(after(s,'industry')) me(a.idea || t.label);
+ if(a.inferred && at('confirm')) {bot('Design it as a **'+t.label+'**?');if(after(s,'confirm'))me('Yes');}
+ if(at('intent'))bot('What would you like to achieve with your app?');
+ if(after(s,'intent'))me((INTENTS.find(([k])=>k===a.intent)||INTENTS[1])[1].replace(/^\S+\s/,''));
+ if(at('detail'))bot(m.ask.q);
+ if(after(s,'detail'))me(list(a.detail||[]));
+ if(at('business'))bot('What’s your business name?');
+ if(after(s,'business'))me(a.business);
+ if(at('features'))bot('What should customers be able to do? I’ve suggested features for your business.');
+ if(after(s,'features'))me(list((a.features||[]).map(k=>featureLabelForConfig({i:ind,detail:a.detail},k))));
+ if(at('style'))bot('Which colors and style do you like?');
+ if(after(s,'style'))me((a.colorName||colorName(a.color))+' ? '+(STYLES.find(([k])=>k===a.style)||STYLES[0])[1]);
+ if(at('first'))bot('What should I call you?');
+ if(after(s,'first'))me(a.first);
+ if(at('discover'))bot('How did you find us?');
+ if(after(s,'discover'))me(list(a.discover||[])||'Skipped');
+ if(at('contact'))bot('What’s your mobile number?');
+ if(after(s,'contact'))me(a.phone);
+ if(at('email'))bot('Last question: what’s your email? We’ll save it with your app project.');
+ if(after(s,'email'))me(a.email);
+ if(s.sms && at('verify'))bot('Enter the 6-digit code sent to '+a.phone+'.');
+ if(at('building'))bot(s.sms?'Verified. Preparing your app.':'Preparing your app.');
+ if(at('done'))bot('**'+a.business+'** is ready to open and install.');
+ return out;
 }
 
 function Rich({ text }) {
@@ -168,7 +136,7 @@ export default function BuildFlow({ seed }) {
       state = { ...fresh(), token: state.token, step: idea ? 'confirm' : 'intent', a: idea ? { industry: inferIndustry(idea), idea: idea.slice(0, 300), inferred: true } : { industry: cat } };
       history.replaceState(null, '', '/build');
     }
-    if (['phone', 'verify', 'building'].includes(state.step)) state = { ...state, step: 'phone', code: undefined, sms: false };
+    if (['phone', 'verify', 'building'].includes(state.step)) state = { ...state, step: 'contact', code: undefined, sms: false };
     if (state.step === 'features') setPicked(selectedFeatures(state.a));
     if (state.step === 'style') setLook(initialLook(state.a));
     const restored = transcript(state).length;
@@ -206,12 +174,6 @@ export default function BuildFlow({ seed }) {
 
   const ready = started && s && shown >= messages.length;
 
-  useEffect(() => {
-    if (s?.step !== 'preparing') return;
-    const prepared = prepareApp(s.a);
-    const timer = setTimeout(() => setS(st => ({ ...st, step: 'phone', prepared })), 1100);
-    return () => clearTimeout(timer);
-  }, [s?.step, s?.id]);
 
   // The prepared app stays behind the loading screen until the server clears the phone step.
   useEffect(() => {
@@ -259,16 +221,18 @@ export default function BuildFlow({ seed }) {
     setCode('');
     setError('');
   }
-  async function sendCode(e) {
-    e.preventDefault();
-    const metaConsent = new FormData(e.currentTarget).get('metaConsent') === 'yes';
+  async function sendCode(e, savedPhone, savedConsent) {
+    e?.preventDefault();
+    const metaConsent = savedConsent ?? (new FormData(e.currentTarget).get('metaConsent') === 'yes');
     if (!metaConsent) return setError('Please agree to share your details with Meta to continue.');
-    const digits = input.replace(/[^0-9]/g, '');
-    const phone = input.trim().startsWith('+') || digits.length === 11 ? '+' + digits : '+1' + digits;
+    const phoneInput = savedPhone || input;
+    const digits = phoneInput.replace(/[^0-9]/g, '');
+    const phone = phoneInput.trim().startsWith('+') || digits.length === 11 ? '+' + digits : '+1' + digits;
     if (!/^\+1\d{10}$/.test(phone)) return setError('Enter a valid US mobile number.');
     setBusy(true); setError(''); setExistingApp(null);
     try {
-      await saveQueue.current;
+      const saved = await saveQueue.current;
+      if (!saved?.ok) throw new Error('Your details could not be saved. Please try again.');
       const res = await fetch('/api/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', metaConsent, phone, id: s.id, token: s.token, config: s.prepared || prepareApp(a) }) });
       const out = await res.json();
       if (!res.ok) throw new Error(out.message);
@@ -335,24 +299,23 @@ export default function BuildFlow({ seed }) {
       </div>
     </div>;
     if (s.step === 'intent') card = <div className="ch-card">{head('Your goal')}
-      <div className="ch-options">{INTENTS.map(([k, l]) => <button key={k} onClick={() => go('first', { intent: k }, 'intent')}><Icon name={k === 'real' ? 'rocket' : k === 'business' ? 'building' : 'bulb'} size={15}/>{l.replace(/^\S+\s/, '')}<Icon name="chevronRight" size={13}/></button>)}</div></div>;
-    if (s.step === 'first') card = <form className="ch-card" onSubmit={e => { e.preventDefault(); if (input.trim()) go('business', { first: input.trim().slice(0, 40) }, 'first'); }}>
-      {head('About you', 'Question 1 of 6')}
-      <div className="ch-input big"><input autoFocus value={input} onChange={e => setInput(e.target.value)} placeholder="Your first name" maxLength={40} autoComplete="given-name"/><button disabled={!input.trim()} aria-label="Continue"><Icon name="arrowRight" size={15}/></button></div>
-      <button type="button" className="ch-skip" onClick={() => go('business', { first: '' }, 'first')}>Skip for now</button></form>;
-    if (s.step === 'business') card = <form className="ch-card" onSubmit={e => { e.preventDefault(); if (input.trim()) go('email', { business: input.trim().slice(0, 60) }, 'business'); }}>
-      {head('About you', 'Question 2 of 6')}
+      <div className="ch-options">{INTENTS.map(([k, l]) => <button key={k} onClick={() => go('detail', { intent: k }, 'intent')}><Icon name={k === 'real' ? 'rocket' : k === 'business' ? 'building' : 'bulb'} size={15}/>{l.replace(/^\S+\s/, '')}<Icon name="chevronRight" size={13}/></button>)}</div></div>;
+    if (s.step === 'first') card = <form className="ch-card" onSubmit={e => { e.preventDefault(); if (input.trim()) go('discover', { first: input.trim().slice(0, 40) }, 'first'); }}>
+      {head('About you')}
+      <div className="ch-input big"><input autoFocus value={input} onChange={e => setInput(e.target.value)} placeholder="Your first name" maxLength={40} autoComplete="given-name"/><button disabled={!input.trim()} aria-label="Continue"><Icon name="arrowRight" size={15}/></button></div></form>;
+    if (s.step === 'business') card = <form className="ch-card" onSubmit={e => { e.preventDefault(); if (input.trim()) go('features', { business: input.trim().slice(0, 60) }, 'business'); }}>
+      {head('Business name')}
       <div className="ch-input big"><input autoFocus value={input} onChange={e => setInput(e.target.value)} placeholder="Your business name" maxLength={60} autoComplete="organization"/><button disabled={!input.trim()} aria-label="Continue"><Icon name="arrowRight" size={15}/></button></div>
       {t.name && !input && <button type="button" className="ch-skip blue" onClick={() => setInput(t.name)}>Try “{t.name}”</button>}</form>;
-    if (s.step === 'email') card = <form className="ch-card" onSubmit={e => { e.preventDefault(); const v = input.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return setError('Enter a valid email address.'); go('detail', { email: v }, 'email'); }}>
-      {head('Save your project', 'Question 3 of 6')}
-      <ul className="ch-checks">{['Your project', 'Our conversation', 'Your app link', 'Your design choices'].map(x => <li key={x}><Icon name="check" size={12}/>{x}</li>)}</ul>
-      <div className="ch-input big"><input autoFocus type="email" value={input} onChange={e => { setInput(e.target.value); setError(''); }} placeholder="you@business.com" autoComplete="email"/><button disabled={!input.trim()} aria-label="Save"><Icon name="arrowRight" size={15}/></button></div></form>;
+    if (s.step === 'email') card = <form className="ch-card" onSubmit={e => { e.preventDefault(); const v = input.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return setError('Enter a valid email address.'); setS(st => ({ ...st, a: { ...st.a, email: v } })); save('email', { ...a, email: v }); sendCode(null, a.phone, s.metaConsent); }}>
+      {head('Email', 'Last question')}
+      <ul className="ch-checks">{['Your business details', 'Your app design'].map(x => <li key={x}><Icon name="check" size={12}/>{x}</li>)}</ul>
+      <div className="ch-input big"><input autoFocus type="email" value={input} onChange={e => { setInput(e.target.value); setError(''); }} placeholder="you@business.com" autoComplete="email"/><button disabled={!input.trim() || busy} aria-label="Build my app"><Icon name="arrowRight" size={15}/></button></div></form>;
     if (s.step === 'detail') card = <div className="ch-card">
-      {head('Your business', 'Question 4 of 6 · select all that apply')}
+      {head('Your business', 'Select all that apply')}
       <div className="ch-multi">{m.ask.options.map(o => <button key={o} aria-pressed={multi.includes(o)} className={multi.includes(o) ? 'on' : ''} onClick={() => toggle(o)}><i>{multi.includes(o) && <Icon name="check" size={11}/>}</i>{o}</button>)}</div>
       <div className="ch-input"><input value={other} onChange={e => setOther(e.target.value)} placeholder="Something else? Type it here" maxLength={60}/></div>
-      <button className="ch-primary" disabled={!multi.length && !other.trim()} onClick={() => go('features', { detail: [...multi, ...(other.trim() ? [other.trim()] : [])] }, 'detail')}>Continue <Icon name="arrowRight" size={14}/></button></div>;
+      <button className="ch-primary" disabled={!multi.length && !other.trim()} onClick={() => go('business', { detail: [...multi, ...(other.trim() ? [other.trim()] : [])] }, 'detail')}>Continue <Icon name="arrowRight" size={14}/></button></div>;
     if (s.step === 'features') card = <div className="ch-card">
       {head('Your app', 'Screens that work best for a ' + t.noun)}
       <div className="ch-feats">{t.f.map(k => { const on = picked.includes(k); return <button key={k} aria-pressed={on} className={on ? 'on' : ''} onClick={() => setPicked(on ? picked.filter(x => x !== k) : picked.length >= 6 ? picked : [...picked, k])}>
@@ -364,7 +327,7 @@ export default function BuildFlow({ seed }) {
       const hexOk = /^#[0-9a-f]{6}$/i.test(look.hex ?? look.color);
       const contrast = contrastWhite(look.color);
       card = <div className="ch-card">
-        {head('Look & feel', 'Question 5 of 6 · brand colors and style')}
+        {head('Look & feel', 'Brand colors and style')}
         <div className="bd-moods">{moods.map(([k, label, items]) => <button key={k} className={mood[0] === k ? 'on' : ''} onClick={() => setLook(l => ({ ...l, mood: k }))}>
           <span>{items.slice(0, 4).map(([c]) => <i key={c} style={{ background: c }}/>)}</span>{label}</button>)}</div>
         <div className="bd-colors big">{mood[2].map(([c, n]) => <button key={c + n} title={n + ' · ' + c} aria-label={n} aria-pressed={look.color === c} style={{ background: c }} className={look.color.toLowerCase() === c.toLowerCase() ? 'on' : ''} onClick={() => setLook(l => ({ ...l, color: c, hex: c, name: n }))}>{look.color.toLowerCase() === c.toLowerCase() && <Icon name="check" size={14}/>}<small>{n}</small></button>)}</div>
@@ -376,19 +339,23 @@ export default function BuildFlow({ seed }) {
         <div className="bd-scale" aria-label="Your colour scale">{shades(look.color).map((c, i) => <i key={i} style={{ background: c }}/>)}</div>
         <p className="ch-sub">Style</p>
         <div className="bd-styles">{STYLES.map(([k, n]) => <button key={k} className={'st-' + k + (look.style === k ? ' on' : '')} onClick={() => setLook(l => ({ ...l, style: k }))}><b>Aa</b><span>{n}</span></button>)}</div>
-        <button className="ch-primary" disabled={!hexOk} onClick={() => go('discover', { color: look.color, colorName: look.name || (COLORS.find(([x]) => x.toLowerCase() === look.color.toLowerCase()) || [, 'Colour ' + look.color.toUpperCase()])[1], style: look.style }, 'style')}>Apply this look <Icon name="arrowRight" size={14}/></button></div>;
+        <button className="ch-primary" disabled={!hexOk} onClick={() => go('first', { color: look.color, colorName: look.name || (COLORS.find(([x]) => x.toLowerCase() === look.color.toLowerCase()) || [, 'Colour ' + look.color.toUpperCase()])[1], style: look.style }, 'style')}>Apply this look <Icon name="arrowRight" size={14}/></button></div>;
     }
     if (s.step === 'discover') card = <div className="ch-card">
-      {head('Launch', 'Question 6 of 6 · select all that apply')}
-      <div className="ch-multi">{DISCOVERY.map(([ic, l]) => <button key={l} aria-pressed={multi.includes(l)} className={multi.includes(l) ? 'on' : ''} onClick={() => toggle(l)}><i>{multi.includes(l) ? <Icon name="check" size={11}/> : <Icon name={ic} size={11}/>}</i>{l}</button>)}</div>
+      {head('How did you find us?', 'Select all that apply')}
+      <div className="ch-multi">{DISCOVERY.filter(([, label]) => !['Google Maps', 'Website'].includes(label) && !label.startsWith('We')).map(([ic, l]) => <button key={l} aria-pressed={multi.includes(l)} className={multi.includes(l) ? 'on' : ''} onClick={() => toggle(l)}><i>{multi.includes(l) ? <Icon name="check" size={11}/> : <Icon name={ic} size={11}/>}</i>{l}</button>)}</div>
       <div className="ch-input"><input value={other} onChange={e => setOther(e.target.value)} placeholder="Something else? Tell me" maxLength={60}/></div>
-      <button className="ch-primary" disabled={!multi.length && !other.trim()} onClick={() => go('logo', { discover: [...multi, ...(other.trim() ? [other.trim()] : [])] }, 'discover')}>Continue <Icon name="arrowRight" size={14}/></button></div>;
-    if (s.step === 'logo') card = <div className="ch-card">{head('Almost there')}
-      <div className="ch-options row">
-        <button onClick={() => go('preparing', { logo: 'yes' }, 'logo')}><Icon name="checkCircle" size={15}/>Yes, I have one</button>
-        <button onClick={() => go('preparing', { logo: 'no' }, 'logo')}><Icon name="brush" size={15}/>Not yet</button>
-      </div></div>;
-    if (s.step === 'phone') card = <form className="ch-card" onSubmit={sendCode}>
+      <button className="ch-primary" disabled={!multi.length && !other.trim()} onClick={() => go('contact', { discover: [...multi, ...(other.trim() ? [other.trim()] : [])] }, 'discover')}>Continue <Icon name="arrowRight" size={14}/></button></div>;
+    if (s.step === 'contact' || s.step === 'phone') card = <form className="ch-card" onSubmit={e => {
+ e.preventDefault();
+ const consent=new FormData(e.currentTarget).get('metaConsent')==='yes';
+ const digits=input.replace(/[^0-9]/g,'');
+ const phone=input.trim().startsWith('+')||digits.length===11?'+'+digits:'+1'+digits;
+ if(!/^\+1\d{10}$/.test(phone))return setError('Enter a valid US mobile number.');
+ if(!consent)return setError('Please agree to share your details with Meta to continue.');
+ go('email',{phone},'phone');
+ setS(st=>({...st,metaConsent:consent}));
+ }}>
       {head('Mobile number')}
       <div className="ch-input big ch-tel"><span className="ch-tel-prefix">US +1</span><input autoFocus type="tel" inputMode="tel" value={input} onChange={e => { setInput(e.target.value); setError(''); }} aria-label="US mobile number" placeholder="Mobile number" autoComplete="tel-national" maxLength={20}/></div>
       <MetaConsent required disabled={busy}/>
@@ -399,15 +366,15 @@ export default function BuildFlow({ seed }) {
       <label className="ch-code">{Array.from({ length: 6 }, (_, i) => <span key={i} className={i === code.length ? 'cur' : ''}>{code[i] || ''}</span>)}
         <input autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={e => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); setCode(v); setError(''); }} aria-label="6-digit code"/></label>
       <button className="ch-primary" disabled={code.length !== 6 || busy}>{busy ? 'Checking…' : 'Verify & build my app'} <Icon name="arrowRight" size={14}/></button>
-      <div className="ch-row"><button type="button" className="ch-skip" disabled={cooldown > 0 || busy} onClick={resend}>{cooldown > 0 ? 'Resend code in ' + cooldown + 's' : 'Resend code'}</button><button type="button" className="ch-skip" onClick={() => { setS(st => ({ ...st, step: 'phone' })); setInput(''); setCode(''); }}>Change number</button></div></form>;
-    if (existingApp && ['phone', 'verify'].includes(s.step)) card = <div className="ch-card">
+      <div className="ch-row"><button type="button" className="ch-skip" disabled={cooldown > 0 || busy} onClick={resend}>{cooldown > 0 ? 'Resend code in ' + cooldown + 's' : 'Resend code'}</button><button type="button" className="ch-skip" onClick={() => { setS(st => ({ ...st, step: 'contact' })); setInput(''); setCode(''); }}>Change number</button></div></form>;
+    if (existingApp && ['contact', 'email', 'verify'].includes(s.step)) card = <div className="ch-card">
       {head('You already built an app')}
       <p role="status">{existingApp.appCode ? 'Your original app is ready to open.'
         : existingApp.recoverySent ? 'We sent the link to the email used for your original app.'
         : 'Open the app from your original browser or contact support for help.'}</p>
       {existingApp.appCode && <Link className="ch-primary" href={'/app/' + existingApp.appCode}>Open my existing app <Icon name="arrowRight" size={14}/></Link>}
       {!existingApp.appCode && !existingApp.recoverySent && <a className="ch-ghost" href={'mailto:' + brand.email}>Contact support</a>}
-      <button type="button" className="ch-skip" onClick={() => { setExistingApp(null); setS(st => ({ ...st, step: 'phone' })); setInput(''); setCode(''); }}>Use a different number</button>
+      <button type="button" className="ch-skip" onClick={() => { setExistingApp(null); setS(st => ({ ...st, step: 'contact' })); setInput(''); setCode(''); }}>Use a different number</button>
     </div>;
     if (s.step === 'done' && s.code) card = <div className="ch-card ch-done">
       <span className="ch-done-ico"><Icon name="checkCircle" size={22}/></span>
@@ -418,7 +385,7 @@ export default function BuildFlow({ seed }) {
   }
 
   const appReady = s.step === 'done' && Boolean(s.code);
-  const preparing = s.step === 'preparing';
+  const preparing = busy && s.step === 'email';
   const assembling = s.step === 'building';
   const appCfg = appReady ? decodeApp(s.code) : null;
   // The app as it stands from the answers so far: shown blurred behind the progress card, then revealed.
@@ -431,24 +398,25 @@ export default function BuildFlow({ seed }) {
     intent: 'Choose your app goal',
     first: 'Add your display name',
     business: 'Name your business',
-    email: 'Save your project',
+    email: 'Add your email to finish',
     detail: ind === 'restaurant' ? 'Choose what goes on your menu' : 'Add your business details',
     features: 'Choose your app screens',
     style: 'Choose your colors and style',
     discover: 'Add your launch details',
     logo: 'Confirm your branding',
     preparing: 'Applying your answers and branding',
-    phone: 'Enter your mobile number to open the app',
+    contact: 'Add your mobile number',
+    phone: 'Add your mobile number',
     verify: 'Verify your mobile number to open the app',
     building: 'Opening your app',
   };
-  const progress = ({ preparing: 84, phone: 90, verify: 90, building: 98 })[s.step]
-    ?? Math.round(idx(s.step) / idx('preparing') * 78);
+  const progress = ({ phone: 92, verify: 95, building: 98, done: 100 })[s.step]
+    ?? Math.round(idx(s.step) / idx('phone') * 90);
   const status = setupStatus[s.step];
   const studio = <section className="bd-studio" aria-label={appCfg ? 'App preview' : 'Build status'}>
     <div className="bd-studio-top">
       <div className="bd-studio-title"><b>{name}</b><small>{t.label}</small></div>
-      <div className="bd-studio-actions"><span className={'bd-status' + (!appCfg ? ' busy' : '')}>{appCfg ? 'Ready' : preparing ? 'Preparing' : assembling ? 'Opening' : after(s, 'preparing') ? 'Waiting for phone' : 'In setup'}</span>
+      <div className="bd-studio-actions"><span className={'bd-status' + (!appCfg ? ' busy' : '')}>{appCfg ? 'Ready' : preparing ? 'Preparing' : assembling ? 'Opening' : s.step === 'verify' ? 'Verify phone' : 'In setup'}</span>
         {appCfg && <Link className="bd-mini-btn" href={'/app/' + s.code} target="_blank">Open app</Link>}
         <button className="bd-mini-btn mobile-only" onClick={() => setSheet(false)} aria-label="Close build status"><Icon name="x" size={14}/></button>
       </div>

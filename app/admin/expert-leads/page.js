@@ -1,3 +1,5 @@
+import DeleteRecord from '../delete-record';
+import { isSuperAdmin, user } from '../../../lib/hawks';
 import EmailLink from '../../email-link';
 import ExpertLeadStatus from './status';
 import { expertLeads } from '../../../lib/leads';
@@ -35,6 +37,7 @@ const tel = value => value.replace(/[^0-9+]/g, '');
 
 export default async function ExpertLeadsPage({ searchParams }) {
   const raw = await searchParams;
+  const canDelete = isSuperAdmin(await user());
   const q = typeof raw.q === 'string' ? raw.q.trim().slice(0, 100) : '';
   const status = ['new', 'contacted'].includes(raw.status) ? raw.status : '';
   const rows = await expertLeads({ q, status });
@@ -59,7 +62,7 @@ export default async function ExpertLeadsPage({ searchParams }) {
             <td>{label(row.contact_pref)}{row.phone && <small>{row.phone}</small>}</td>
             <td>{new Date(row.created_at).toISOString().slice(0, 16).replace('T', ' ')}</td>
             <td><ExpertLeadStatus id={row.id} status={row.status}/></td>
-            <td className="ad-acts"><EmailLink className="ad-btn sm" email={row.email}>Email</EmailLink>{row.phone && <a className="ad-btn sm" href={'tel:' + tel(row.phone)}>Call</a>}</td>
+            <td className="ad-acts"><EmailLink className="ad-btn sm" email={row.email}>Email</EmailLink>{row.phone && <a className="ad-btn sm" href={'tel:' + tel(row.phone)}>Call</a>}{canDelete && <DeleteRecord id={row.id} type="expert"/>}</td>
           </tr>)}
           {!rows.length && <tr><td colSpan={7} className="ad-empty">No expert requests found.</td></tr>}
           </tbody>

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Icon from '../../home/icons';
 import { ga4Dashboard } from '../../../lib/ga4';
+import { ga4Issue } from '../../../lib/ga4-errors';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,8 +42,9 @@ export default async function Analytics({ searchParams }) {
   try {
     report = await ga4Dashboard(days);
   } catch (err) {
-    console.error('GA4 dashboard report failed', err.code || err.name);
-    error = true;
+    const issue = ga4Issue(err);
+    console.error('GA4 dashboard report failed', { code: issue.code, status: issue.status, stage: issue.stage, report: issue.report });
+    error = ga4Issue(err);
   }
   if (!report?.configured && !error) return <>
     <header className="ad-head"><div><p className="ad-kicker">Analytics</p><h1>Google Analytics</h1></div></header>
@@ -51,7 +53,11 @@ export default async function Analytics({ searchParams }) {
 
   if (error) return <>
     <header className="ad-head"><div><p className="ad-kicker">Analytics</p><h1>Google Analytics</h1></div></header>
-    <section className="ad-card"><h2>Could not load GA4 reports</h2><p className="ad-sub">Check that the Data API is enabled, the Google account authorized for the refresh token has Viewer access to this GA4 property, and the Vercel credentials are correct.</p></section>
+    <section className="ad-card" role="alert"><h2>{error.title}</h2><p className="ad-sub">{error.message}</p>
+      {error.steps.length > 0 && <ol>{error.steps.map(step => <li key={step} style={{ marginBottom: 12, lineHeight: 1.7 }}>{step}</li>)}</ol>}
+      <p className="ad-ga-note">Error: <code>{error.code}</code> · {error.stage === 'oauth' ? 'Google sign-in / token refresh' : error.report || 'Google Analytics request'}</p>
+      <a className="ad-link" href={'/admin/analytics?days=' + days}>Retry reports</a>
+    </section>
   </>;
 
   const rangeLabel = days === 'today' ? 'today' : `past ${days} days`;

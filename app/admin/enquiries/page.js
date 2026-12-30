@@ -1,3 +1,5 @@
+import DeleteRecord from '../delete-record';
+import { isSuperAdmin, user } from '../../../lib/hawks';
 import EmailLink from '../../email-link';
 import Link from 'next/link';
 import { contacts } from '../../../lib/leads';
@@ -7,6 +9,7 @@ import { MeetingAppLink, MeetingDetails } from '../meeting-details';
 
 export default async function Enquiries({ searchParams }) {
   const raw = await searchParams;
+  const canDelete = isSuperAdmin(await user());
   const q = typeof raw.q === 'string' ? raw.q.trim().slice(0, 100) : '';
   const status = ['new', 'contacted'].includes(raw.status) ? raw.status : '';
   const type = raw.type === 'meeting' ? 'meeting' : '';
@@ -29,7 +32,7 @@ export default async function Enquiries({ searchParams }) {
         <td>{new Date(r.created_at).toISOString().slice(0, 16).replace('T', ' ')}</td>
         <td>{r.meeting_date ? <MeetingDetails request={r}/> : '—'}</td>
         <td><StatusToggle id={r.id} status={r.status || 'new'}/></td>
-        <td className="ad-acts"><MeetingAppLink code={r.app_code}/>{r.phone && <a className="ad-btn sm" href={'tel:' + tel(r.phone)}><Icon name="phone" size={14}/>Call</a>}{r.phone && <a className="ad-btn sm green" href={'https://wa.me/' + tel(r.phone).replace('+', '')} target="_blank" rel="noreferrer">WhatsApp</a>}<EmailLink className="ad-btn sm" email={r.email}><Icon name="chat" size={14}/>Email</EmailLink></td>
+        <td className="ad-acts"><MeetingAppLink code={r.app_code}/>{r.phone && <a className="ad-btn sm" href={'tel:' + tel(r.phone)}><Icon name="phone" size={14}/>Call</a>}{r.phone && <a className="ad-btn sm green" href={'https://wa.me/' + tel(r.phone).replace('+', '')} target="_blank" rel="noreferrer">WhatsApp</a>}<EmailLink className="ad-btn sm" email={r.email}><Icon name="chat" size={14}/>Email</EmailLink>{canDelete && <DeleteRecord id={r.id} type="enquiry"/>}</td>
       </tr>)}
       {!rows.length && <tr><td colSpan={7} className="ad-empty">No matching enquiries.</td></tr>}
     </tbody></table></div></section>

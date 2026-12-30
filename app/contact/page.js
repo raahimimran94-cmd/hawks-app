@@ -130,7 +130,7 @@ export default async function TalkToExpert({ searchParams }) {
     <footer className="expert-footer">
       <div className="expert-wrap expert-footer-inner">
         <span>© {new Date().getFullYear()} {brand.legal}</span>
-        <nav aria-label="Social links">{brand.socials.map(([label, , href]) => <a key={label} href={href} target="_blank" rel="noreferrer">{label}</a>)}</nav>
+        <nav aria-label="Footer links"><Link href="/privacy">Privacy Policy</Link>{brand.socials.map(([label, , href]) => <a key={label} href={href} target="_blank" rel="noreferrer">{label}</a>)}</nav>
       </div>
     </footer>
   </div>;

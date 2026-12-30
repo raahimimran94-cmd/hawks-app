@@ -3,7 +3,7 @@ import { FEATURES, INDUSTRIES } from '../../../lib/templates';
 
 const s = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
 // 'visit' = opened /build, 'ping' = still on the page (only refreshes updated_at).
-const STEPS = ['visit', 'industry', 'intent', 'first', 'business', 'email', 'detail', 'features', 'style', 'discover', 'logo', 'built'];
+const STEPS = ['visit', 'industry', 'intent', 'detail', 'business', 'features', 'style', 'first', 'discover', 'phone', 'email', 'logo', 'built'];
 
 export const POST = endpoint(async request => {
   const body = await json(request);
@@ -28,7 +28,10 @@ export const POST = endpoint(async request => {
   const d = body?.data || {};
   const email = s(d.email, 254).toLowerCase();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'Enter a valid email address.');
+  const phone = s(d.phone, 20);
+  if (phone && !/^\+1\d{10}$/.test(phone)) throw new HttpError(400, 'Enter a valid US mobile number.');
   const row = {
+    ...(phone ? { phone } : {}),
     first_name: s(d.first, 60), email, business_name: s(d.business, 80),
     industry: Object.hasOwn(INDUSTRIES, d.industry) ? INDUSTRIES[d.industry].label : '', idea: s(d.idea, 300), intent: s(d.intent, 20),
     features: Array.isArray(d.features) ? d.features.filter(k => Object.hasOwn(FEATURES, k)).slice(0, 10) : [],

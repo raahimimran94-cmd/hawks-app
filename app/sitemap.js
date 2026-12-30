@@ -5,7 +5,10 @@ import { getAllPosts, getCategories } from '../lib/wordpress';
 const publicPaths = [
   '/',
   '/build',
+  '/roofing',
+  '/roofing/build',
   '/contact',
+  '/privacy',
   '/blog',
   ...Object.keys(examples).map(type => '/examples/' + type),
 ];

@@ -6,9 +6,11 @@ import { ARCHETYPES, FEATURES, INDUSTRIES, featureLabel, gymProfile, sportsProfi
 import { Icon, Img, Qr, Stars, heroImg, itemPic, money, onColor, priceLabel, shortDate } from './kit';
 import { SCREENS, Cart, Cta } from './screens';
 import { HOMES, Splash } from './homes';
+import RoofingApp from '../roofing/roofing-app';
+import { roofingProfile } from '../../lib/roofing';
 import { restaurantMenu } from '../../lib/restaurant-menu';
 
-export default function GeneratedApp({ cfg, compact = false, goto, splash = !compact, engineer }) {
+function StandardGeneratedApp({ cfg, compact = false, goto, splash = !compact, engineer }) {
   const template = INDUSTRIES[cfg.i] || INDUSTRIES.other;
   const menu = useMemo(() => restaurantMenu(cfg), [cfg]);
   const sports = useMemo(() => sportsProfile(cfg), [cfg]);
@@ -170,4 +172,9 @@ function TicketSheet({ sheet, ctx, X }) {
   const { item, date } = sheet;
   if (paid) return <div className="g-sheet">{X}<div className="g-sheet-body g-center"><h3>Your e-ticket 🎉</h3><div className="g-ticket"><b>{item.n}</b><small>{shortDate(date)} · {qty} {qty === 1 ? 'ticket' : 'tickets'}</small><Qr seed={3}/><small>Show this at the door</small></div></div></div>;
   return <div className="g-sheet">{X}<div className="g-sheet-body"><h3>{item.n}</h3><small className="g-muted">{shortDate(date)} · {item.d}</small><div className="g-stepper"><button onClick={() => setQty(Math.max(1, qty - 1))}>−</button><b>{qty} tickets</b><button onClick={() => setQty(qty + 1)}>+</button></div><Cta onClick={() => setPaid(true)}>{item.p ? 'Pay ' + money(item.p * qty) : 'Get free tickets'}</Cta></div></div>;
+}
+
+export default function GeneratedApp(props) {
+  const profile = roofingProfile(props.cfg);
+  return profile ? <RoofingApp {...props} profile={profile}/> : <StandardGeneratedApp {...props}/>;
 }
