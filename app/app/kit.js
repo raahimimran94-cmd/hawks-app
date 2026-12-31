@@ -57,7 +57,9 @@ export function teamFor(cfg, key) {
   const set = key === 'doctors' ? ROLES.doctors : key === 'vendors' ? ROLES.vendors
     : cfg.i === 'vet' ? ROLES.vets : arch === 'beauty' ? ROLES.stylists : arch === 'fitness' ? ROLES.coaches : cfg.i === 'law' ? ROLES.lawyers
     : arch === 'property' ? ROLES.agents : arch === 'finance' ? ROLES.advisors : arch === 'health' ? ROLES.doctors : ROLES.default;
-  return set.map(([name, role], i) => ({ name, role, img: '/media/' + AV[(i + (cfg.i.length % 3)) % AV.length] + '.jpg', rating: (4.7 + (i % 3) / 10).toFixed(1), years: 4 + i * 3, rate: 40 + i * 15, vendor: key === 'vendors' }));
+  const profile = fitnessProfile(cfg);
+  const roles = profile?.practiceMode === 'mindbody' ? ['Lead instructor', 'Movement instructor', 'Practice instructor', 'Mobility instructor'] : profile?.practiceMode === 'nutrition' ? ['Nutrition coach', 'Habit coach', 'Planning coach', 'Wellbeing coach'] : arch === 'fitness' ? ['Head coach', 'Skills coach', 'Session coach', 'Movement coach'] : null;
+  return set.map(([name, role], i) => ({ name, role: roles?.[i] || role, img: '/media/' + AV[(i + (cfg.i.length % 3)) % AV.length] + '.jpg', rating: (4.7 + (i % 3) / 10).toFixed(1), years: 4 + i * 3, rate: 40 + i * 15, vendor: key === 'vendors' }));
 }
 export { NAMES };
 

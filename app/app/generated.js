@@ -1,7 +1,7 @@
 'use client';
 // The generated app. One design family per business type (see lib/templates.js ARCHETYPES),
 // one interactive screen per feature kind (screens.js), one home layout per family (homes.js).
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ARCHETYPES, FEATURES, INDUSTRIES, featureLabel, gymProfile, sportsProfile } from '../../lib/templates';
 import { Icon, Img, Qr, Stars, heroImg, itemPic, money, onColor, priceLabel, shortDate } from './kit';
 import { SCREENS, Cart, Cta } from './screens';
@@ -23,11 +23,14 @@ function StandardGeneratedApp({ cfg, compact = false, goto, splash = !compact, e
       : template;
   const arch = t.arch;
   const A = ARCHETYPES[arch];
+  const [direction, setDirection] = useState('forward');
   const [view, setView] = useState('home');
   const [params, setParams] = useState(null);
   const [booting, setBooting] = useState(splash);
   const [lines, setLines] = useState({});
   const [toast, setToast] = useState('');
+  const toastTimer = useRef(null);
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
   const [sheet, setSheet] = useState(null);
   const [done, setDone] = useState(null);
   const [bookings, setBookings] = useState([]);
@@ -42,8 +45,8 @@ function StandardGeneratedApp({ cfg, compact = false, goto, splash = !compact, e
   useEffect(() => { if (goto?.view) go(goto.view); }, [goto]);
   useEffect(() => { if (view !== 'home' && !['cart', 'profile'].includes(view) && !cfg.f.includes(view)) go('home'); }, [cfg.f]);
 
-  function flash(msg) { setToast(msg); clearTimeout(flash.t); flash.t = setTimeout(() => setToast(''), 2200); }
-  function go(v, p = null) { setView(v); setParams(p); setDone(null); setSheet(null); }
+  function flash(msg) { setToast(msg); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(''), 2200); }
+  function go(v, p = null) { setDirection(v === 'home' ? 'back' : 'forward'); setView(v); setParams(p); setDone(null); setSheet(null); }
   const count = Object.values(lines).reduce((a, b) => a + b, 0);
   const total = Object.entries(lines).reduce((s, [n, q]) => s + (t.items.find(x => x.n === n)?.p || 0) * q, 0);
   const cart = {
@@ -82,12 +85,12 @@ function StandardGeneratedApp({ cfg, compact = false, goto, splash = !compact, e
       {sells ? <button className="g-round" onClick={() => go('cart')} aria-label="Basket"><Icon name="bag" size={15}/>{count > 0 && <em>{count}</em>}</button> : <button className="g-round" onClick={() => go('profile')} aria-label="Account"><Icon name="user" size={15}/></button>}
     </div>}
     {engineer && <div className="g-engineer-slot">{engineer}</div>}
-    <div className="g-body" key={view + (done ? 'd' : '')}>{view === 'home' && !done && cfg.detail?.length > 0 && !menu && <div className="g-home-brand"><b>{cfg.n}</b><small>{cfg.detail.join(' · ')}</small></div>}{body}</div>
+    <div className={'g-body g-motion-' + direction} key={view + (done ? 'd' : '')}>{view === 'home' && !done && cfg.detail?.length > 0 && !menu && <div className="g-home-brand"><b>{cfg.n}</b><small>{cfg.detail.join(' · ')}</small></div>}{body}</div>
     {sells && count > 0 && view !== 'cart' && !done && <button className="g-cartbar" onClick={() => go('cart')}><span><Icon name="bag" size={15}/><b>{count}</b></span>View basket<b>{money(total)}</b></button>}
-    <nav className="g-tabs">{tabs.map(k => { const onT = view === k; return <button key={k} className={onT ? 'on' : ''} onClick={() => go(k)}><Icon name={k === 'home' ? 'home' : FEATURES[k].icon} size={19}/><small>{k === 'home' ? 'Home' : FEATURES[k].tab}</small></button>; })}<button className={view === 'profile' ? 'on' : ''} onClick={() => go('profile')}><Icon name="user" size={19}/><small>Me</small></button></nav>
+    <nav className="g-tabs" aria-label="App navigation">{tabs.map(k => { const onT = view === k; return <button key={k} className={onT ? 'on' : ''} aria-current={onT ? 'page' : undefined} onClick={() => go(k)}><Icon name={k === 'home' ? 'home' : FEATURES[k].icon} size={19}/><small>{k === 'home' ? 'Home' : (t.navLabels?.[k] || FEATURES[k].tab)}</small></button>; })}<button className={view === 'profile' ? 'on' : ''} aria-current={view === 'profile' ? 'page' : undefined} onClick={() => go('profile')}><Icon name="user" size={19}/><small>Me</small></button></nav>
     {sheet && <div className="g-scrim" onClick={() => setSheet(null)}/>}
     {sheet && <SheetView sheet={sheet} ctx={ctx} setSheet={setSheet}/>}
-    {toast && <div className="g-toast">{toast}</div>}
+    {toast && <div className="g-toast" role="status" aria-live="polite">{toast}</div>}
   </div>;
 }
 

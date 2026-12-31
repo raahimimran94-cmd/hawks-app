@@ -341,8 +341,8 @@ function Workouts({ ctx, fk }) {
   if (active) { const ex = active[2].split(','); return <>
     <Title sub={active[1]}>{active[0]}</Title>
     <div className="g-card g-timer"><Ring value={done.length / ex.length * 100} size={130} stroke={12} color="var(--ac)"><b>{String(Math.floor(secs / 60)).padStart(2, '0')}:{String(secs % 60).padStart(2, '0')}</b><small>{done.length}/{ex.length} done</small></Ring></div>
-    <div className="g-list">{ex.map((e, i) => { const on = done.includes(e); return <button key={e} className={'g-row g-card g-check' + (on ? ' on' : '')} onClick={() => setDone(on ? done.filter(x => x !== e) : [...done, e])}><i>{on && <Icon name="check" size={12} stroke={3}/>}</i><div><b>{e}</b><small>{3 + (i % 2)} sets × {[12, 10, 8][i % 3]} reps</small></div></button>; })}</div>
-    <Cta onClick={() => { setActive(null); ctx.done({ title: 'Workout complete! 🔥', text: 'Great session. Your streak keeps growing.', rows: [['Workout', active[0]], ['Time', Math.max(1, Math.round(secs / 60)) + ' min'], ['Exercises', done.length + '/' + ex.length]] }); }}>Finish workout</Cta>
+    <div className="g-list">{ex.map((e, i) => { const on = done.includes(e); return <button key={e} className={'g-row g-card g-check' + (on ? ' on' : '')} onClick={() => setDone(on ? done.filter(x => x !== e) : [...done, e])}><i>{on && <Icon name="check" size={12} stroke={3}/>}</i><div><b>{e}</b><small>{ctx.cfg.i === 'sports' || (ctx.t.practiceMode && ctx.t.practiceMode !== 'strength') ? 'Follow the guided step at your own pace' : <>{3 + (i % 2)} sets × {[12, 10, 8][i % 3]} reps</>}</small></div></button>; })}</div>
+    <Cta onClick={() => { setActive(null); ctx.done({ title: sessionLabel[0].toUpperCase() + sessionLabel.slice(1) + ' complete!', text: 'Great session. Your streak keeps growing.', rows: [['Session', active[0]], ['Time', Math.max(1, Math.round(secs / 60)) + ' min'], ['Steps', done.length + '/' + ex.length]] }); }}>Finish {sessionLabel}</Cta>
   </>; }
   return <>
     <Title sub="Pick up where you left off">{ctx.L(fk)}</Title>
@@ -370,8 +370,8 @@ function Progress({ ctx, fk }) {
   </>;
   return <>
     <Title sub="This month">{ctx.L(fk)}</Title>
-    <div className="g-card g-gauge"><Ring value={75} size={170} stroke={16} color="var(--ac)"><b className="g-big">75%</b><small>Recovery score</small></Ring></div>
-    <div className="g-card"><div className="g-row-sb"><p className="g-label">Strength progress</p><small>All exercises</small></div><Line points={[30, 30, 45, 45, 60, 90, 90, 100]} color="var(--ac)"/></div>
+    <div className="g-card g-gauge"><Ring value={75} size={170} stroke={16} color="var(--ac)"><b className="g-big">75%</b><small>{ctx.t.practiceMode === 'nutrition' ? 'Habit consistency' : ctx.t.practiceMode === 'mindbody' ? 'Practice consistency' : 'Session consistency'}</small></Ring></div>
+    <div className="g-card"><div className="g-row-sb"><p className="g-label">{ctx.t.practiceMode === 'mindbody' ? 'Practice consistency' : ctx.t.practiceMode === 'nutrition' ? 'Habit consistency' : 'Training consistency'}</p><small>Recent sessions</small></div><Line points={[30, 30, 45, 45, 60, 90, 90, 100]} color="var(--ac)"/></div>
     <div className="g-row-2"><div className="g-card g-stat"><small>Workout streak</small><b>24 days 🔥</b></div><div className="g-card g-stat"><small>Sessions</small><b>18</b></div></div>
   </>;
 }

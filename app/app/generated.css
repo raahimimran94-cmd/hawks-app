@@ -624,3 +624,37 @@
 .g-home-brand small{font-size:11px}
 .g-dish:has(>.g-imgfb){background:color-mix(in srgb,var(--ac) 65%,#111827)}
 .g-dish>.g-imgfb{background:radial-gradient(ellipse at 75% 10%,color-mix(in srgb,var(--ac) 65%,#fff),transparent 65%)}
+
+/* Shared app finish: depth, deliberate motion and tactile controls. */
+.g{isolation:isolate;--motion-ease:cubic-bezier(.22,.8,.25,1)}
+.g-body,.rf-body{min-height:0;overscroll-behavior-y:contain;scroll-behavior:smooth;scroll-padding-block:16px;overflow-wrap:anywhere}
+.g-body{animation:gScreenForward .34s var(--motion-ease) both}
+.g-body.g-motion-back{animation-name:gScreenBack}
+.g-body>:not(.g-scrim):not(.g-sheet){animation:gContentReveal .42s var(--motion-ease) both}
+.g-body>:nth-child(2){animation-delay:35ms}.g-body>:nth-child(3){animation-delay:65ms}.g-body>:nth-child(4){animation-delay:90ms}.g-body>:nth-child(5){animation-delay:110ms}
+.g-card{border:1px solid color-mix(in srgb,var(--ink) 5%,transparent);box-shadow:0 3px 12px color-mix(in srgb,var(--ink) 4%,transparent)}
+.g :where(button,a){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.g :where(button){transition:transform .18s var(--motion-ease),background-color .2s,box-shadow .2s,opacity .2s}
+.g :where(button):active:not(:disabled){transform:scale(.97)}
+.g :where(button,a,input,select,textarea):focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.g :where(.g-tabs,.rf-nav){flex-shrink:0;position:relative;isolation:isolate;border-top:1px solid var(--line);box-shadow:0 -5px 24px #0f172a04}
+.g-tabs button,.rf-nav button{position:relative;min-height:48px;border-radius:12px;isolation:isolate}
+.g-tabs button::before{content:'';position:absolute;inset:5px 9px 18px;border-radius:12px;background:var(--soft);opacity:0;transform:scale(.7);transition:opacity .22s,transform .28s var(--motion-ease);z-index:-1}
+.g-tabs button.on::before{opacity:1;transform:scale(1)}
+.g-tabs button.on svg{animation:gNavSelect .3s var(--motion-ease)}
+.g-round{transition:transform .18s,box-shadow .2s}.g-round:active{box-shadow:0 0 0 4px var(--soft)}
+.g-toast{max-width:calc(100% - 32px);overflow-wrap:anywhere;box-shadow:0 8px 30px #0f172a24}
+.g-sheet{animation:gSheetReveal .32s var(--motion-ease) both;overscroll-behavior:contain}
+.g-scrim{animation:gScrimReveal .22s ease both}
+.g-done-ic{animation:gSuccessPop .5s var(--motion-ease) both}
+.rf-body{animation:gScreenForward .34s var(--motion-ease) both}
+.rf-card,.rf-services>button{transition:transform .2s var(--motion-ease),box-shadow .2s}
+@media(hover:hover){.g button.g-card:hover,.g .g-list>button:hover,.rf-services>button:hover{transform:translateY(-2px);box-shadow:0 8px 22px #0f172a0d}.g-cta:hover{filter:brightness(1.05)}}
+@keyframes gScreenForward{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
+@keyframes gScreenBack{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+@keyframes gContentReveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes gNavSelect{0%{transform:scale(.88)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes gSheetReveal{from{opacity:.5;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes gScrimReveal{from{opacity:0}to{opacity:1}}
+@keyframes gSuccessPop{0%{opacity:0;transform:scale(.7)}65%{transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.g *,.g *::before,.g *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

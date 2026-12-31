@@ -7,6 +7,8 @@ import QRCode from 'qrcode';
 import Icon from '../home/icons';
 import GeneratedApp from '../app/generated';
 import { EngineerPop } from '../app/shell';
+import BuildHelp from './help';
+import useBuildHelp from './use-build-help';
 import { brand } from '../home/content';
 import { contrastWhite, shades, paletteMoods } from './parts';
 import {
@@ -16,6 +18,7 @@ import {
 
 const KEY = 'hh-build-v4';
 const STEPS = ['industry', 'confirm', 'intent', 'detail', 'business', 'features', 'style', 'first', 'discover', 'contact', 'email', 'phone', 'verify', 'building', 'done'];
+const MOBILE_STAGES = ['Business', 'App', 'Style', 'About you', 'Launch'];
 const STAGES = [
  ['Your business', 'compass', ['industry', 'confirm', 'intent', 'detail', 'business']],
  ['Your app', 'layers', ['features']],
@@ -48,33 +51,64 @@ function prepareApp(answers) {
 function transcript(s) {
  const a=s.a, ind=resolveIndustry(a.industry), t=INDUSTRIES[ind], m=meta(ind);
  const at=k=>idx(s.step)>=idx(k);
- const out=[{kind:'bot',text:'Hi, I’m Hawk. Let’s build your app. What kind of business is it?'}];
+ const out=[{kind:'bot',text:"Hi, I'm Hawk, your app-building guide. Tell me about your business, and we'll turn your idea into an interactive app preview.\n**You don't need to write any code.** I'll help you choose the features, colors and style that fit your business.\nNeed a hand along the way? Use Talk to an Expert to call our team or schedule a conversation about your app."}];
  const bot=text=>out.push({kind:'bot',text});
  const me=text=>out.push({kind:'me',text});
+ bot("**Let's start with your business.** What do you do, and who is your app for?");
  if(after(s,'industry')) me(a.idea || t.label);
- if(a.inferred && at('confirm')) {bot('Design it as a **'+t.label+'**?');if(after(s,'confirm'))me('Yes');}
- if(at('intent'))bot('What would you like to achieve with your app?');
+ if(a.inferred && at('confirm')) {bot("From what you've shared, a **"+t.label+"** app looks like a good starting point. Does that sound like the right fit for your business?");if(after(s,'confirm'))me('Yes');}
+ if(at('intent'))bot("Let's give your app a clear direction. What would you like to achieve with it? Your answer will help me keep the preview focused on what matters to you.");
  if(after(s,'intent'))me((INTENTS.find(([k])=>k===a.intent)||INTENTS[1])[1].replace(/^\S+\s/,''));
- if(at('detail'))bot(m.ask.q);
+ if(at('detail')) {
+   const context = {
+     gym: "Let's make this feel like your gym, with your members' routines in mind.",
+     dental: "Let's make sure the preview reflects the patients your clinic looks after.",
+     restaurant: "Let's give your app a menu that feels right for your restaurant.",
+     coffee: "Let's make your coffee shop's app reflect what customers come in for.",
+     salon: "Let's make the app reflect the services clients come to your salon for.",
+   }[ind] || "A little more about your business will help me make the preview relevant to you.";
+   bot(context+' **'+m.ask.q+'** Choose all the options that fit, or add your own.');
+ }
  if(after(s,'detail'))me(list(a.detail||[]));
- if(at('business'))bot('What’s your business name?');
+ if(at('business'))bot("That gives me a better picture of your business. **What name should appear on your app?** Use your business or brand name so the preview feels like yours from the first screen.");
  if(after(s,'business'))me(a.business);
- if(at('features'))bot('What should customers be able to do? I’ve suggested features for your business.');
+ if(at('features')) {
+   const audience = { gym: 'members', sports: 'players and members', dental: 'patients', healthcare: 'patients', hospital: 'patients', school: 'parents and students', college: 'students', onlinelearning: 'learners', salon: 'clients', spa: 'guests', hotel: 'guests', nonprofit: 'supporters', law: 'clients' }[ind] || 'customers';
+   bot("Now let's shape what "+audience+" can do in "+a.business+". **Which features would be most useful to them?** I've selected a starting set for your business; keep what fits and change anything that doesn't.");
+ }
  if(after(s,'features'))me(list((a.features||[]).map(k=>featureLabelForConfig({i:ind,detail:a.detail},k))));
- if(at('style'))bot('Which colors and style do you like?');
+ if(at('style'))bot("Your feature choices are in place. **What colors and visual style feel right for your brand?** Choose a combination below, or use your own brand color to give the preview a familiar look.");
  if(after(s,'style'))me((a.colorName||colorName(a.color))+' ? '+(STYLES.find(([k])=>k===a.style)||STYLES[0])[1]);
- if(at('first'))bot('What should I call you?');
+ if(at('first'))bot("We've chosen the features and look for your preview. Before we finish the setup, **what should I call you?** Your first name is all I need here.");
  if(after(s,'first'))me(a.first);
- if(at('discover'))bot('How did you find us?');
+ if(at('discover'))bot((a.first ? 'Thanks, '+a.first+'. ' : '')+"One quick question about how you came across Hawk Horizon: **where did you hear about us?** Pick any that apply, or tell me in your own words.");
  if(after(s,'discover'))me(list(a.discover||[])||'Skipped');
- if(at('contact'))bot('What’s your mobile number?');
+ if(at('contact'))bot("We're getting close to opening your preview. **What's your US mobile number?** I'll save it with your app project"+(s.sms ? ' and use it for the verification step before your preview opens.' : '.'));
  if(after(s,'contact'))me(a.phone);
- if(at('email'))bot('Last question: what’s your email? We’ll save it with your app project.');
+ if(at('email'))bot("Your business details and design choices are ready. **What email address should I save with your app project?** This is the last detail before we prepare your preview.");
  if(after(s,'email'))me(a.email);
- if(s.sms && at('verify'))bot('Enter the 6-digit code sent to '+a.phone+'.');
+ if(s.sms && at('verify'))bot("We've sent a 6-digit code to "+a.phone+". **Could you enter it below?** This confirms the number belongs to you before we open your preview.");
  if(at('building'))bot(s.sms?'Verified. Preparing your app.':'Preparing your app.');
  if(at('done'))bot('**'+a.business+'** is ready to open and install.');
  return out;
+}
+
+function BuildIntro() {
+  const steps = [
+    ['compass', 'Your business', 'Tell me what you do and what you want to achieve.'],
+    ['layers', 'Your app', 'Choose the features your customers need.'],
+    ['palette', 'Look & feel', 'Make it yours with your colors and style.'],
+    ['user', 'About you', 'Add your details so we can save your project.'],
+    ['rocket', 'Launch', 'Open your preview, try it out and plan your next steps.'],
+  ];
+  return <section className="ch-welcome-guide" aria-label="How we will build your app">
+    <h2>A few answers. An app that feels like your business.</h2>
+    <ol>{steps.map(([icon, title, description], index) => <li key={title}>
+      <span className="ch-welcome-step" aria-hidden="true"><Icon name={icon} size={13}/></span>
+      <div><b>{index + 1}. {title}</b><span>{description}</span></div>
+    </li>)}</ol>
+    <p>Start with a preview. Our engineers can help with backend, payments and store publishing when you're ready.</p>
+  </section>;
 }
 
 function Rich({ text }) {
@@ -88,12 +122,22 @@ function Typed({ text, onDone }) {
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(text.length); done.current?.(); return; }
     let i = 0;
-    const step = Math.max(1, Math.round(text.length / 90));
-    const id = setInterval(() => {
-      i += step;
-      if (i >= text.length) { setN(text.length); clearInterval(id); setTimeout(() => done.current?.(), 140); } else setN(i);
-    }, 14);
-    return () => clearInterval(id);
+    let timer;
+    setN(0);
+    function typeNext() {
+      // Keep a steady pace even for a long introduction.
+      i += text.slice(i, i + 2) === '**' ? 2 : 1;
+      setN(Math.min(i, text.length));
+      if (i >= text.length) {
+        timer = setTimeout(() => done.current?.(), 550);
+        return;
+      }
+      const previous = text[i - 1];
+      const delay = previous === '\n' ? 420 : /[.!?]/.test(previous) && /\s/.test(text[i]) ? 240 : /[,;:]/.test(previous) ? 100 : 24;
+      timer = setTimeout(typeNext, delay);
+    }
+    timer = setTimeout(typeNext, 300);
+    return () => clearTimeout(timer);
   }, [text]);
   let t = text.slice(0, n);
   if ((t.match(/\*\*/g) || []).length % 2) t += '**';
@@ -116,6 +160,7 @@ export default function BuildFlow({ seed }) {
   const [error, setError] = useState('');
   const [existingApp, setExistingApp] = useState(null);
   const [sheet, setSheet] = useState(false);
+  const [help, setHelp] = useState(null);
   const [qr, setQr] = useState('');
   const saveQueue = useRef(Promise.resolve());
   const [started, setStarted] = useState(false);
@@ -173,6 +218,7 @@ export default function BuildFlow({ seed }) {
   useEffect(() => { stick.current = true; }, [s?.step]);
 
   const ready = started && s && shown >= messages.length;
+  const expertCue = useBuildHelp({ sessionId: s?.id, step: s?.step, ready, introReady: started && shown >= 1, help, setHelp, paused: sheet || busy, answersCount: messages.filter(message => message.kind === 'me').length });
 
 
   // The prepared app stays behind the loading screen until the server clears the phone step.
@@ -270,7 +316,10 @@ export default function BuildFlow({ seed }) {
   const matches = search.trim() ? Object.entries(INDUSTRIES).filter(([, v]) => !v.hidden && (v.label + ' ' + v.noun).toLowerCase().includes(search.trim().toLowerCase())).map(([k]) => k) : null;
   const chip = k => <button key={k} className="ch-chip" onClick={() => chooseIndustry(k)}><Icon name={meta(k).icon} size={15}/>{INDUSTRIES[k].label}</button>;
   const head = (tag, sub) => <div className="ch-card-head"><span>{tag}</span>{sub && <small>{sub}</small>}</div>;
-  const toggle = v => setMulti(x => x.includes(v) ? x.filter(y => y !== v) : [...x, v]);
+  const toggle = v => {
+    if (s.step === 'detail' && !multi.includes(v) && multi.length >= 12) { setError('Choose up to 12 options so your selections can all be saved.'); return; }
+    setError(''); setMulti(x => x.includes(v) ? x.filter(y => y !== v) : [...x, v]);
+  };
 
   let card = null;
   if (ready) {
@@ -312,10 +361,10 @@ export default function BuildFlow({ seed }) {
       <ul className="ch-checks">{['Your business details', 'Your app design'].map(x => <li key={x}><Icon name="check" size={12}/>{x}</li>)}</ul>
       <div className="ch-input big"><input autoFocus type="email" value={input} onChange={e => { setInput(e.target.value); setError(''); }} placeholder="you@business.com" autoComplete="email"/><button disabled={!input.trim() || busy} aria-label="Build my app"><Icon name="arrowRight" size={15}/></button></div></form>;
     if (s.step === 'detail') card = <div className="ch-card">
-      {head('Your business', 'Select all that apply')}
+      {head('Your business', 'Choose up to 12 options')}
       <div className="ch-multi">{m.ask.options.map(o => <button key={o} aria-pressed={multi.includes(o)} className={multi.includes(o) ? 'on' : ''} onClick={() => toggle(o)}><i>{multi.includes(o) && <Icon name="check" size={11}/>}</i>{o}</button>)}</div>
       <div className="ch-input"><input value={other} onChange={e => setOther(e.target.value)} placeholder="Something else? Type it here" maxLength={60}/></div>
-      <button className="ch-primary" disabled={!multi.length && !other.trim()} onClick={() => go('business', { detail: [...multi, ...(other.trim() ? [other.trim()] : [])] }, 'detail')}>Continue <Icon name="arrowRight" size={14}/></button></div>;
+      <button className="ch-primary" disabled={(!multi.length && !other.trim()) || (multi.length >= 12 && Boolean(other.trim()))} onClick={() => go('business', { detail: [...multi, ...(other.trim() ? [other.trim()] : [])] }, 'detail')}>Continue <Icon name="arrowRight" size={14}/></button></div>;
     if (s.step === 'features') card = <div className="ch-card">
       {head('Your app', 'Screens that work best for a ' + t.noun)}
       <div className="ch-feats">{t.f.map(k => { const on = picked.includes(k); return <button key={k} aria-pressed={on} className={on ? 'on' : ''} onClick={() => setPicked(on ? picked.filter(x => x !== k) : picked.length >= 6 ? picked : [...picked, k])}>
@@ -418,7 +467,7 @@ export default function BuildFlow({ seed }) {
       <div className="bd-studio-title"><b>{name}</b><small>{t.label}</small></div>
       <div className="bd-studio-actions"><span className={'bd-status' + (!appCfg ? ' busy' : '')}>{appCfg ? 'Ready' : preparing ? 'Preparing' : assembling ? 'Opening' : s.step === 'verify' ? 'Verify phone' : 'In setup'}</span>
         {appCfg && <Link className="bd-mini-btn" href={'/app/' + s.code} target="_blank">Open app</Link>}
-        <button className="bd-mini-btn mobile-only" onClick={() => setSheet(false)} aria-label="Close build status"><Icon name="x" size={14}/></button>
+        <button className="bd-mini-btn mobile-only" onClick={() => setSheet(false)} aria-label="Return to chat"><Icon name="x" size={14}/></button>
       </div>
     </div>
     <div className={'bd-studio-body' + (appCfg && qr ? '' : ' bd-centered')}>
@@ -452,19 +501,20 @@ export default function BuildFlow({ seed }) {
     </div>
   </section>;
 
-  return <div className={'ch' + (split ? ' split' : '')}>
+  return <div className={'ch' + (split ? ' split' : '') + (sheet ? ' preview-open' : '')}>
     <header className="ch-head">
       <Link href="/" className="ch-logo"><img src="/brand/logo-dark.png" alt="Hawk Horizon Apps"/></Link>
       <ol className="ch-stages" aria-label="Progress">{STAGES.map(([label, icon], i) => <li key={label} className={i < stageAt ? 'done' : i === stageAt ? 'on' : ''} aria-current={i === stageAt ? 'step' : undefined}>
-        <span><Icon name={i < stageAt ? 'check' : icon} size={12}/></span><b>{label}</b></li>)}</ol>
+        <span><Icon name={i < stageAt ? 'check' : icon} size={12}/></span><b><span className="ch-stage-long">{label}</span><span className="ch-stage-short">{MOBILE_STAGES[i]}</span></b></li>)}</ol>
       <p className="ch-stage-m">Step {stageAt + 1} of 5 · {STAGES[stageAt][0]}</p>
       <div className="ch-tools">
+        <button type="button" className={'ch-expert' + (expertCue ? ' ch-expert-cue' : '')} onClick={() => setHelp('expert')} data-cta="build_header_expert" aria-haspopup="dialog"><Icon name="chat" size={16}/><span>Talk to an Expert</span>{expertCue && <span className="ch-expert-pointer" aria-hidden="true"><Icon name="arrowRight" size={20}/></span>}</button>
         <button onClick={restart} aria-label="Start a new app" title="Start a new app"><Icon name="refresh" size={14}/></button>
-        <Link href="/" aria-label="Close" title="Close"><Icon name="x" size={14}/></Link>
+        <Link href="/" aria-label="Close" title="Close" onClick={event => { if (idx(s.step) >= idx('detail') && s.step !== 'done') { event.preventDefault(); setHelp('exit'); } }}><Icon name="x" size={14}/></Link>
       </div>
     </header>
     <div className="ch-body">
-      <main className="ch-chat">
+      <main className="ch-chat" id="build-chat" aria-label="Build conversation">
         <div className="ch-col" ref={col}><div className="ch-inner">
           <p className="ch-time">Today at {new Date(s.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</p>
           {messages.slice(0, Math.min(shown + (started ? 1 : 0), messages.length)).map((msg, i) => {
@@ -473,7 +523,7 @@ export default function BuildFlow({ seed }) {
             if (msg.kind === 'me') return <div key={i} className="ch-me">{msg.icon && <Icon name={msg.icon} size={13}/>}{msg.text}</div>;
             return <div key={i} className={'ch-bot' + (first ? ' first' : '')}>
               {first ? <img className="ch-ava" src="/brand/mark-dark.png" alt=""/> : <span className="ch-ava"/>}
-              <div className="ch-bot-text">{live ? <Typed text={msg.text} onDone={next}/> : <Rich text={msg.text}/>}</div>
+              <div className="ch-bot-text">{live ? <Typed text={msg.text} onDone={next}/> : <Rich text={msg.text}/>} {i === 0 && !live && <BuildIntro/>}</div>
             </div>;
           })}
           {(preparing || assembling) && <p className="bd-mobile-progress" role="status">{status} · {progress}%</p>}
@@ -481,8 +531,9 @@ export default function BuildFlow({ seed }) {
           {error && <p className="ch-error" role="alert">{error}</p>}
         </div></div>
       </main>
-      {split && <div className={'bd-side' + (sheet ? ' open' : '')}>{studio}</div>}
+      <div id="build-preview" className={'bd-side' + (sheet ? ' open' : '')}>{studio}</div>
     </div>
-    {split && !sheet && <button className="bd-preview-fab" onClick={() => setSheet(true)}><Icon name="mobile" size={15}/> {appCfg ? 'Preview app' : 'Build status'}</button>}
+    {help && <BuildHelp mode={help} onMode={setHelp} appCode={s.code} appName={a.business || 'Your app idea'} businessType={a.industry ? t.noun : 'business'}/> }
+    <nav className="ch-mobile-tabs" aria-label="Builder views"><button type="button" className={!sheet ? 'on' : ''} aria-pressed={!sheet} aria-controls="build-chat" onClick={() => setSheet(false)}><Icon name="chat" size={19}/><span>Chat</span></button><button type="button" className={sheet ? 'on' : ''} aria-pressed={sheet} aria-controls="build-preview" onClick={() => setSheet(true)}><Icon name="mobile" size={19}/><span>Preview</span>{appReady && <i aria-label="App ready"/>}</button></nav>
   </div>;
 }
