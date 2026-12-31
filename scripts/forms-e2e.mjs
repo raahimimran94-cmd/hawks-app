@@ -6,6 +6,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { randomUUID, createHash } from 'node:crypto';
 import { normalizeApp, decodeApp } from '../lib/templates.js';
+import { SHOWCASE_APPS, HERO_SHOWCASE, showcaseUrl } from '../lib/showcase.js';
 import { meetingDateWindow } from '../lib/meeting-time.js';
 
 // Local-only integration tests. Production credentials and external messaging are disabled.
@@ -109,6 +110,34 @@ try {
  await cdp.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
  await cdp.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
  await cdp.go('/');await cdp.wait('(()=>{const f=document.querySelector(".hx-cform");return f && Object.keys(f).some(k=>k.startsWith("__reactProps") && typeof f[k].onSubmit === "function")})()','hydrated contact form');
+
+ assert.equal(await cdp.eval('document.querySelectorAll(".hx-rail-card").length'),10);
+ assert.equal(await cdp.eval('document.querySelectorAll(".hx-hp-dots button").length'),6);
+ const firstTab=await cdp.eval('document.querySelector(".hx-hp .g-tabs button.on")?.textContent');
+ await pause(3700);
+ assert.equal(await cdp.eval('document.querySelector(".hx-hp .g-tabs button.on")?.textContent'),firstTab);
+ ok('new homepage demos respect reduced motion');
+ await cdp.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+ await cdp.go('/');await cdp.wait('Boolean(document.querySelector(".hx-hp .g"))','hero app visible');
+ await cdp.wait('Boolean(document.querySelector(".hx-hp .g-head"))','animated demo changes screen',7000);
+ await cdp.eval('document.querySelector(".hx-demo-pause").click()');
+ const pausedTab=await cdp.eval('document.querySelector(".hx-hp .g-tabs button.on")?.textContent');
+ await pause(3700);assert.equal(await cdp.eval('document.querySelector(".hx-hp .g-tabs button.on")?.textContent'),pausedTab);
+ ok('homepage automatic screen tour and Pause control');
+ for(let index=0;index<HERO_SHOWCASE.length;index++){
+  await cdp.eval('document.querySelectorAll(".hx-hp-dots button")['+index+'].click()');
+  await cdp.wait('document.querySelector(".hx-hp-log header small")?.textContent === '+JSON.stringify(HERO_SHOWCASE[index].name),'hero brand switch');
+ }
+ for(const demo of SHOWCASE_APPS){const response=await fetch(base+showcaseUrl(demo));const html=await response.text();assert.equal(response.status,200);assert.ok(html.includes('g-body'));}
+ ok('all six hero selectors and ten full app preview links');
+ await cdp.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+ await cdp.eval('document.querySelectorAll(".hx-hp-dots button")[0].click()');
+ await fs.mkdir('data/qa',{recursive:true});await pause(500);
+ const heroShot=await cdp.send('Page.captureScreenshot',{format:'png'});await fs.writeFile('data/qa/home-showcase-desktop.png',Buffer.from(heroShot.data,'base64'));
+ await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+ assert.ok(await cdp.eval('document.documentElement.scrollWidth <= innerWidth + 1'),'Mobile homepage overflow');
+ const mobileHero=await cdp.send('Page.captureScreenshot',{format:'png'});await fs.writeFile('data/qa/home-showcase-mobile.png',Buffer.from(mobileHero.data,'base64'));
+ await cdp.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
  await cdp.eval('(()=>{const f=document.querySelector(".hx-cform");f.elements.name.value="QA Browser";f.elements.email.value="browser@example.com";f.requestSubmit();})()');
  await cdp.wait('document.querySelector(".hx-csend").textContent.includes("Thanks")','browser contact success');ok('browser homepage contact submission');
  await cdp.go('/contact');await cdp.wait('(()=>{const f=document.querySelector(".expert-form");return f && Object.keys(f).some(k=>k.startsWith("__reactProps") && typeof f[k].onSubmit === "function")})()','hydrated expert form');

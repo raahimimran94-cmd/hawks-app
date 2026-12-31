@@ -142,7 +142,7 @@ export default function Home() {
       <section className="hx-gallery" id="examples">
         <div className="hx-gallery-head">
           <div><p className="hx-eyebrow"><span/>App gallery</p><Reveal lines={['Not a mockup.', 'Working apps, every one.']} step={14}/></div>
-          <FadeIn as="p">Ten of the apps businesses build here. Every phone below is the real thing: tap, scroll, book, order.</FadeIn>
+          <FadeIn as="p">Meet ten fresh app concepts, from performance studios to padel clubs. Watch their screens come to life, then open a preview and explore it yourself.</FadeIn>
         </div>
         <AppRail/>
       </section>

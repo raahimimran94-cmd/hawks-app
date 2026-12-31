@@ -5,7 +5,8 @@ import Link from 'next/link';
 import Icon from './icons';
 import { brand, heroExamples, heroPlaceholders } from './content';
 import { AppPhone } from './phones';
-import { FEATURES, GROUPS, INDUSTRIES, INDUSTRY_META, featureLabel } from '../../lib/templates';
+import { SHOWCASE_APPS, HERO_SHOWCASE, showcaseConfig, showcaseUrl } from '../../lib/showcase';
+import { FEATURES, GROUPS, INDUSTRIES, INDUSTRY_META, featureLabel, featureLabelForConfig } from '../../lib/templates';
 
 export function Logo({ className = '', light = false }) {
   return <img className={'hx-logo ' + className} src={light ? '/brand/logo-white.png' : '/brand/logo-dark.png'} alt={brand.name} width="640" height="152"/>;
@@ -323,7 +324,7 @@ export function Explorer() {
 
 /* App gallery: as the page scrolls, the row of real apps glides sideways (desktop & tablet).
    On phones it is a native swipe row. No buttons. */
-const RAIL = ['restaurant', 'salon', 'gym', 'realestate', 'healthcare', 'petshop', 'finance', 'college', 'hotel', 'coffee'];
+const RAIL = SHOWCASE_APPS;
 export function AppRail() {
   const wrap = useRef(null);
   const track = useRef(null);
@@ -351,10 +352,10 @@ export function AppRail() {
   return <div ref={wrap} className={'hx-rail-wrap ' + mode} style={h ? { height: h } : undefined}>
     <div className="hx-rail-sticky">
       <div ref={track} className="hx-rail" style={mode === 'pin' ? { transform: `translate3d(${shift}px,0,0)` } : undefined}>
-        {RAIL.map(k => { const t = INDUSTRIES[k]; return <article key={k} className="hx-rail-card">
-          <div className="hx-rail-stage" style={{ '--c': t.color }}><AppPhone industry={k}/></div>
-          <div className="hx-rail-cap"><small>{t.label}</small><b>{t.name}</b><p>{t.f.slice(0, 3).map(f => featureLabel(k, f)).join(' · ')}</p>
-            <Link href={'/build?category=' + k}>Build one like this <Icon name="arrowRight" size={14}/></Link></div>
+        {RAIL.map(demo => { const cfg=showcaseConfig(demo); return <article key={demo.id} className="hx-rail-card">
+          <div className="hx-rail-stage" style={{ '--c': demo.color }}><span className="hx-demo-label"><i/>Interactive preview</span><AppPhone industry={demo.industry} name={demo.name} color={demo.color} style={demo.style} features={demo.features} detail={demo.detail} tour={demo.tour} animate/></div>
+          <div className="hx-rail-cap"><small>{demo.tag}</small><b>{demo.name}</b><p>{cfg.f.slice(0,3).map(f=>featureLabelForConfig(cfg,f)).join(' / ')}</p>
+            <div className="hx-demo-links"><Link href={showcaseUrl(demo)} target="_blank" rel="noopener noreferrer">Try the app <Icon name="arrowRight" size={14}/></Link><Link href={'/build?category='+demo.industry}>Build yours</Link></div></div>
         </article>; })}
       </div>
       {mode === 'pin' && <div className="hx-rail-progress"><i style={{ transform: `scaleX(${0.08 + p * 0.92})` }}/></div>}
@@ -363,30 +364,31 @@ export function AppRail() {
 }
 
 /* Hero phone: cycles through real industry apps, with glass cards that describe the build. */
-const HERO_APPS = [
-  ['gym', 'I run a gym. Members should book classes.'],
-  ['restaurant', 'We\'re a burger place with delivery.'],
-  ['salon', 'Hair salon, clients book by phone today.'],
-  ['realestate', 'Estate agency, buyers want to book viewings.'],
-  ['petshop', 'Pet shop with grooming appointments.'],
-];
 export function HeroPhone() {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const ref = useRef(null);
+  const [visible,setVisible] = useState(true);
   useEffect(() => {
-    if (paused || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const id = setInterval(() => setI(v => (v + 1) % HERO_APPS.length), 5200);
-    return () => clearInterval(id);
-  }, [paused]);
-  const [key, said] = HERO_APPS[i];
-  const t = INDUSTRIES[key];
-  return <div className="hx-hp" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-    <div className="hx-hp-phone" key={key}><AppPhone industry={key} eager/></div>
-    <div className="hx-glass hx-hp-chat" key={'c' + key}><header><span className="hx-chip"><Icon name="chat" size={14}/></span><small>You said</small></header><p>{said}</p></div>
-    <div className="hx-glass hx-hp-log" key={'l' + key}><header><span className="hx-chip"><Icon name={INDUSTRY_META[key].icon} size={14}/></span><small>{t.label}</small></header>
-      <ul>{t.f.slice(0, 3).map((f, n) => <li key={f} style={{ animationDelay: 0.35 + n * 0.35 + 's' }}><Icon name="check" size={12}/>{featureLabel(key, f)}</li>)}</ul></div>
-    <div className="hx-glass hx-hp-color" key={'b' + key}><header><span className="hx-chip"><Icon name="palette" size={14}/></span><small>Brand colour</small></header><div className="hx-hp-sw"><i style={{ background: t.color }}/><b>{t.color.toUpperCase()}</b></div></div>
-    <div className="hx-hp-dots">{HERO_APPS.map(([k], n) => <button key={k} aria-label={INDUSTRIES[k].label} className={n === i ? 'on' : ''} onClick={() => setI(n)}/>)}</div>
+    const io = new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting),{threshold:.15});
+    if(ref.current)io.observe(ref.current);
+    return ()=>io.disconnect();
+  },[]);
+  useEffect(() => {
+    if (paused || hovered || !visible || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer=setInterval(()=>{if(document.visibilityState==='visible')setI(index=>(index+1)%HERO_SHOWCASE.length);},11500);
+    return ()=>clearInterval(timer);
+  },[paused,hovered,visible]);
+  const demo=HERO_SHOWCASE[i];
+  const cfg=showcaseConfig(demo);
+  const t=INDUSTRIES[demo.industry];
+  return <div ref={ref} className="hx-hp hx-hp-premium" onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)} onFocusCapture={()=>setHovered(true)} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setHovered(false);}}>
+    <div className="hx-hp-phone" key={demo.id}><AppPhone industry={demo.industry} name={demo.name} color={demo.color} style={demo.style} features={demo.features} detail={demo.detail} tour={demo.tour} animate={!paused} eager/></div>
+    <div className="hx-glass hx-hp-chat" key={'c'+demo.id}><header><span className="hx-chip"><Icon name="chat" size={14}/></span><small>The idea</small></header><p>{demo.story}</p></div>
+    <div className="hx-glass hx-hp-log" key={'l'+demo.id}><header><span className="hx-chip"><Icon name={INDUSTRY_META[demo.industry].icon} size={14}/></span><small>{demo.name}</small></header><ul>{cfg.f.slice(0,3).map((feature,n)=><li key={feature} style={{animationDelay:(.35+n*.2)+'s'}}><Icon name="check" size={12}/>{featureLabelForConfig(cfg,feature)}</li>)}</ul></div>
+    <div className="hx-glass hx-hp-color" key={'b'+demo.id}><header><span className="hx-chip"><Icon name="palette" size={14}/></span><small>Made for {t.noun}</small></header><div className="hx-hp-sw"><i style={{background:demo.color}}/><b>{demo.color.toUpperCase()}</b></div></div>
+    <div className="hx-hp-controls"><div className="hx-hp-dots" aria-label="Choose a demo app">{HERO_SHOWCASE.map((app,index)=><button key={app.id} aria-label={app.name} aria-pressed={index===i} className={index===i?'on':''} onClick={()=>setI(index)}/>)}</div><button className="hx-demo-pause" aria-pressed={paused} onClick={()=>setPaused(value=>!value)}>{paused?'Play':'Pause'}</button></div>
   </div>;
 }
 
